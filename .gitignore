@@ -1,0 +1,15 @@
+node_modules/
+.nuxt/
+.output/
+.netlify/
+dist/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.zip
+.DS_Store
+Thumbs.db
