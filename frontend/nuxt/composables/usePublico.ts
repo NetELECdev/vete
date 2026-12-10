@@ -66,3 +66,65 @@ export const ROLES_EQUIPO: Record<string, string> = {
   profesional: 'Profesional',
   recepcion: 'Recepción',
 }
+
+export const ESPECIES: Record<string, string> = {
+  perro: 'Perro',
+  gato: 'Gato',
+  ave: 'Ave',
+  conejo: 'Conejo',
+  roedor: 'Roedor',
+  reptil: 'Reptil',
+  otro: 'Otro',
+}
+
+export const ESTADOS_TURNO: Record<string, string> = {
+  pedido: 'Pedido',
+  confirmado: 'Confirmado',
+  atendido: 'Atendido',
+  ausente: 'No vino',
+  cancelado: 'Cancelado',
+}
+
+export interface Paciente {
+  paciente_id: string
+  numero_historia: string | null
+  notas: string | null
+  mascota: {
+    id: string
+    nombre: string
+    especie: string
+    raza: string | null
+    sexo: string
+    fecha_nacimiento: string | null
+    nacimiento_aproximado: boolean
+    castrada: boolean | null
+    microchip: string | null
+    color: string | null
+    senas: string | null
+  }
+  tutor: { nombre: string | null; email: string | null; telefono: string | null; whatsapp_acepta: boolean; tiene_cuenta: boolean }
+}
+
+export function normalizarCelular(t: string | null | undefined) {
+  const solo = (t ?? '').replace(/[^\d+]/g, '')
+  if (!solo) return null
+  if (solo.startsWith('+')) return solo
+  if (solo.startsWith('54')) return `+${solo}`
+  return `+549${solo.replace(/^0/, '')}`
+}
+
+export function edad(fecha: string | null) {
+  if (!fecha) return ''
+  const n = new Date(fecha)
+  const hoy = new Date()
+  let meses = (hoy.getFullYear() - n.getFullYear()) * 12 + hoy.getMonth() - n.getMonth()
+  if (hoy.getDate() < n.getDate()) meses--
+  if (meses < 12) return `${Math.max(meses, 0)} meses`
+  const a = Math.floor(meses / 12)
+  return `${a} año${a === 1 ? '' : 's'}`
+}
+
+export function fechaLocal(d: Date) {
+  const p = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
+}

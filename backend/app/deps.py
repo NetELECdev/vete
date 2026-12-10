@@ -74,3 +74,15 @@ class Limitador:
 
 limitar_intentos = Limitador(10, 300, "Demasiados intentos. Probá de nuevo en unos minutos")
 limitar_publico = Limitador(120, 60, "Demasiadas consultas seguidas. Esperá un momento")
+
+
+def exigir_rol(usuario: dict, prestador_id: str, roles: set[str]) -> str | None:
+    if usuario.get("rol") == "admin":
+        return "admin"
+    rol = rol_en_prestador(usuario["id"], prestador_id)
+    if rol not in roles:
+        raise HTTPException(403, "No tenés permiso sobre este negocio")
+    return rol
+
+
+TODOS_LOS_ROLES = {"titular", "profesional", "recepcion"}

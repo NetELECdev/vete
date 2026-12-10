@@ -11,20 +11,12 @@ const guardando = ref(false)
 const aviso = ref('')
 const error = ref('')
 
-function normalizar(t: string) {
-  const solo = t.replace(/[^\d+]/g, '')
-  if (!solo) return null
-  if (solo.startsWith('+')) return solo
-  if (solo.startsWith('54')) return `+${solo}`
-  return `+549${solo.replace(/^0/, '')}`
-}
-
 async function guardar() {
   aviso.value = ''
   error.value = ''
   guardando.value = true
   try {
-    const telefono = normalizar(datos.telefono)
+    const telefono = normalizarCelular(datos.telefono)
     sesion.yo.value = await api.put<Yo>('/auth/yo', {
       nombre: datos.nombre,
       telefono,

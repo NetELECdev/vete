@@ -5,7 +5,7 @@ from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 from config import config
-from routers import auth, equipo, prestadores, publico, salud, servicios
+from routers import auth, equipo, pacientes, prestadores, publico, salud, servicios, turnos
 
 API = "/api/v1"
 
@@ -65,3 +65,5 @@ app.include_router(auth.router, prefix=API)
 app.include_router(prestadores.router, prefix=API)
 app.include_router(servicios.router, prefix=API)
 app.include_router(equipo.router, prefix=API)
+app.include_router(pacientes.router, prefix=API)
+app.include_router(turnos.router, prefix=API)

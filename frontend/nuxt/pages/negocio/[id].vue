@@ -22,7 +22,14 @@ const api = useApi()
 const negocio = ref<Negocio | null>(null)
 const servicios = ref<Servicio[]>([])
 const error = ref('')
-const pestania = ref<'servicios' | 'equipo' | 'datos'>('servicios')
+const pestania = ref<'agenda' | 'pacientes' | 'servicios' | 'equipo' | 'datos'>('agenda')
+const mascotaParaTurno = ref<string | null>(null)
+
+function darTurno(mascotaId: string) {
+  mascotaParaTurno.value = null
+  pestania.value = 'agenda'
+  nextTick(() => (mascotaParaTurno.value = mascotaId))
+}
 const guardandoDatos = ref(false)
 const avisoDatos = ref('')
 
@@ -150,12 +157,23 @@ onMounted(cargar)
       </div>
 
       <nav class="pestanias">
+        <button :class="{ activa: pestania === 'agenda' }" type="button" @click="pestania = 'agenda'">Agenda</button>
+        <button :class="{ activa: pestania === 'pacientes' }" type="button" @click="pestania = 'pacientes'">Pacientes</button>
         <button :class="{ activa: pestania === 'servicios' }" type="button" @click="pestania = 'servicios'">Servicios</button>
         <button :class="{ activa: pestania === 'equipo' }" type="button" @click="pestania = 'equipo'">Equipo</button>
         <button :class="{ activa: pestania === 'datos' }" type="button" @click="pestania = 'datos'">Datos</button>
       </nav>
 
-      <section v-if="pestania === 'servicios'" class="formulario">
+      <AgendaNegocio
+        v-if="pestania === 'agenda'"
+        :prestador-id="negocio.id"
+        :mascota-inicial="mascotaParaTurno"
+        @ir-a-pacientes="pestania = 'pacientes'"
+      />
+
+      <PacientesNegocio v-else-if="pestania === 'pacientes'" :prestador-id="negocio.id" @dar-turno="darTurno" />
+
+      <section v-else-if="pestania === 'servicios'" class="formulario">
         <p v-if="!servicios.length && editando === null" class="mensaje">
           Todavía no cargaste servicios. Son los que la gente ve en tu ficha, con su precio.
         </p>
@@ -227,6 +245,7 @@ onMounted(cargar)
 }
 .pestanias {
   display: flex;
+  overflow-x: auto;
   gap: 0.25rem;
   margin: 1.25rem 0 1rem;
   border-bottom: 1px solid var(--borde);
