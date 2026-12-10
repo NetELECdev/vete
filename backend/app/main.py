@@ -1,4 +1,7 @@
+import logging
+
 from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 from config import config
@@ -16,6 +19,19 @@ app = FastAPI(
     redoc_url=None,
     openapi_url=None if es_prod else "/openapi.json",
 )
+
+log = logging.getLogger("uvicorn.error")
+
+
+@app.middleware("http")
+async def errores_con_cors(request: Request, call_next):
+    try:
+        return await call_next(request)
+    except Exception as e:
+        log.exception("Error no controlado en %s %s", request.method, request.url.path)
+        detalle = "Error interno del servidor" if es_prod else f"Error interno: {type(e).__name__}: {e}"
+        return JSONResponse({"detail": detalle}, status_code=500)
+
 
 app.add_middleware(
     CORSMiddleware,

@@ -25,7 +25,7 @@ export default defineNuxtConfig({
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
         { name: 'description', content: 'Turnos, historia clínica y vacunas de tu veterinaria.' },
-        { name: 'theme-color', content: '#1f7a6d' },
+        { name: 'theme-color', content: '#274E13' },
       ],
       link: [{ rel: 'icon', type: 'image/svg+xml', href: '/icono.svg' }],
       script: [
@@ -47,8 +47,8 @@ export default defineNuxtConfig({
       lang: 'es-AR',
       start_url: '/intro',
       display: 'standalone',
-      background_color: '#f6f7f5',
-      theme_color: '#1f7a6d',
+      background_color: '#F4F9EF',
+      theme_color: '#274E13',
       icons: [
         { src: '/icono-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
         { src: '/icono-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },

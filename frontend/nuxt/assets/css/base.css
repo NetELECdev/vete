@@ -37,8 +37,9 @@
 .campo input:focus,
 .campo select:focus,
 .campo textarea:focus {
-  outline: 2px solid var(--accion);
+  outline: 2px solid var(--foco);
   outline-offset: 1px;
+  border-color: var(--acento);
 }
 .fila {
   display: grid;
@@ -88,19 +89,31 @@
 .etiqueta {
   display: inline-block;
   font-size: 0.75rem;
-  padding: 0.15rem 0.5rem;
+  font-weight: 600;
+  padding: 0.2rem 0.6rem;
   border-radius: 999px;
-  border: 1px solid currentColor;
+  background: var(--acento-suave);
+  color: var(--accion);
 }
 .etiqueta[data-estado='pendiente'] {
-  color: var(--aviso);
+  background: var(--chip-pendiente-bg);
+  color: var(--chip-pendiente-texto);
 }
 .etiqueta[data-estado='aprobado'] {
-  color: var(--exito);
+  background: var(--chip-ok-bg);
+  color: var(--chip-ok-texto);
 }
 .etiqueta[data-estado='rechazado'],
 .etiqueta[data-estado='suspendido'] {
-  color: var(--peligro);
+  background: var(--chip-mal-bg);
+  color: var(--chip-mal-texto);
+}
+.boton.destacado {
+  background: var(--destacado);
+  color: var(--destacado-texto);
+}
+.boton:not(:disabled):hover {
+  filter: brightness(1.08);
 }
 .separador {
   display: flex;

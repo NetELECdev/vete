@@ -39,15 +39,15 @@ watch(
   justify-content: space-between;
   align-items: center;
   padding: 0.6rem 1rem;
-  background: var(--superficie);
-  border-bottom: 1px solid var(--borde);
+  background: var(--accion);
+  border-bottom: 3px solid var(--acento);
 }
 .marca {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   font-weight: 700;
-  color: var(--accion);
+  color: var(--accion-texto);
   text-decoration: none;
 }
 nav {
@@ -55,11 +55,16 @@ nav {
   gap: 1rem;
 }
 nav a {
-  color: var(--texto-suave);
+  color: var(--accion-texto);
+  opacity: 0.8;
   text-decoration: none;
 }
 nav a.router-link-active {
-  color: var(--accion);
+  opacity: 1;
   font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--destacado);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
 }
 </style>
