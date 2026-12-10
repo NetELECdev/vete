@@ -20,6 +20,7 @@ interface Atencion {
   indicaciones: string | null
   proximo_control: string | null
   recetas: Receta[]
+  mediciones?: { tipo: string; valor: number; unidad: string | null }[]
   profesional: { nombre: string | null; email: string | null } | null
 }
 interface Preventivo {
@@ -206,6 +207,11 @@ onMounted(cargar)
             <small v-if="a.profesional">{{ a.profesional.nombre || a.profesional.email }}</small>
           </header>
           <p v-if="a.motivo"><b>Motivo:</b> {{ a.motivo }}</p>
+          <p v-if="a.mediciones?.length" class="medidas">
+            <span v-for="m in a.mediciones" :key="m.tipo">
+              {{ m.tipo === 'peso' ? 'Peso' : 'Temperatura' }}: {{ String(m.valor).replace('.', ',') }} {{ m.unidad }}
+            </span>
+          </p>
           <p v-if="a.anamnesis"><b>Anamnesis:</b> {{ a.anamnesis }}</p>
           <p v-if="a.examen"><b>Examen:</b> {{ a.examen }}</p>
           <p v-if="a.diagnostico"><b>Diagnóstico:</b> {{ a.diagnostico }}</p>
@@ -291,6 +297,11 @@ onMounted(cargar)
 </template>
 
 <style scoped>
+.medidas {
+  display: flex;
+  gap: 1rem;
+  color: var(--texto-suave);
+}
 .volver {
   color: var(--accion);
   font-size: 0.9rem;

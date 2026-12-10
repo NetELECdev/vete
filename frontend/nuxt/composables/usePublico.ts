@@ -128,3 +128,38 @@ export function fechaLocal(d: Date) {
   const p = (n: number) => String(n).padStart(2, '0')
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
 }
+
+export interface Mascota {
+  id: string
+  nombre: string
+  especie: string
+  raza: string | null
+  sexo: string
+  fecha_nacimiento: string | null
+  nacimiento_aproximado: boolean
+  castrada: boolean | null
+  microchip: string | null
+  color: string | null
+  senas: string | null
+}
+
+export const TIPOS_PREVENTIVO: Record<string, string> = {
+  vacuna: 'Vacuna',
+  desparasitacion_interna: 'Desparasitación interna',
+  desparasitacion_externa: 'Desparasitación externa',
+  otro: 'Otro',
+}
+
+export function fechaCorta(iso: string) {
+  return new Date(iso.length === 10 ? `${iso}T12:00:00` : iso).toLocaleDateString('es-AR')
+}
+
+export function fechaHora(iso: string) {
+  return new Date(iso).toLocaleString('es-AR', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}

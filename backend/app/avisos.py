@@ -94,30 +94,30 @@ def avisos_de_turno_nuevo(turno: dict, mascota: str, negocio: str) -> None:
     programar_recordatorio(turno, mascota, negocio)
 
 
-def avisar_negocio_turno_online(turno: dict, mascota: str, tutor: str) -> None:
+def _avisar_titulares(turno: dict, tipo: str, asunto: str, cuerpo: str, mascota: str) -> None:
     sb = sb_servicio()
     miembros = (
         sb.table("prestador_miembros")
         .select("usuario:usuarios(id, nombre, email, telefono, whatsapp_acepta)")
         .eq("prestador_id", turno["prestador_id"]).eq("activo", True).eq("rol", "titular").execute().data
     )
-    cuando = _fecha_texto(turno["inicio"])
+    fecha, hora = _partes_fecha(turno["inicio"])
     filas = []
     for m in miembros:
         u = m.get("usuario") or {}
         base = {
             "usuario_id": u.get("id"),
-            "tipo": "turno_online_negocio",
-            "asunto": f"Nuevo turno online: {mascota}",
-            "cuerpo": f"{tutor} reservó un turno para {mascota} el {cuando}. Lo ves en la agenda de Vete.",
+            "tipo": tipo,
+            "asunto": asunto,
+            "cuerpo": cuerpo,
             "datos": {
                 "turno_id": turno["id"],
                 "prestador_id": turno["prestador_id"],
                 "nombre": u.get("nombre"),
                 "mascota": mascota,
                 "negocio": "Vete",
-                "fecha": _partes_fecha(turno["inicio"])[0],
-                "hora": _partes_fecha(turno["inicio"])[1],
+                "fecha": fecha,
+                "hora": hora,
             },
         }
         if u.get("email"):
@@ -126,6 +126,22 @@ def avisar_negocio_turno_online(turno: dict, mascota: str, tutor: str) -> None:
             filas.append({**base, "canal": "whatsapp", "telefono": u["telefono"]})
     if filas:
         sb.table("notificaciones").insert(filas).execute()
+
+
+def avisar_negocio_turno_online(turno: dict, mascota: str, tutor: str) -> None:
+    cuando = _fecha_texto(turno["inicio"])
+    _avisar_titulares(
+        turno, "turno_online_negocio", f"Nuevo turno online: {mascota}",
+        f"{tutor} reservó un turno para {mascota} el {cuando}. Lo ves en la agenda de Vete.", mascota,
+    )
+
+
+def avisar_negocio_cancelacion(turno: dict, mascota: str, tutor: str) -> None:
+    cuando = _fecha_texto(turno["inicio"])
+    _avisar_titulares(
+        turno, "turno_cancelado_negocio", f"Turno cancelado: {mascota}",
+        f"{tutor} canceló el turno de {mascota} del {cuando}. Ese horario quedó libre en la agenda.", mascota,
+    )
 
 
 TIPOS_PREVENTIVO = {

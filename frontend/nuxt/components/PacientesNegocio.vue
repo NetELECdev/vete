@@ -52,6 +52,37 @@ async function guardar(cuerpo: Record<string, unknown>) {
   }
 }
 
+const invitacion = ref<{ mascotaId: string; link: string; mensaje: string; email: boolean; telefono: string | null } | null>(null)
+const invitando = ref('')
+const copiado = ref(false)
+
+async function invitar(p: Paciente) {
+  invitando.value = p.mascota.id
+  error.value = ''
+  copiado.value = false
+  try {
+    const r = await api.post<{ link: string; mensaje: string; email_enviado: boolean }>(`${base.value}/${p.mascota.id}/invitar-tutor`)
+    invitacion.value = { mascotaId: p.mascota.id, link: r.link, mensaje: r.mensaje, email: r.email_enviado, telefono: p.tutor.telefono }
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : 'No se pudo generar la invitación'
+  } finally {
+    invitando.value = ''
+  }
+}
+
+async function copiar() {
+  if (!invitacion.value) return
+  await navigator.clipboard.writeText(invitacion.value.link).catch(() => {})
+  copiado.value = true
+}
+
+const linkWhatsapp = computed(() => {
+  const i = invitacion.value
+  if (!i) return ''
+  const numero = (i.telefono ?? '').replace(/\D/g, '')
+  return `https://wa.me/${numero}?text=${encodeURIComponent(i.mensaje)}`
+})
+
 onMounted(cargar)
 defineExpose({ cargar })
 </script>
@@ -94,6 +125,29 @@ defineExpose({ cargar })
           <NuxtLink class="boton secundario" :to="`/paciente/${prestadorId}/${p.mascota.id}`">Historia</NuxtLink>
           <button class="enlace" type="button" @click="emit('darTurno', p.mascota.id)">Dar turno</button>
           <button class="enlace" type="button" @click="editando = p">Editar</button>
+          <button
+            v-if="!p.tutor.tiene_cuenta"
+            class="enlace"
+            type="button"
+            :disabled="invitando === p.mascota.id"
+            @click="invitar(p)"
+          >
+            Invitar al tutor
+          </button>
+          <span v-else class="con-cuenta">Tutor en Vete</span>
+        </div>
+        <div v-if="invitacion?.mascotaId === p.mascota.id" class="invitacion">
+          <p>
+            {{ invitacion.email ? 'Le mandamos un email con el link. ' : '' }}También podés mandárselo vos.
+            El link vale 14 días.
+          </p>
+          <div class="acciones">
+            <a v-if="invitacion.telefono" class="boton" :href="linkWhatsapp" target="_blank" rel="noopener noreferrer">
+              Enviar por WhatsApp
+            </a>
+            <button class="boton secundario" type="button" @click="copiar">{{ copiado ? 'Copiado' : 'Copiar link' }}</button>
+            <button class="enlace" type="button" @click="invitacion = null">cerrar</button>
+          </div>
         </div>
       </article>
     </template>
@@ -101,6 +155,23 @@ defineExpose({ cargar })
 </template>
 
 <style scoped>
+.invitacion {
+  flex-basis: 100%;
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-radius: 8px;
+  background: var(--chip-ok-bg);
+  color: var(--chip-ok-texto);
+  font-size: 0.9rem;
+}
+.invitacion p {
+  margin: 0;
+}
+.con-cuenta {
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+}
 .barra {
   display: flex;
   gap: 0.5rem;
@@ -116,6 +187,7 @@ defineExpose({ cargar })
 }
 .paciente {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 1rem;

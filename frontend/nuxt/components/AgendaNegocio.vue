@@ -135,6 +135,10 @@ watch(
   () => props.mascotaInicial,
   (m) => m && abrir(undefined, m),
 )
+
+function sePuedeAtender(inicio: string) {
+  return new Date(inicio).getTime() <= Date.now() + 12 * 3600 * 1000
+}
 </script>
 
 <template>
@@ -216,6 +220,7 @@ watch(
             <template v-if="t.estado === 'pedido' || t.estado === 'confirmado'">
               <button v-if="t.estado === 'pedido'" class="enlace" type="button" @click="estado(t, 'confirmado')">Confirmar</button>
               <NuxtLink
+                v-if="sePuedeAtender(t.inicio)"
                 class="enlace"
                 :to="{ path: `/paciente/${prestadorId}/${t.mascota_id}`, query: { turno: t.id, motivo: t.motivo || t.servicio?.nombre || '' } }"
               >

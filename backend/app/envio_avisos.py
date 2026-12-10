@@ -36,12 +36,22 @@ PIES = {
     "turno_cancelado": "Podés pedir otro turno desde Vete.",
     "preventivo_proximo": "Si ya se la aplicaste, avisale a la veterinaria para que lo registre.",
     "turno_online_negocio": "Si no podés atenderlo, cancelalo o cambialo desde la agenda y le avisamos al tutor.",
+    "turno_cancelado_negocio": "No hace falta que hagas nada: el horario ya quedó libre.",
+    "invitacion_tutor": "Si no tenés mascotas atendidas ahí, ignorá este correo.",
 }
 
 
-def _html(asunto: str, cuerpo: str, nombre: str | None, tipo: str | None = None) -> str:
+def _html(asunto: str, cuerpo: str, nombre: str | None, tipo: str | None = None, link: str | None = None) -> str:
     pie = PIES.get(tipo or "", "")
     saludo = f"Hola {html.escape(nombre)}," if nombre else "Hola,"
+    boton = ""
+    if link and link.startswith(("https://", "http://localhost")):
+        if link in cuerpo:
+            cuerpo = cuerpo.replace(f": {link}", ".").replace(link, "")
+        boton = (
+            f'<p style="margin:0 0 16px"><a href="{html.escape(link)}" style="background:#274E13;color:#F4F9EF;'
+            'padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold;display:inline-block">Abrir en Vete</a></p>'
+        )
     return f"""<!doctype html>
 <html lang="es"><body style="margin:0;background:#F4F9EF;font-family:Arial,Helvetica,sans-serif;color:#1D2A17">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:24px 12px">
@@ -52,6 +62,7 @@ def _html(asunto: str, cuerpo: str, nombre: str | None, tipo: str | None = None)
 <h1 style="font-size:18px;margin:0 0 12px;color:#274E13">{html.escape(asunto)}</h1>
 <p style="margin:0 0 8px">{saludo}</p>
 <p style="margin:0 0 16px;line-height:1.5">{html.escape(cuerpo)}</p>
+{boton}
 {f'<p style="margin:0;font-size:12px;color:#4A5A43">{html.escape(pie)}</p>' if pie else ""}
 </td></tr>
 <tr><td style="background:#B6D7A8;height:4px"></td></tr>
@@ -71,7 +82,7 @@ def _enviar_email(n: dict) -> str:
             "from": c.avisos_email_remitente,
             "to": [destino],
             "subject": n.get("asunto") or "Aviso de Vete",
-            "html": _html(n.get("asunto") or "Aviso de Vete", n.get("cuerpo") or "", nombre, n.get("tipo")),
+            "html": _html(n.get("asunto") or "Aviso de Vete", n.get("cuerpo") or "", nombre, n.get("tipo"), (n.get("datos") or {}).get("link")),
             "text": f"{n.get('cuerpo') or ''}\n\nVete",
         },
         timeout=20,

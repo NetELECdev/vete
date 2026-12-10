@@ -1,3 +1,4 @@
+import logging
 from datetime import date, datetime, time, timedelta, timezone
 from typing import Literal
 from uuid import UUID
@@ -13,6 +14,9 @@ from supabase_cliente import sb_servicio
 router = APIRouter(prefix="/prestadores/{prestador_id}/pacientes/{mascota_id}", tags=["historia clínica"])
 
 CLINICOS = {"titular", "profesional"}
+HORAS_ANTES_PARA_ATENDER = 12
+
+log = logging.getLogger("vete.historia")
 
 
 class Receta(BaseModel):
@@ -72,7 +76,7 @@ def historia(prestador_id: UUID, mascota_id: UUID, usuario: dict = Depends(usuar
     sb = sb_servicio()
     atenciones = (
         sb.table("atenciones")
-        .select("*, recetas(*), profesional:usuarios!atenciones_profesional_id_fkey(nombre, email)")
+        .select("*, recetas(*), mediciones(tipo, valor, unidad), profesional:usuarios!atenciones_profesional_id_fkey(nombre, email)")
         .eq("prestador_id", pid).eq("mascota_id", mid).order("fecha", desc=True).limit(200).execute().data
     )
     preventivos = (
@@ -92,15 +96,21 @@ def crear_atencion(prestador_id: UUID, mascota_id: UUID, datos: Atencion, usuari
     pid, mid, _ = _contexto(prestador_id, mascota_id, usuario, CLINICOS)
     sb = sb_servicio()
     turno_id = str(datos.turno_id) if datos.turno_id else None
+    ahora = datetime.now(ZONA)
     if turno_id:
-        t = sb.table("turnos").select("id, mascota_id").eq("id", turno_id).eq("prestador_id", pid).limit(1).execute().data
+        t = sb.table("turnos").select("id, mascota_id, inicio").eq("id", turno_id).eq("prestador_id", pid).limit(1).execute().data
         if not t or t[0]["mascota_id"] != mid:
             raise HTTPException(400, "Ese turno no es de esta mascota")
+        inicio = datetime.fromisoformat(t[0]["inicio"]).astimezone(ZONA)
+        if inicio > ahora + timedelta(hours=HORAS_ANTES_PARA_ATENDER):
+            raise HTTPException(400, f"Ese turno es para el {inicio:%d/%m} a las {inicio:%H:%M}. Lo vas a poder atender ese día")
         if sb.table("atenciones").select("id").eq("turno_id", turno_id).limit(1).execute().data:
             raise HTTPException(409, "Ese turno ya tiene una atención cargada")
-    fecha = datos.fecha or datetime.now(timezone.utc)
+    fecha = datos.fecha or ahora
     if fecha.tzinfo is None:
         fecha = fecha.replace(tzinfo=ZONA)
+    if fecha > ahora + timedelta(minutes=5):
+        raise HTTPException(400, "La fecha de la atención no puede ser futura")
     fila = {
         "prestador_id": pid,
         "mascota_id": mid,
@@ -112,21 +122,31 @@ def crear_atencion(prestador_id: UUID, mascota_id: UUID, datos: Atencion, usuari
         **{k: _t(getattr(datos, k)) for k in ("motivo", "anamnesis", "examen", "diagnostico", "tratamiento", "indicaciones")},
     }
     atencion = sb.table("atenciones").insert(fila).execute().data[0]
-    if datos.recetas:
-        sb.table("recetas").insert([
-            {**{k: _t(v) for k, v in r.model_dump().items()}, "atencion_id": atencion["id"], "mascota_id": mid}
-            for r in datos.recetas
-        ]).execute()
+    try:
+        if datos.recetas:
+            sb.table("recetas").insert([
+                {**{k: _t(v) for k, v in r.model_dump().items()}, "atencion_id": atencion["id"], "mascota_id": mid}
+                for r in datos.recetas
+            ]).execute()
+    except Exception:
+        log.exception("No se pudieron guardar las recetas de la atención %s", atencion["id"])
+        sb.table("atenciones").delete().eq("id", atencion["id"]).execute()
+        raise HTTPException(500, "No se pudo guardar la receta. No se guardó la atención: probá de nuevo")
     medidas = []
     if datos.peso_kg:
         medidas.append({"tipo": "peso", "valor": datos.peso_kg, "unidad": "kg"})
     if datos.temperatura:
         medidas.append({"tipo": "temperatura", "valor": datos.temperatura, "unidad": "°C"})
-    if medidas:
-        sb.table("mediciones").insert([
-            {**m, "mascota_id": mid, "atencion_id": atencion["id"], "medido_en": fecha.isoformat(), "registrado_por": usuario["id"]}
-            for m in medidas
-        ]).execute()
+    try:
+        if medidas:
+            sb.table("mediciones").insert([
+                {**m, "mascota_id": mid, "atencion_id": atencion["id"], "medido_en": fecha.isoformat(), "registrado_por": usuario["id"]}
+                for m in medidas
+            ]).execute()
+    except Exception:
+        log.exception("No se pudieron guardar las mediciones de la atención %s", atencion["id"])
+        sb.table("atenciones").delete().eq("id", atencion["id"]).execute()
+        raise HTTPException(500, "No se pudo guardar el peso o la temperatura. No se guardó la atención: probá de nuevo")
     if turno_id:
         sb.table("turnos").update({"estado": "atendido"}).eq("id", turno_id).execute()
         sb.table("notificaciones").update({"estado": "cancelada"}).eq("estado", "pendiente").eq("datos->>turno_id", turno_id).execute()

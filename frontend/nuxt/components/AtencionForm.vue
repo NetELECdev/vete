@@ -11,15 +11,35 @@ const d = reactive({
   tratamiento: '',
   indicaciones: '',
   proximo_control: '',
-  peso_kg: '' as string | number,
-  temperatura: '' as string | number,
+  peso_kg: '',
+  temperatura: '',
+  fecha: fechaLocal(new Date()),
 })
+const hoy = fechaLocal(new Date())
+const errorLocal = ref('')
+
+function numero(x: string) {
+  const t = x.trim().replace(',', '.')
+  return t === '' ? null : Number(t)
+}
 const recetas = ref<{ medicamento: string; dosis: string; frecuencia: string; duracion_dias: string | number }[]>([])
 
 function enviar() {
   const v = (x: string) => (x.trim() ? x.trim() : null)
+  const peso = numero(d.peso_kg)
+  const temp = numero(d.temperatura)
+  errorLocal.value = ''
+  if (peso !== null && !(peso > 0 && peso < 200)) {
+    errorLocal.value = 'Revisá el peso: tiene que estar entre 0 y 200 kg'
+    return
+  }
+  if (temp !== null && !(temp >= 30 && temp <= 45)) {
+    errorLocal.value = 'Revisá la temperatura: tiene que estar entre 30 y 45 °C'
+    return
+  }
   emit('guardar', {
     turno_id: props.turnoId || null,
+    fecha: d.fecha === hoy ? null : `${d.fecha}T12:00:00`,
     tipo: d.tipo,
     motivo: v(d.motivo),
     anamnesis: v(d.anamnesis),
@@ -28,8 +48,8 @@ function enviar() {
     tratamiento: v(d.tratamiento),
     indicaciones: v(d.indicaciones),
     proximo_control: d.proximo_control || null,
-    peso_kg: d.peso_kg === '' ? null : Number(d.peso_kg),
-    temperatura: d.temperatura === '' ? null : Number(d.temperatura),
+    peso_kg: peso,
+    temperatura: temp,
     recetas: recetas.value
       .filter((r) => r.medicamento.trim())
       .map((r) => ({
@@ -59,18 +79,22 @@ function enviar() {
         </select>
       </label>
       <label class="campo">
-        Motivo
-        <input v-model="d.motivo" maxlength="500" />
+        Fecha
+        <input v-model="d.fecha" type="date" :max="hoy" required />
       </label>
     </div>
+    <label class="campo">
+      Motivo
+      <input v-model="d.motivo" maxlength="500" />
+    </label>
     <div class="fila">
       <label class="campo">
         Peso (kg)
-        <input v-model="d.peso_kg" type="number" step="0.01" min="0" max="200" />
+        <input v-model="d.peso_kg" inputmode="decimal" pattern="\d{1,3}([.,]\d{1,2})?" placeholder="12,5" />
       </label>
       <label class="campo">
         Temperatura (°C)
-        <input v-model="d.temperatura" type="number" step="0.1" min="30" max="45" />
+        <input v-model="d.temperatura" inputmode="decimal" pattern="\d{2}([.,]\d)?" placeholder="38,5" />
       </label>
     </div>
     <label class="campo">
@@ -112,7 +136,7 @@ function enviar() {
       Próximo control (opcional)
       <input v-model="d.proximo_control" type="date" />
     </label>
-    <p v-if="error" class="mensaje error">{{ error }}</p>
+    <p v-if="errorLocal || error" class="mensaje error">{{ errorLocal || error }}</p>
     <div class="acciones">
       <button class="boton" :disabled="guardando">{{ guardando ? 'Guardando…' : 'Guardar atención' }}</button>
       <button class="boton secundario" type="button" @click="emit('cancelar')">Cancelar</button>

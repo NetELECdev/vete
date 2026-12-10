@@ -1,0 +1,115 @@
+<script setup lang="ts">
+interface MiMascota {
+  id: string
+  nombre: string
+  especie: string
+  raza: string | null
+  mi_rol: string
+}
+interface MiTurno {
+  id: string
+  inicio: string
+  estado: string
+  mascota: { id: string; nombre: string } | null
+  negocio: { id: string; nombre: string; direccion: string | null } | null
+  servicio: { nombre: string } | null
+}
+
+const api = useApi()
+const mascotas = ref<MiMascota[] | null>(null)
+const turnos = ref<MiTurno[]>([])
+const error = ref('')
+const agregando = ref(false)
+const guardando = ref(false)
+const errorForm = ref('')
+
+async function cargar() {
+  try {
+    const [m, t] = await Promise.all([api.get<MiMascota[]>('/mis-mascotas'), api.get<MiTurno[]>('/mis-turnos')])
+    mascotas.value = m
+    turnos.value = t
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : 'No se pudieron cargar tus mascotas'
+  }
+}
+
+async function guardar(cuerpo: Record<string, unknown>) {
+  guardando.value = true
+  errorForm.value = ''
+  try {
+    const nueva = await api.post<{ id: string }>('/mis-mascotas', cuerpo)
+    await navigateTo(`/mascota/${nueva.id}`)
+  } catch (e) {
+    errorForm.value = e instanceof Error ? e.message : 'No se pudo guardar'
+  } finally {
+    guardando.value = false
+  }
+}
+
+const icono: Record<string, string> = { perro: '🐶', gato: '🐱', ave: '🐦', conejo: '🐰', roedor: '🐹', reptil: '🦎', otro: '🐾' }
+
+onMounted(cargar)
+</script>
+
+<template>
+  <div class="formulario">
+    <p v-if="error" class="mensaje error">{{ error }}</p>
+    <p v-else-if="!mascotas" class="mensaje">Cargando…</p>
+    <template v-else>
+      <section v-if="turnos.length" class="formulario">
+        <h3>Próximos turnos</h3>
+        <NuxtLink v-for="t in turnos" :key="t.id" :to="`/mascota/${t.mascota?.id}?ver=turnos`" class="tarjeta turno">
+          <strong>{{ fechaHora(t.inicio) }}</strong>
+          <span>{{ t.mascota?.nombre }} · {{ t.servicio?.nombre ?? 'Turno' }} · {{ t.negocio?.nombre }}</span>
+        </NuxtLink>
+      </section>
+
+      <NuxtLink v-for="m in mascotas" :key="m.id" :to="`/mascota/${m.id}`" class="tarjeta mascota">
+        <span class="icono" aria-hidden="true">{{ icono[m.especie] ?? '🐾' }}</span>
+        <div>
+          <strong>{{ m.nombre }}</strong>
+          <small>{{ ESPECIES[m.especie] }}{{ m.raza ? ` · ${m.raza}` : '' }}{{ m.mi_rol !== 'titular' ? ' · compartida' : '' }}</small>
+        </div>
+      </NuxtLink>
+      <p v-if="!mascotas.length && !agregando" class="mensaje">
+        Cargá a tu mascota para tener su libreta de vacunas, su peso y sus turnos en un solo lugar.
+      </p>
+
+      <MascotaForm v-if="agregando" :guardando="guardando" :error="errorForm" @guardar="guardar" @cancelar="agregando = false" />
+      <button v-else class="boton secundario" type="button" @click="agregando = true">Agregar mascota</button>
+    </template>
+  </div>
+</template>
+
+<style scoped>
+h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+.mascota,
+.turno {
+  color: inherit;
+  text-decoration: none;
+}
+.mascota {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+.mascota small {
+  display: block;
+  color: var(--texto-suave);
+}
+.icono {
+  font-size: 1.75rem;
+}
+.turno {
+  display: grid;
+  gap: 0.15rem;
+  border-left: 4px solid var(--dorado);
+}
+.turno span {
+  font-size: 0.9rem;
+  color: var(--texto-suave);
+}
+</style>
