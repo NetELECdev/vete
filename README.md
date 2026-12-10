@@ -29,6 +29,16 @@ Frontend, en otra terminal:
 
 Abrir http://localhost:3000/intro. Tiene que decir "Conectado · API 0.1.0".
 
+## Base de datos (Supabase)
+
+Correr en el SQL Editor, en orden, un archivo por vez: `backend/sql/01_verificar_antes.sql` a `06_verificar_despues.sql`. Todas las tablas quedan con RLS y sin policies: solo el backend (service role) lee y escribe. Cada usuario nuevo de Supabase Auth se copia solo a `public.usuarios` con el mismo id.
+
+## Supabase Auth
+
+- Authentication → URL Configuration: Site URL `http://localhost:3000` (después la de Netlify) y en Redirect URLs `http://localhost:3000/auth/callback` (después también la de Netlify).
+- Authentication → Providers → Google: Client ID y Secret de Google Cloud. En Google Cloud, el redirect URI autorizado es `https://<ref>.supabase.co/auth/v1/callback`.
+- Para darse rol admin: primero `select id, email, rol from public.usuarios where email = '...'`, después `update public.usuarios set rol = 'admin' where email = '...'`.
+
 ## Render
 
 - Root directory: `backend`

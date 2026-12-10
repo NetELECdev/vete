@@ -14,6 +14,7 @@ class Configuracion(BaseSettings):
     supabase_service_role_key: str = ""
     frontend_origins: str = "http://localhost:3000"
     netlify_sitio: str = ""
+    frontend_url: str = "http://localhost:3000"
 
     @property
     def origenes(self) -> list[str]:

@@ -25,6 +25,7 @@ onMounted(async () => {
       <template v-else-if="estado === 'ok'">Conectado · {{ detalle }}</template>
       <template v-else>No se pudo conectar con la API ({{ detalle }})</template>
     </p>
+    <NuxtLink class="boton" to="/ingresar">Ingresar</NuxtLink>
   </main>
 </template>
 
@@ -54,6 +55,9 @@ h1 {
   background: var(--superficie);
   border: 1px solid var(--borde);
   font-size: 0.9rem;
+}
+.boton {
+  margin-top: 1rem;
 }
 .estado[data-estado='ok'] {
   color: var(--exito);

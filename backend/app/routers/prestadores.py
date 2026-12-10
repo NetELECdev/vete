@@ -1,0 +1,111 @@
+from typing import Literal
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, EmailStr, Field
+
+from deps import rol_en_prestador, solo_admin, usuario_actual
+from supabase_cliente import sb_servicio
+
+router = APIRouter(tags=["prestadores"])
+
+TIPOS = Literal[
+    "veterinaria", "laboratorio", "especialista", "petshop", "paseador",
+    "guarderia", "peluqueria", "adiestrador", "refugio", "otro",
+]
+
+
+class DatosPrestador(BaseModel):
+    tipo: TIPOS = "veterinaria"
+    nombre: str = Field(min_length=2, max_length=120)
+    descripcion: str | None = Field(default=None, max_length=1000)
+    telefono: str | None = Field(default=None, max_length=40)
+    email: EmailStr | None = None
+    direccion: str | None = Field(default=None, max_length=200)
+    localidad: str | None = Field(default=None, max_length=100)
+    provincia: str | None = Field(default=None, max_length=100)
+    lat: float | None = Field(default=None, ge=-90, le=90)
+    lng: float | None = Field(default=None, ge=-180, le=180)
+
+
+def _fila(d: DatosPrestador) -> dict:
+    fila = d.model_dump(exclude={"lat", "lng"})
+    fila["nombre"] = fila["nombre"].strip()
+    if d.lat is not None and d.lng is not None:
+        fila["ubicacion"] = f"SRID=4326;POINT({d.lng} {d.lat})"
+    return fila
+
+
+def _uno(prestador_id: str) -> dict:
+    res = sb_servicio().table("prestadores_vista").select("*").eq("id", prestador_id).limit(1).execute()
+    if not res.data:
+        raise HTTPException(404, "No existe ese prestador")
+    return res.data[0]
+
+
+@router.get("/prestadores/mios")
+def mis_prestadores(usuario: dict = Depends(usuario_actual)):
+    sb = sb_servicio()
+    miembros = (
+        sb.table("prestador_miembros").select("prestador_id, rol")
+        .eq("usuario_id", usuario["id"]).eq("activo", True).execute()
+    ).data
+    if not miembros:
+        return []
+    roles = {m["prestador_id"]: m["rol"] for m in miembros}
+    filas = sb.table("prestadores_vista").select("*").in_("id", list(roles)).order("nombre").execute().data
+    return [{**f, "mi_rol": roles[f["id"]]} for f in filas]
+
+
+@router.post("/prestadores", status_code=201)
+def crear_prestador(datos: DatosPrestador, usuario: dict = Depends(usuario_actual)):
+    sb = sb_servicio()
+    fila = {**_fila(datos), "estado": "pendiente", "creado_por": usuario["id"]}
+    nuevo = sb.table("prestadores").insert(fila).execute().data[0]
+    try:
+        sb.table("prestador_miembros").insert(
+            {"prestador_id": nuevo["id"], "usuario_id": usuario["id"], "rol": "titular"}
+        ).execute()
+    except Exception:
+        sb.table("prestadores").delete().eq("id", nuevo["id"]).execute()
+        raise HTTPException(500, "No se pudo dar de alta. Probá de nuevo")
+    return {**_uno(nuevo["id"]), "mi_rol": "titular"}
+
+
+@router.get("/admin/prestadores")
+def admin_listar(
+    estado: Literal["pendiente", "aprobado", "rechazado", "suspendido"] = "pendiente",
+    _: dict = Depends(solo_admin),
+):
+    return (
+        sb_servicio().table("prestadores_vista").select("*")
+        .eq("estado", estado).order("creado_en", desc=True).execute().data
+    )
+
+
+@router.post("/admin/prestadores/{prestador_id}/{accion}")
+def admin_cambiar_estado(
+    prestador_id: str,
+    accion: Literal["aprobar", "rechazar", "suspender"],
+    _: dict = Depends(solo_admin),
+):
+    estado = {"aprobar": "aprobado", "rechazar": "rechazado", "suspender": "suspendido"}[accion]
+    _uno(prestador_id)
+    sb_servicio().table("prestadores").update({"estado": estado}).eq("id", prestador_id).execute()
+    return _uno(prestador_id)
+
+
+@router.get("/prestadores/{prestador_id}")
+def ver_prestador(prestador_id: str, usuario: dict = Depends(usuario_actual)):
+    rol = rol_en_prestador(usuario["id"], prestador_id)
+    if not rol and usuario.get("rol") != "admin":
+        raise HTTPException(403, "No sos parte de este prestador")
+    return {**_uno(prestador_id), "mi_rol": rol}
+
+
+@router.put("/prestadores/{prestador_id}")
+def editar_prestador(prestador_id: str, datos: DatosPrestador, usuario: dict = Depends(usuario_actual)):
+    if rol_en_prestador(usuario["id"], prestador_id) != "titular" and usuario.get("rol") != "admin":
+        raise HTTPException(403, "Solo el titular puede editar los datos")
+    _uno(prestador_id)
+    sb_servicio().table("prestadores").update(_fila(datos)).eq("id", prestador_id).execute()
+    return {**_uno(prestador_id), "mi_rol": rol_en_prestador(usuario["id"], prestador_id)}

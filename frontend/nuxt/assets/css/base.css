@@ -1,0 +1,117 @@
+.pagina {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+.pagina h1 {
+  margin: 0 0 1rem;
+  font-size: 1.5rem;
+}
+.tarjeta {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  padding: 1rem;
+}
+.formulario {
+  display: grid;
+  gap: 0.85rem;
+}
+.campo {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.9rem;
+  color: var(--texto-suave);
+}
+.campo input,
+.campo select,
+.campo textarea {
+  font: inherit;
+  color: var(--texto);
+  background: var(--bg);
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  padding: 0.6rem 0.7rem;
+}
+.campo input:focus,
+.campo select:focus,
+.campo textarea:focus {
+  outline: 2px solid var(--accion);
+  outline-offset: 1px;
+}
+.fila {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+.boton {
+  font: inherit;
+  font-weight: 600;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 0.65rem 1rem;
+  cursor: pointer;
+  background: var(--accion);
+  color: var(--accion-texto);
+  text-align: center;
+  text-decoration: none;
+}
+.boton:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.boton.secundario {
+  background: transparent;
+  color: var(--texto);
+  border-color: var(--borde);
+}
+.enlace {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: var(--accion);
+  cursor: pointer;
+  text-decoration: underline;
+}
+.mensaje {
+  font-size: 0.9rem;
+  margin: 0;
+}
+.mensaje.error {
+  color: var(--peligro);
+}
+.mensaje.ok {
+  color: var(--exito);
+}
+.etiqueta {
+  display: inline-block;
+  font-size: 0.75rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+}
+.etiqueta[data-estado='pendiente'] {
+  color: var(--aviso);
+}
+.etiqueta[data-estado='aprobado'] {
+  color: var(--exito);
+}
+.etiqueta[data-estado='rechazado'],
+.etiqueta[data-estado='suspendido'] {
+  color: var(--peligro);
+}
+.separador {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+}
+.separador::before,
+.separador::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--borde);
+}
