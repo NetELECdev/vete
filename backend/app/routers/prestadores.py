@@ -4,6 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, EmailStr, Field
 
+from disponibilidad import validar_horario
 from deps import Limitador, rol_en_prestador, solo_admin, usuario_actual
 from supabase_cliente import sb_servicio
 
@@ -115,3 +116,30 @@ def editar_prestador(prestador_id: UUID, datos: DatosPrestador, usuario: dict = 
     _uno(prestador_id)
     sb_servicio().table("prestadores").update(_fila(datos)).eq("id", prestador_id).execute()
     return {**_uno(prestador_id), "mi_rol": rol_en_prestador(usuario["id"], prestador_id)}
+
+
+class ConfigAgenda(BaseModel):
+    horario: dict = Field(default_factory=dict)
+    turnos_online: bool = False
+    anticipacion_horas: int = Field(default=2, ge=0, le=168)
+    dias_maximos: int = Field(default=30, ge=1, le=90)
+
+
+@router.put("/prestadores/{prestador_id}/agenda-config")
+def configurar_agenda(prestador_id: UUID, datos: ConfigAgenda, usuario: dict = Depends(usuario_actual)):
+    pid = str(prestador_id)
+    if rol_en_prestador(usuario["id"], pid) != "titular" and usuario.get("rol") != "admin":
+        raise HTTPException(403, "Solo el titular puede cambiar el horario")
+    try:
+        horario = validar_horario(datos.horario)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    if datos.turnos_online and not horario:
+        raise HTTPException(400, "Para dar turnos online cargá al menos un día de atención")
+    sb_servicio().table("prestadores").update({
+        "horario": horario,
+        "turnos_online": datos.turnos_online,
+        "anticipacion_horas": datos.anticipacion_horas,
+        "dias_maximos": datos.dias_maximos,
+    }).eq("id", pid).execute()
+    return {**_uno(pid), "mi_rol": rol_en_prestador(usuario["id"], pid)}

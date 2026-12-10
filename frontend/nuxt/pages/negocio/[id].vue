@@ -3,6 +3,10 @@ definePageMeta({ middleware: 'auth' })
 
 interface Negocio extends DatosNegocio {
   id: string
+  horario: Record<string, string[][]>
+  turnos_online: boolean
+  anticipacion_horas: number
+  dias_maximos: number
   estado: 'pendiente' | 'aprobado' | 'rechazado' | 'suspendido'
   mi_rol: string | null
 }
@@ -215,6 +219,13 @@ onMounted(cargar)
       />
 
       <section v-else>
+        <HorarioNegocio
+          v-if="esTitular"
+          :prestador-id="negocio.id"
+          :inicial="negocio"
+          @guardado="(n) => (negocio = n)"
+        />
+        <h3 v-if="esTitular" class="subtitulo">Datos del negocio</h3>
         <FormNegocio
           v-if="esTitular"
           :inicial="negocio"
@@ -233,6 +244,11 @@ onMounted(cargar)
 </template>
 
 <style scoped>
+.subtitulo {
+  font-size: 1rem;
+  color: var(--accion);
+  margin: 1.5rem 0 0.5rem;
+}
 .estado {
   display: grid;
   gap: 0.4rem;

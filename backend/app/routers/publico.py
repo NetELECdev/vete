@@ -1,9 +1,11 @@
+from datetime import date
 from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
 from deps import limitar_publico
+from disponibilidad import libres_para
 from supabase_cliente import sb_servicio
 
 router = APIRouter(prefix="/publico", tags=["público"], dependencies=[Depends(limitar_publico)])
@@ -58,7 +60,7 @@ def ver(prestador_id: UUID, response: Response):
     res = (
         sb_servicio()
         .table("prestadores_vista")
-        .select("id, tipo, nombre, descripcion, telefono, email, direccion, localidad, provincia, lat, lng, horario, logo_url")
+        .select("id, tipo, nombre, descripcion, telefono, email, direccion, localidad, provincia, lat, lng, horario, logo_url, turnos_online, dias_maximos")
         .eq("id", str(prestador_id))
         .eq("estado", "aprobado")
         .limit(1)
@@ -78,3 +80,34 @@ def ver(prestador_id: UUID, response: Response):
     )
     _cache(response, 300)
     return {**res.data[0], "servicios": servicios}
+
+
+def prestador_para_reservas(prestador_id: str) -> dict:
+    res = (
+        sb_servicio().table("prestadores_vista")
+        .select("id, nombre, horario, estado, turnos_online, anticipacion_horas, dias_maximos")
+        .eq("id", prestador_id).limit(1).execute().data
+    )
+    if not res or res[0]["estado"] != "aprobado" or not res[0]["turnos_online"]:
+        raise HTTPException(404, "Este lugar no da turnos online")
+    return res[0]
+
+
+def servicio_para_reservas(prestador_id: str, servicio_id: str) -> dict:
+    res = (
+        sb_servicio().table("servicios").select("id, nombre, duracion_min")
+        .eq("id", servicio_id).eq("prestador_id", prestador_id).eq("activo", True).limit(1).execute().data
+    )
+    if not res:
+        raise HTTPException(404, "Ese servicio no está disponible")
+    return res[0]
+
+
+@router.get("/prestadores/{prestador_id}/disponibilidad")
+def disponibilidad(prestador_id: UUID, servicio_id: UUID, fecha: date, response: Response):
+    pid = str(prestador_id)
+    prestador = prestador_para_reservas(pid)
+    servicio = servicio_para_reservas(pid, str(servicio_id))
+    libres = libres_para(prestador, servicio, fecha)
+    response.headers["Cache-Control"] = "no-store"
+    return {"fecha": fecha.isoformat(), "duracion_min": servicio["duracion_min"], "horarios": [t.isoformat() for t, _ in libres]}

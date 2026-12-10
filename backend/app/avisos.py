@@ -76,3 +76,29 @@ def programar_recordatorio(turno: dict, mascota: str, negocio: str) -> None:
 def avisos_de_turno_nuevo(turno: dict, mascota: str, negocio: str) -> None:
     encolar_turno("turno_confirmado", turno, mascota, negocio)
     programar_recordatorio(turno, mascota, negocio)
+
+
+def avisar_negocio_turno_online(turno: dict, mascota: str, tutor: str) -> None:
+    sb = sb_servicio()
+    miembros = (
+        sb.table("prestador_miembros")
+        .select("usuario:usuarios(id, nombre, email, telefono, whatsapp_acepta)")
+        .eq("prestador_id", turno["prestador_id"]).eq("activo", True).eq("rol", "titular").execute().data
+    )
+    cuando = _fecha_texto(turno["inicio"])
+    filas = []
+    for m in miembros:
+        u = m.get("usuario") or {}
+        base = {
+            "usuario_id": u.get("id"),
+            "tipo": "turno_online_negocio",
+            "asunto": f"Nuevo turno online: {mascota}",
+            "cuerpo": f"{tutor} reservó un turno para {mascota} el {cuando}. Lo ves en la agenda de Vete.",
+            "datos": {"turno_id": turno["id"], "prestador_id": turno["prestador_id"], "nombre": u.get("nombre")},
+        }
+        if u.get("email"):
+            filas.append({**base, "canal": "email", "email": u["email"]})
+        if u.get("telefono") and u.get("whatsapp_acepta"):
+            filas.append({**base, "canal": "whatsapp", "telefono": u["telefono"]})
+    if filas:
+        sb.table("notificaciones").insert(filas).execute()

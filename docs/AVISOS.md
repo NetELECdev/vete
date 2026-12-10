@@ -20,16 +20,16 @@ Cuando tengas dominio: **Domains** → **Add Domain**, cargá los registros DNS 
 
 1. Entrá a https://www.twilio.com/try-twilio y creá la cuenta (pide verificar email y celular).
 2. En la página principal de la consola copiá **Account SID** y **Auth Token**.
-3. Andá a **Messaging** → **Try it out** → **Send a WhatsApp message**. Ahí aparece el número del sandbox (+1 415 523 8886) y un código `join palabra-palabra`.
+3. Andá a **Messaging** → **Try it out** → **Send a WhatsApp message**. Ahí aparece el número del sandbox de tu cuenta (por ejemplo +1 737 250 8034 o +1 415 523 8886; usá el que te muestre a vos) y un código `join palabra-palabra`.
 4. Desde tu WhatsApp mandale ese `join ...` al número del sandbox.
 5. En `backend\.env`:
 
         TWILIO_ACCOUNT_SID=AC...
         TWILIO_AUTH_TOKEN=...
-        TWILIO_WHATSAPP_DESDE=whatsapp:+14155238886
+        TWILIO_WHATSAPP_DESDE=whatsapp:+17372508034
         AVISOS_REDIRIGIR_WHATSAPP=+549XXXXXXXXXX
 
-   `AVISOS_REDIRIGIR_WHATSAPP` es tu celular: en el sandbox solo te llegan mensajes a vos.
+   `TWILIO_WHATSAPP_DESDE` es el número del sandbox que te mostró Twilio, con `whatsapp:` adelante y sin espacios. `AVISOS_REDIRIGIR_WHATSAPP` es tu celular: en el sandbox solo te llegan mensajes a vos.
 
 Límites del sandbox: la unión dura 72 horas (después hay que mandar el `join` de nuevo) y los mensajes de texto libre llegan si escribiste al sandbox en las últimas 24 horas. Para probar, mandale "hola" antes.
 

@@ -1,9 +1,11 @@
 <script setup lang="ts">
 const route = useRoute()
 const api = useApi()
-const sesion = useSesion()
 
-const prestador = ref<(PrestadorPublico & { email: string | null; servicios: ServicioPublico[] }) | null>(null)
+const prestador = ref<
+  (PrestadorPublico & { email: string | null; servicios: ServicioPublico[]; turnos_online: boolean; dias_maximos: number }) | null
+>(null)
+const mostrarReserva = ref(typeof route.query.inicio === 'string' || typeof route.query.servicio === 'string')
 const error = ref('')
 const aviso = ref('')
 
@@ -34,11 +36,13 @@ const mapaLink = computed(() => {
 })
 
 function pedirTurno() {
-  if (!sesion.leer()) {
-    navigateTo({ path: '/ingresar', query: { volver: route.fullPath } })
+  if (prestador.value?.turnos_online && prestador.value.servicios.length) {
+    mostrarReserva.value = true
     return
   }
-  aviso.value = 'Muy pronto vas a poder pedir turno online desde acá.'
+  aviso.value = prestador.value?.telefono
+    ? `Este lugar todavía no da turnos online. Llamalos al ${prestador.value.telefono}.`
+    : 'Este lugar todavía no da turnos online.'
 }
 </script>
 
@@ -60,8 +64,16 @@ function pedirTurno() {
           <a v-if="mapaLink" class="boton secundario" :href="mapaLink" target="_blank" rel="noopener noreferrer">Cómo llegar</a>
           <button class="boton" type="button" @click="pedirTurno">Pedir turno</button>
         </div>
-        <p v-if="aviso" class="mensaje ok">{{ aviso }}</p>
+        <p v-if="aviso" class="mensaje">{{ aviso }}</p>
       </section>
+
+      <ReservaTurno
+        v-if="mostrarReserva && prestador.turnos_online && prestador.servicios.length"
+        :prestador-id="prestador.id"
+        :nombre-negocio="prestador.nombre"
+        :servicios="prestador.servicios"
+        :dias-maximos="prestador.dias_maximos"
+      />
 
       <section v-if="prestador.servicios.length">
         <h2>Servicios</h2>
