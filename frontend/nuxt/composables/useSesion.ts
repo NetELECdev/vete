@@ -5,7 +5,14 @@ export interface Sesion {
 }
 
 export interface Yo {
-  usuario: { id: string; email: string; nombre: string | null; telefono: string | null; rol: 'usuario' | 'admin' }
+  usuario: {
+    id: string
+    email: string
+    nombre: string | null
+    telefono: string | null
+    rol: 'usuario' | 'admin'
+    whatsapp_acepta: boolean
+  }
   prestadores: { id: string; nombre: string; tipo: string; estado: string; rol: string }[]
 }
 

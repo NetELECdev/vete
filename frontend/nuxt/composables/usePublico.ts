@@ -60,3 +60,9 @@ export function formatoDistancia(km: number | null | undefined) {
   if (km === null || km === undefined) return ''
   return km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1).replace('.', ',')} km`
 }
+
+export const ROLES_EQUIPO: Record<string, string> = {
+  titular: 'Titular',
+  profesional: 'Profesional',
+  recepcion: 'Recepción',
+}

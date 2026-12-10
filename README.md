@@ -31,7 +31,7 @@ Abrir http://localhost:3000/intro. Tiene que decir "Conectado · API 0.1.0".
 
 ## Base de datos (Supabase)
 
-Correr en el SQL Editor, en orden, un archivo por vez: `backend/sql/01_verificar_antes.sql` a `06_verificar_despues.sql`. Todas las tablas quedan con RLS y sin policies: solo el backend (service role) lee y escribe. Cada usuario nuevo de Supabase Auth se copia solo a `public.usuarios` con el mismo id.
+Correr en el SQL Editor, en orden, un archivo por vez, todos los de `backend/sql` (del `01` en adelante). Todas las tablas quedan con RLS y sin policies: solo el backend (service role) lee y escribe. Cada usuario nuevo de Supabase Auth se copia solo a `public.usuarios` con el mismo id.
 
 ## Seguridad de la navegación sin login
 
@@ -51,7 +51,7 @@ Correr en el SQL Editor, en orden, un archivo por vez: `backend/sql/01_verificar
 - Root directory: `backend`
 - Build command: `pip install -r requirements.txt`
 - Start command: `cd app && uvicorn main:app --host 0.0.0.0 --port $PORT`
-- Variables: las de `backend/.env.example`, con `ENTORNO=produccion` (apaga `/docs` y activa HSTS). `FRONTEND_ORIGINS` con la URL exacta de Netlify (y `http://localhost:3000`), separadas por coma; `NETLIFY_SITIO` con el nombre del sitio para aceptar los deploy previews.
+- Variables: las de `backend/.env.example`, con `ENTORNO=produccion` (apaga `/docs` y activa HSTS) y `FRONTEND_URL` con la URL de Netlify (se usa en los links de invitación y confirmación). `FRONTEND_ORIGINS` con la URL exacta de Netlify (y `http://localhost:3000`), separadas por coma; `NETLIFY_SITIO` con el nombre del sitio para aceptar los deploy previews.
 
 ## Netlify
 

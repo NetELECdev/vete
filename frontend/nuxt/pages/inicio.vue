@@ -43,6 +43,9 @@ const textoRol: Record<string, string> = {
         <NuxtLink class="boton secundario" to="/explorar">Buscar veterinarias y servicios</NuxtLink>
       </div>
 
+      <h2>Mis datos</h2>
+      <MisDatos />
+
       <template v-if="yo.prestadores.length">
         <h2>Mis negocios</h2>
         <NuxtLink v-for="p in yo.prestadores" :key="p.id" :to="`/negocio/${p.id}`" class="tarjeta negocio">

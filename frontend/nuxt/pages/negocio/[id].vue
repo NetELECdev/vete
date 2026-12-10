@@ -22,7 +22,7 @@ const api = useApi()
 const negocio = ref<Negocio | null>(null)
 const servicios = ref<Servicio[]>([])
 const error = ref('')
-const pestania = ref<'servicios' | 'datos'>('servicios')
+const pestania = ref<'servicios' | 'equipo' | 'datos'>('servicios')
 const guardandoDatos = ref(false)
 const avisoDatos = ref('')
 
@@ -151,6 +151,7 @@ onMounted(cargar)
 
       <nav class="pestanias">
         <button :class="{ activa: pestania === 'servicios' }" type="button" @click="pestania = 'servicios'">Servicios</button>
+        <button :class="{ activa: pestania === 'equipo' }" type="button" @click="pestania = 'equipo'">Equipo</button>
         <button :class="{ activa: pestania === 'datos' }" type="button" @click="pestania = 'datos'">Datos</button>
       </nav>
 
@@ -187,6 +188,13 @@ onMounted(cargar)
         />
         <button v-if="esTitular && editando === null" class="boton" type="button" @click="abrir()">Agregar servicio</button>
       </section>
+
+      <EquipoNegocio
+        v-else-if="pestania === 'equipo'"
+        :prestador-id="negocio.id"
+        :nombre-negocio="negocio.nombre"
+        :es-titular="esTitular"
+      />
 
       <section v-else>
         <FormNegocio

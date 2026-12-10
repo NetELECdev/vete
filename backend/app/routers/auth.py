@@ -1,4 +1,5 @@
 import logging
+from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, EmailStr, Field
@@ -45,6 +46,12 @@ def _error_auth(e: Exception, accion: str, por_defecto: tuple[int, str]) -> HTTP
 class Login(BaseModel):
     email: EmailStr
     password: str = Field(min_length=1)
+
+
+class Perfil(BaseModel):
+    nombre: str = Field(min_length=2, max_length=80)
+    telefono: str | None = Field(default=None, pattern=r"^\+[1-9]\d{7,14}$")
+    whatsapp_acepta: bool = False
 
 
 class Registro(BaseModel):
@@ -106,6 +113,23 @@ def yo(usuario: dict = Depends(usuario_actual)):
         .execute()
     )
     return {
-        "usuario": {k: usuario[k] for k in ("id", "email", "nombre", "telefono", "rol")},
+        "usuario": {k: usuario.get(k) for k in ("id", "email", "nombre", "telefono", "rol", "whatsapp_acepta")},
         "prestadores": [{"rol": m["rol"], **m["prestador"]} for m in miembros.data if m.get("prestador")],
     }
+
+
+@router.put("/yo")
+def editar_perfil(datos: Perfil, usuario: dict = Depends(usuario_actual)):
+    if datos.whatsapp_acepta and not datos.telefono:
+        raise HTTPException(400, "Para recibir avisos por WhatsApp cargá tu celular")
+    cambios = {
+        "nombre": datos.nombre.strip(),
+        "telefono": datos.telefono,
+        "whatsapp_acepta": datos.whatsapp_acepta,
+    }
+    if datos.whatsapp_acepta and not usuario.get("whatsapp_acepta"):
+        cambios["whatsapp_acepta_en"] = datetime.now(timezone.utc).isoformat()
+    if not datos.whatsapp_acepta:
+        cambios["whatsapp_acepta_en"] = None
+    sb_servicio().table("usuarios").update(cambios).eq("id", usuario["id"]).execute()
+    return yo({**usuario, **cambios})
