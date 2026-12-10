@@ -40,6 +40,10 @@ Correr en el SQL Editor, en orden, un archivo por vez, todos los de `backend/sql
 - Login, registro y altas tienen su propio límite por IP. Las páginas que necesitan sesión mandan a `/ingresar` y vuelven solas.
 - Netlify agrega cabeceras de seguridad (CSP, sin iframes, permisos de ubicación y cámara solo para el sitio). Si se suma un mapa o un script externo, hay que agregar su dominio en `netlify.toml`.
 
+## Avisos
+
+Email por Resend y WhatsApp por Twilio. Cómo crear las cuentas y configurarlo: `docs/AVISOS.md`.
+
 ## Supabase Auth
 
 - Authentication → URL Configuration: Site URL `http://localhost:3000` (después la de Netlify) y en Redirect URLs `http://localhost:3000/auth/callback` (después también la de Netlify).

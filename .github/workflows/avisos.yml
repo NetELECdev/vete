@@ -1,0 +1,19 @@
+name: Enviar avisos
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  enviar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Llamar a la API
+        env:
+          API_URL: ${{ secrets.API_URL }}
+          TAREAS_TOKEN: ${{ secrets.TAREAS_TOKEN }}
+        run: |
+          if [ -z "$API_URL" ] || [ -z "$TAREAS_TOKEN" ]; then echo "Faltan los secretos API_URL o TAREAS_TOKEN"; exit 0; fi
+          curl -fsS -X POST -H "X-Tarea-Token: $TAREAS_TOKEN" --retry 3 --retry-delay 20 --retry-all-errors --max-time 90 "$API_URL/tareas/enviar-avisos"

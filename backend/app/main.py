@@ -1,18 +1,43 @@
+import asyncio
 import logging
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 from config import config
-from routers import auth, equipo, pacientes, prestadores, publico, salud, servicios, turnos
+from starlette.concurrency import run_in_threadpool
+
+from envio_avisos import enviar_pendientes
+from routers import auth, equipo, pacientes, prestadores, publico, salud, servicios, tareas, turnos
 
 API = "/api/v1"
 
 c = config()
 es_prod = c.entorno == "produccion"
 
+async def _bucle_avisos():
+    while True:
+        try:
+            r = await run_in_threadpool(enviar_pendientes)
+            if r["enviadas"] or r["reintento"] or r["error"]:
+                logging.getLogger("uvicorn.error").info("Avisos: %s", r)
+        except Exception:
+            logging.getLogger("uvicorn.error").exception("Falló el envío automático de avisos")
+        await asyncio.sleep(60)
+
+
+@asynccontextmanager
+async def ciclo_de_vida(_app):
+    tarea = asyncio.create_task(_bucle_avisos()) if c.avisos_automaticos else None
+    yield
+    if tarea:
+        tarea.cancel()
+
+
 app = FastAPI(
+    lifespan=ciclo_de_vida,
     title="Vete API",
     version=salud.VERSION,
     docs_url=None if es_prod else "/docs",
@@ -67,3 +92,4 @@ app.include_router(servicios.router, prefix=API)
 app.include_router(equipo.router, prefix=API)
 app.include_router(pacientes.router, prefix=API)
 app.include_router(turnos.router, prefix=API)
+app.include_router(tareas.router, prefix=API)

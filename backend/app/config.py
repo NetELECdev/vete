@@ -16,6 +16,15 @@ class Configuracion(BaseSettings):
     netlify_sitio: str = ""
     frontend_url: str = "http://localhost:3000"
     entorno: str = "desarrollo"
+    resend_api_key: str = ""
+    avisos_email_remitente: str = "Vete <onboarding@resend.dev>"
+    twilio_account_sid: str = ""
+    twilio_auth_token: str = ""
+    twilio_whatsapp_desde: str = "whatsapp:+14155238886"
+    avisos_redirigir_email: str = ""
+    avisos_redirigir_whatsapp: str = ""
+    avisos_automaticos: bool = False
+    tareas_token: str = ""
 
     @property
     def origenes(self) -> list[str]:
