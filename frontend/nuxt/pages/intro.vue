@@ -1,4 +1,6 @@
 <script setup lang="ts">
+definePageMeta({ layout: false })
+
 const { pedir } = useApi()
 const estado = ref<'esperando' | 'ok' | 'error'>('esperando')
 const detalle = ref('')
@@ -25,7 +27,11 @@ onMounted(async () => {
       <template v-else-if="estado === 'ok'">Conectado · {{ detalle }}</template>
       <template v-else>No se pudo conectar con la API ({{ detalle }})</template>
     </p>
-    <NuxtLink class="boton" to="/ingresar">Ingresar</NuxtLink>
+    <NuxtLink class="boton" to="/explorar">Explorar veterinarias</NuxtLink>
+    <div class="cuenta">
+      <NuxtLink class="boton secundario" to="/ingresar">Ingresar</NuxtLink>
+      <NuxtLink class="boton secundario" to="/ingresar?modo=registro">Crear cuenta</NuxtLink>
+    </div>
   </main>
 </template>
 
@@ -58,6 +64,10 @@ h1 {
 }
 .boton {
   margin-top: 1rem;
+}
+.cuenta {
+  display: flex;
+  gap: 0.5rem;
 }
 .estado[data-estado='ok'] {
   color: var(--exito);

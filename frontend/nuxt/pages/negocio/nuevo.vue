@@ -2,8 +2,10 @@
 definePageMeta({ middleware: 'auth' })
 
 const api = useApi()
+const route = useRoute()
+const tipoInicial = typeof route.query.tipo === 'string' && route.query.tipo in TIPOS_PRESTADOR ? route.query.tipo : 'veterinaria'
 const datos = reactive({
-  tipo: 'veterinaria',
+  tipo: tipoInicial,
   nombre: '',
   telefono: '',
   email: '',
@@ -58,10 +60,17 @@ async function guardar() {
 
 <template>
   <main class="pagina">
-    <h1>Alta de clínica</h1>
+    <h1>Sumá tu negocio a Vete</h1>
+    <p class="mensaje bajada">Veterinarias, laboratorios, pet shops, paseadores y todo lo que sea para mascotas. Revisamos cada alta antes de publicarla.</p>
     <form class="tarjeta formulario" @submit.prevent="guardar">
       <label class="campo">
-        Nombre de la clínica
+        ¿Qué ofrecés?
+        <select v-model="datos.tipo">
+          <option v-for="(t, clave) in TIPOS_PRESTADOR" :key="clave" :value="clave">{{ t }}</option>
+        </select>
+      </label>
+      <label class="campo">
+        Nombre del negocio
         <input v-model="datos.nombre" required minlength="2" maxlength="120" />
       </label>
       <div class="fila">
@@ -93,7 +102,7 @@ async function guardar() {
           {{ ubicando ? 'Buscando…' : 'Usar mi ubicación actual' }}
         </button>
         <small v-if="datos.lat !== null">Ubicación tomada: {{ datos.lat }}, {{ datos.lng }}</small>
-        <small v-else>Hacelo desde la clínica para que aparezca bien en el mapa.</small>
+        <small v-else>Hacelo desde el local para que aparezca bien en el mapa. Si atendés a domicilio, podés dejarlo vacío.</small>
       </div>
       <label class="campo">
         Descripción (opcional)
@@ -107,6 +116,10 @@ async function guardar() {
 </template>
 
 <style scoped>
+.bajada {
+  color: var(--texto-suave);
+  margin: -0.5rem 0 1rem;
+}
 .ubicacion {
   display: grid;
   gap: 0.35rem;

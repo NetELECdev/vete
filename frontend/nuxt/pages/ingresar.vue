@@ -3,7 +3,7 @@ const route = useRoute()
 const sesion = useSesion()
 const api = useApi()
 
-const modo = ref<'ingresar' | 'registro'>('ingresar')
+const modo = ref<'ingresar' | 'registro'>(route.query.modo === 'registro' ? 'registro' : 'ingresar')
 const nombre = ref('')
 const email = ref('')
 const password = ref('')
@@ -13,7 +13,7 @@ const aviso = ref('')
 
 const volver = computed(() => {
   const v = route.query.volver
-  return typeof v === 'string' && v.startsWith('/') ? v : '/inicio'
+  return typeof v === 'string' && /^\/(?!\/)/.test(v) ? v : '/explorar'
 })
 
 onMounted(() => {

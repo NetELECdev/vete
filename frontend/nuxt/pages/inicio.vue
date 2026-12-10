@@ -1,5 +1,6 @@
 <script setup lang="ts">
 definePageMeta({ middleware: 'auth' })
+useHead({ title: 'Mi cuenta · Vete' })
 
 const sesion = useSesion()
 const api = useApi()
@@ -11,14 +12,20 @@ onMounted(() => {
 
 function salir() {
   sesion.cerrar()
-  navigateTo('/ingresar', { replace: true })
+  navigateTo('/explorar', { replace: true })
 }
 
 const textoEstado: Record<string, string> = {
-  pendiente: 'Esperando aprobación',
-  aprobado: 'Aprobada',
-  rechazado: 'Rechazada',
-  suspendido: 'Suspendida',
+  pendiente: 'En revisión',
+  aprobado: 'Publicado',
+  rechazado: 'Rechazado',
+  suspendido: 'Suspendido',
+}
+
+const textoRol: Record<string, string> = {
+  titular: 'Titular',
+  profesional: 'Profesional',
+  recepcion: 'Recepción',
 }
 </script>
 
@@ -30,23 +37,30 @@ const textoEstado: Record<string, string> = {
     </header>
 
     <section v-if="yo" class="formulario">
+      <h2>Mis mascotas</h2>
+      <div class="tarjeta formulario">
+        <p class="mensaje">Muy pronto vas a poder cargar a tus mascotas, sus vacunas y su historia clínica.</p>
+        <NuxtLink class="boton secundario" to="/explorar">Buscar veterinarias y servicios</NuxtLink>
+      </div>
+
       <template v-if="yo.prestadores.length">
-        <h2>Tus clínicas</h2>
-        <article v-for="p in yo.prestadores" :key="p.id" class="tarjeta clinica">
+        <h2>Mis negocios</h2>
+        <article v-for="p in yo.prestadores" :key="p.id" class="tarjeta negocio">
           <div>
             <strong>{{ p.nombre }}</strong>
-            <small>{{ p.rol }}</small>
+            <small>{{ TIPOS_PRESTADOR[p.tipo] ?? p.tipo }} · {{ textoRol[p.rol] ?? p.rol }}</small>
           </div>
           <span class="etiqueta" :data-estado="p.estado">{{ textoEstado[p.estado] ?? p.estado }}</span>
         </article>
-        <NuxtLink class="boton secundario" to="/clinica/nueva">Dar de alta otra clínica</NuxtLink>
       </template>
-      <div v-else class="tarjeta formulario">
-        <p class="mensaje">Todavía no tenés una clínica en Vete.</p>
-        <NuxtLink class="boton" to="/clinica/nueva">Dar de alta mi clínica</NuxtLink>
-      </div>
+
+      <p class="mensaje sumar">
+        ¿Tenés una veterinaria, un pet shop u ofrecés servicios para mascotas?
+        <NuxtLink to="/negocio/nuevo">Sumá tu negocio</NuxtLink>
+      </p>
+
       <NuxtLink v-if="yo.usuario.rol === 'admin'" class="boton secundario" to="/admin/prestadores">
-        Aprobar altas pendientes
+        Revisar altas de negocios
       </NuxtLink>
     </section>
     <p v-else class="mensaje">Cargando…</p>
@@ -61,17 +75,25 @@ const textoEstado: Record<string, string> = {
 }
 h2 {
   font-size: 1rem;
-  margin: 0.5rem 0 0;
+  margin: 0.75rem 0 0;
   color: var(--texto-suave);
 }
-.clinica {
+.negocio {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
 }
-.clinica small {
+.negocio small {
   display: block;
   color: var(--texto-suave);
+}
+.sumar {
+  margin-top: 1rem;
+  color: var(--texto-suave);
+}
+.sumar a {
+  color: var(--accion);
+  font-weight: 600;
 }
 </style>
