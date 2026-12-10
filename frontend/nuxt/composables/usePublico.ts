@@ -13,6 +13,19 @@ export interface PrestadorPublico {
   distancia_km?: number | null
 }
 
+export interface DatosNegocio {
+  tipo: string
+  nombre: string
+  telefono: string | null
+  email: string | null
+  direccion: string | null
+  localidad: string | null
+  provincia: string | null
+  descripcion: string | null
+  lat: number | null
+  lng: number | null
+}
+
 export interface ServicioPublico {
   id: string
   nombre: string

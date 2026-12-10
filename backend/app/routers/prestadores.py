@@ -1,12 +1,15 @@
 from typing import Literal
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, EmailStr, Field
 
-from deps import rol_en_prestador, solo_admin, usuario_actual
+from deps import Limitador, rol_en_prestador, solo_admin, usuario_actual
 from supabase_cliente import sb_servicio
 
 router = APIRouter(tags=["prestadores"])
+
+limitar_altas = Limitador(5, 3600, "Ya enviaste varias altas. Probá más tarde")
 
 TIPOS = Literal[
     "veterinaria", "laboratorio", "especialista", "petshop", "paseador",
@@ -56,7 +59,7 @@ def mis_prestadores(usuario: dict = Depends(usuario_actual)):
     return [{**f, "mi_rol": roles[f["id"]]} for f in filas]
 
 
-@router.post("/prestadores", status_code=201)
+@router.post("/prestadores", status_code=201, dependencies=[Depends(limitar_altas)])
 def crear_prestador(datos: DatosPrestador, usuario: dict = Depends(usuario_actual)):
     sb = sb_servicio()
     fila = {**_fila(datos), "estado": "pendiente", "creado_por": usuario["id"]}
@@ -84,10 +87,11 @@ def admin_listar(
 
 @router.post("/admin/prestadores/{prestador_id}/{accion}")
 def admin_cambiar_estado(
-    prestador_id: str,
+    prestador_id: UUID,
     accion: Literal["aprobar", "rechazar", "suspender"],
     _: dict = Depends(solo_admin),
 ):
+    prestador_id = str(prestador_id)
     estado = {"aprobar": "aprobado", "rechazar": "rechazado", "suspender": "suspendido"}[accion]
     _uno(prestador_id)
     sb_servicio().table("prestadores").update({"estado": estado}).eq("id", prestador_id).execute()
@@ -95,7 +99,8 @@ def admin_cambiar_estado(
 
 
 @router.get("/prestadores/{prestador_id}")
-def ver_prestador(prestador_id: str, usuario: dict = Depends(usuario_actual)):
+def ver_prestador(prestador_id: UUID, usuario: dict = Depends(usuario_actual)):
+    prestador_id = str(prestador_id)
     rol = rol_en_prestador(usuario["id"], prestador_id)
     if not rol and usuario.get("rol") != "admin":
         raise HTTPException(403, "No sos parte de este prestador")
@@ -103,7 +108,8 @@ def ver_prestador(prestador_id: str, usuario: dict = Depends(usuario_actual)):
 
 
 @router.put("/prestadores/{prestador_id}")
-def editar_prestador(prestador_id: str, datos: DatosPrestador, usuario: dict = Depends(usuario_actual)):
+def editar_prestador(prestador_id: UUID, datos: DatosPrestador, usuario: dict = Depends(usuario_actual)):
+    prestador_id = str(prestador_id)
     if rol_en_prestador(usuario["id"], prestador_id) != "titular" and usuario.get("rol") != "admin":
         raise HTTPException(403, "Solo el titular puede editar los datos")
     _uno(prestador_id)

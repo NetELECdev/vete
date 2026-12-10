@@ -1,0 +1,258 @@
+<script setup lang="ts">
+definePageMeta({ middleware: 'auth' })
+
+interface Negocio extends DatosNegocio {
+  id: string
+  estado: 'pendiente' | 'aprobado' | 'rechazado' | 'suspendido'
+  mi_rol: string | null
+}
+
+interface Servicio {
+  id: string
+  nombre: string
+  descripcion: string | null
+  categoria: string | null
+  duracion_min: number
+  precio: number | null
+  activo: boolean
+}
+
+const route = useRoute()
+const api = useApi()
+const negocio = ref<Negocio | null>(null)
+const servicios = ref<Servicio[]>([])
+const error = ref('')
+const pestania = ref<'servicios' | 'datos'>('servicios')
+const guardandoDatos = ref(false)
+const avisoDatos = ref('')
+
+const esTitular = computed(() => negocio.value?.mi_rol === 'titular' || useSesion().yo.value?.usuario.rol === 'admin')
+
+useHead(() => ({ title: negocio.value ? `${negocio.value.nombre} · Mi negocio` : 'Mi negocio · Vete' }))
+
+const textoEstado: Record<string, string> = {
+  pendiente: 'En revisión: todavía no aparece en Explorar. Mientras tanto podés cargar tus servicios.',
+  aprobado: 'Publicado: ya aparece en Explorar.',
+  rechazado: 'El alta fue rechazada. Revisá los datos o escribinos.',
+  suspendido: 'Suspendido: no aparece en Explorar.',
+}
+
+async function cargar() {
+  const id = route.params.id
+  if (!esUuid(id)) {
+    error.value = 'No encontramos ese negocio'
+    return
+  }
+  try {
+    const [n, s] = await Promise.all([
+      api.get<Negocio>(`/prestadores/${id}`),
+      api.get<Servicio[]>(`/prestadores/${id}/servicios`),
+    ])
+    negocio.value = n
+    servicios.value = s
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : 'No se pudo cargar'
+  }
+}
+
+async function guardarDatos(datos: DatosNegocio) {
+  if (!negocio.value) return
+  guardandoDatos.value = true
+  avisoDatos.value = ''
+  try {
+    negocio.value = await api.put<Negocio>(`/prestadores/${negocio.value.id}`, datos)
+    avisoDatos.value = 'Datos guardados'
+  } catch (e) {
+    avisoDatos.value = e instanceof Error ? e.message : 'No se pudieron guardar'
+  } finally {
+    guardandoDatos.value = false
+  }
+}
+
+const vacio = (): Omit<Servicio, 'id'> => ({
+  nombre: '',
+  descripcion: null,
+  categoria: null,
+  duracion_min: 30,
+  precio: null,
+  activo: true,
+})
+const editando = ref<string | null>(null)
+const borrador = reactive(vacio())
+const guardandoServicio = ref(false)
+const errorServicio = ref('')
+
+function abrir(s?: Servicio) {
+  errorServicio.value = ''
+  editando.value = s ? s.id : 'nuevo'
+  Object.assign(borrador, s ? { ...s } : vacio())
+}
+
+function cerrar() {
+  editando.value = null
+}
+
+async function guardarServicio() {
+  if (!negocio.value) return
+  guardandoServicio.value = true
+  errorServicio.value = ''
+  const cuerpo = {
+    nombre: borrador.nombre,
+    descripcion: borrador.descripcion?.trim() || null,
+    categoria: borrador.categoria?.trim() || null,
+    duracion_min: Number(borrador.duracion_min),
+    precio: borrador.precio === null || (borrador.precio as unknown) === '' ? null : Number(borrador.precio),
+    activo: borrador.activo,
+  }
+  const base = `/prestadores/${negocio.value.id}/servicios`
+  try {
+    if (editando.value === 'nuevo') {
+      servicios.value.push(await api.post<Servicio>(base, cuerpo))
+    } else {
+      const s = await api.put<Servicio>(`${base}/${editando.value}`, cuerpo)
+      servicios.value = servicios.value.map((x) => (x.id === s.id ? s : x))
+    }
+    cerrar()
+  } catch (e) {
+    errorServicio.value = e instanceof Error ? e.message : 'No se pudo guardar'
+  } finally {
+    guardandoServicio.value = false
+  }
+}
+
+async function borrarServicio() {
+  if (!negocio.value || !editando.value || editando.value === 'nuevo') return
+  guardandoServicio.value = true
+  try {
+    await api.pedir(`/prestadores/${negocio.value.id}/servicios/${editando.value}`, { method: 'DELETE' })
+    servicios.value = servicios.value.filter((x) => x.id !== editando.value)
+    cerrar()
+  } catch (e) {
+    errorServicio.value = e instanceof Error ? e.message : 'No se pudo borrar'
+  } finally {
+    guardandoServicio.value = false
+  }
+}
+
+onMounted(cargar)
+</script>
+
+<template>
+  <main class="pagina">
+    <p v-if="error" class="mensaje error">{{ error }}</p>
+    <p v-else-if="!negocio" class="mensaje">Cargando…</p>
+    <template v-else>
+      <h1>{{ negocio.nombre }}</h1>
+      <div class="tarjeta estado">
+        <span class="etiqueta" :data-estado="negocio.estado">{{ negocio.estado }}</span>
+        <span>{{ textoEstado[negocio.estado] }}</span>
+        <NuxtLink v-if="negocio.estado === 'aprobado'" :to="`/p/${negocio.id}`">Ver ficha pública</NuxtLink>
+      </div>
+
+      <nav class="pestanias">
+        <button :class="{ activa: pestania === 'servicios' }" type="button" @click="pestania = 'servicios'">Servicios</button>
+        <button :class="{ activa: pestania === 'datos' }" type="button" @click="pestania = 'datos'">Datos</button>
+      </nav>
+
+      <section v-if="pestania === 'servicios'" class="formulario">
+        <p v-if="!servicios.length && editando === null" class="mensaje">
+          Todavía no cargaste servicios. Son los que la gente ve en tu ficha, con su precio.
+        </p>
+        <template v-for="s in servicios" :key="s.id">
+          <button v-if="editando !== s.id" class="tarjeta servicio" type="button" :disabled="!esTitular" @click="abrir(s)">
+            <span>
+              <strong>{{ s.nombre }}</strong>
+              <small>{{ s.duracion_min }} min{{ s.activo ? '' : ' · pausado' }}</small>
+            </span>
+            <span>{{ formatoPrecio(s.precio) }}</span>
+          </button>
+          <ServicioEditor
+            v-else
+            :borrador="borrador"
+            :guardando="guardandoServicio"
+            :error="errorServicio"
+            puede-borrar
+            @guardar="guardarServicio"
+            @cancelar="cerrar"
+            @borrar="borrarServicio"
+          />
+        </template>
+        <ServicioEditor
+          v-if="editando === 'nuevo'"
+          :borrador="borrador"
+          :guardando="guardandoServicio"
+          :error="errorServicio"
+          @guardar="guardarServicio"
+          @cancelar="cerrar"
+        />
+        <button v-if="esTitular && editando === null" class="boton" type="button" @click="abrir()">Agregar servicio</button>
+      </section>
+
+      <section v-else>
+        <FormNegocio
+          v-if="esTitular"
+          :inicial="negocio"
+          texto-boton="Guardar cambios"
+          :cargando="guardandoDatos"
+          @guardar="guardarDatos"
+        >
+          <template #mensajes>
+            <p v-if="avisoDatos" class="mensaje">{{ avisoDatos }}</p>
+          </template>
+        </FormNegocio>
+        <p v-else class="mensaje">Solo el titular puede cambiar los datos del negocio.</p>
+      </section>
+    </template>
+  </main>
+</template>
+
+<style scoped>
+.estado {
+  display: grid;
+  gap: 0.4rem;
+  justify-items: start;
+  font-size: 0.9rem;
+}
+.estado a {
+  color: var(--accion);
+  font-weight: 600;
+}
+.pestanias {
+  display: flex;
+  gap: 0.25rem;
+  margin: 1.25rem 0 1rem;
+  border-bottom: 1px solid var(--borde);
+}
+.pestanias button {
+  font: inherit;
+  background: none;
+  border: none;
+  padding: 0.5rem 0.75rem;
+  color: var(--texto-suave);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+}
+.pestanias button.activa {
+  color: var(--accion);
+  border-bottom-color: var(--accion);
+  font-weight: 600;
+}
+.servicio {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
+}
+.servicio:disabled {
+  cursor: default;
+}
+.servicio small {
+  display: block;
+  color: var(--texto-suave);
+}
+</style>

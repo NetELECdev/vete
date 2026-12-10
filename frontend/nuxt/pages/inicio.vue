@@ -45,13 +45,13 @@ const textoRol: Record<string, string> = {
 
       <template v-if="yo.prestadores.length">
         <h2>Mis negocios</h2>
-        <article v-for="p in yo.prestadores" :key="p.id" class="tarjeta negocio">
+        <NuxtLink v-for="p in yo.prestadores" :key="p.id" :to="`/negocio/${p.id}`" class="tarjeta negocio">
           <div>
             <strong>{{ p.nombre }}</strong>
             <small>{{ TIPOS_PRESTADOR[p.tipo] ?? p.tipo }} · {{ textoRol[p.rol] ?? p.rol }}</small>
           </div>
           <span class="etiqueta" :data-estado="p.estado">{{ textoEstado[p.estado] ?? p.estado }}</span>
-        </article>
+        </NuxtLink>
       </template>
 
       <p class="mensaje sumar">
@@ -79,6 +79,8 @@ h2 {
   color: var(--texto-suave);
 }
 .negocio {
+  color: inherit;
+  text-decoration: none;
   display: flex;
   justify-content: space-between;
   align-items: center;

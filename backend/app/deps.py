@@ -42,19 +42,35 @@ def rol_en_prestador(usuario_id: str, prestador_id: str) -> str | None:
     return res.data[0]["rol"] if res.data else None
 
 
-_intentos: dict[str, deque] = defaultdict(deque)
-_VENTANA_SEG = 300
-_MAX_INTENTOS = 10
+def ip_cliente(request: Request) -> str:
+    for cabecera in ("cf-connecting-ip", "true-client-ip"):
+        valor = request.headers.get(cabecera, "").strip()
+        if valor:
+            return valor
+    reenviada = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+    return reenviada or (request.client.host if request.client else "desconocida")
 
 
-def limitar_intentos(request: Request) -> None:
-    ip = request.headers.get("x-forwarded-for", "").split(",")[0].strip() or (
-        request.client.host if request.client else "desconocida"
-    )
-    ahora = time.monotonic()
-    cola = _intentos[ip]
-    while cola and ahora - cola[0] > _VENTANA_SEG:
-        cola.popleft()
-    if len(cola) >= _MAX_INTENTOS:
-        raise HTTPException(429, "Demasiados intentos. Probá de nuevo en unos minutos")
-    cola.append(ahora)
+class Limitador:
+    def __init__(self, maximo: int, ventana_seg: int, mensaje: str):
+        self.maximo = maximo
+        self.ventana = ventana_seg
+        self.mensaje = mensaje
+        self.registro: dict[str, deque] = defaultdict(deque)
+
+    def __call__(self, request: Request) -> None:
+        ip = ip_cliente(request)
+        ahora = time.monotonic()
+        cola = self.registro[ip]
+        while cola and ahora - cola[0] > self.ventana:
+            cola.popleft()
+        if len(cola) >= self.maximo:
+            raise HTTPException(429, self.mensaje)
+        cola.append(ahora)
+        if len(self.registro) > 10000:
+            for clave in [k for k, v in self.registro.items() if not v or ahora - v[-1] > self.ventana]:
+                del self.registro[clave]
+
+
+limitar_intentos = Limitador(10, 300, "Demasiados intentos. Probá de nuevo en unos minutos")
+limitar_publico = Limitador(120, 60, "Demasiadas consultas seguidas. Esperá un momento")

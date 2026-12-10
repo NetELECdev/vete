@@ -15,6 +15,7 @@ class Configuracion(BaseSettings):
     frontend_origins: str = "http://localhost:3000"
     netlify_sitio: str = ""
     frontend_url: str = "http://localhost:3000"
+    entorno: str = "desarrollo"
 
     @property
     def origenes(self) -> list[str]:

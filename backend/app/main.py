@@ -1,23 +1,50 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from config import config
-from routers import auth, prestadores, salud
+from routers import auth, prestadores, publico, salud, servicios
 
 API = "/api/v1"
 
-app = FastAPI(title="Vete API", version=salud.VERSION)
-
 c = config()
+es_prod = c.entorno == "produccion"
+
+app = FastAPI(
+    title="Vete API",
+    version=salud.VERSION,
+    docs_url=None if es_prod else "/docs",
+    redoc_url=None,
+    openapi_url=None if es_prod else "/openapi.json",
+)
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=c.origenes,
     allow_origin_regex=c.origen_regex,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PUT", "DELETE"],
+    allow_headers=["Authorization", "Content-Type"],
+    max_age=600,
 )
 
+
+@app.middleware("http")
+async def cabeceras_seguridad(request: Request, call_next):
+    respuesta = await call_next(request)
+    h = respuesta.headers
+    h.setdefault("X-Content-Type-Options", "nosniff")
+    h.setdefault("X-Frame-Options", "DENY")
+    h.setdefault("Referrer-Policy", "no-referrer")
+    h.setdefault("Cross-Origin-Resource-Policy", "same-site")
+    if es_prod:
+        h.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+    if "authorization" in request.headers or not request.url.path.startswith(f"{API}/publico"):
+        h["Cache-Control"] = "no-store"
+    return respuesta
+
+
 app.include_router(salud.router, prefix=API)
+app.include_router(publico.router, prefix=API)
 app.include_router(auth.router, prefix=API)
 app.include_router(prestadores.router, prefix=API)
+app.include_router(servicios.router, prefix=API)
