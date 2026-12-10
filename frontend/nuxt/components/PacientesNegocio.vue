@@ -91,7 +91,8 @@ defineExpose({ cargar })
           </small>
         </div>
         <div class="acciones">
-          <button class="boton secundario" type="button" @click="emit('darTurno', p.mascota.id)">Dar turno</button>
+          <NuxtLink class="boton secundario" :to="`/paciente/${prestadorId}/${p.mascota.id}`">Historia</NuxtLink>
+          <button class="enlace" type="button" @click="emit('darTurno', p.mascota.id)">Dar turno</button>
           <button class="enlace" type="button" @click="editando = p">Editar</button>
         </div>
       </article>

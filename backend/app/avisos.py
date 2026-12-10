@@ -1,15 +1,23 @@
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
+from config import config
 from supabase_cliente import sb_servicio
 
 ZONA = ZoneInfo("America/Argentina/Buenos_Aires")
 
 
-def _fecha_texto(inicio_iso: str) -> str:
+DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
+
+
+def _partes_fecha(inicio_iso: str) -> tuple[str, str]:
     d = datetime.fromisoformat(inicio_iso).astimezone(ZONA)
-    dias = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
-    return f"{dias[d.weekday()]} {d:%d/%m} a las {d:%H:%M}"
+    return f"{DIAS[d.weekday()]} {d:%d/%m}", f"{d:%H:%M}"
+
+
+def _fecha_texto(inicio_iso: str) -> str:
+    fecha, hora = _partes_fecha(inicio_iso)
+    return f"{fecha} a las {hora}"
 
 
 def _tutor(mascota_id: str) -> dict | None:
@@ -48,13 +56,21 @@ def encolar_turno(tipo: str, turno: dict, mascota: str, negocio: str, programada
         "tipo": tipo,
         "asunto": asunto,
         "cuerpo": cuerpo,
-        "datos": {"turno_id": turno["id"], "prestador_id": turno["prestador_id"], "nombre": tutor["nombre"]},
+        "datos": {
+            "turno_id": turno["id"],
+            "prestador_id": turno["prestador_id"],
+            "nombre": tutor["nombre"],
+            "mascota": mascota,
+            "negocio": negocio,
+            "fecha": _partes_fecha(turno["inicio"])[0],
+            "hora": _partes_fecha(turno["inicio"])[1],
+        },
         "programada_para": (programada_para or datetime.now(timezone.utc)).isoformat(),
     }
     filas = []
     if tutor["email"]:
         filas.append({**base, "canal": "email", "email": tutor["email"]})
-    if tutor["telefono"] and tutor["whatsapp_acepta"]:
+    if tutor["telefono"] and tutor["whatsapp_acepta"] and config().whatsapp_activo:
         filas.append({**base, "canal": "whatsapp", "telefono": tutor["telefono"]})
     if filas:
         sb_servicio().table("notificaciones").insert(filas).execute()
@@ -94,11 +110,60 @@ def avisar_negocio_turno_online(turno: dict, mascota: str, tutor: str) -> None:
             "tipo": "turno_online_negocio",
             "asunto": f"Nuevo turno online: {mascota}",
             "cuerpo": f"{tutor} reservó un turno para {mascota} el {cuando}. Lo ves en la agenda de Vete.",
-            "datos": {"turno_id": turno["id"], "prestador_id": turno["prestador_id"], "nombre": u.get("nombre")},
+            "datos": {
+                "turno_id": turno["id"],
+                "prestador_id": turno["prestador_id"],
+                "nombre": u.get("nombre"),
+                "mascota": mascota,
+                "negocio": "Vete",
+                "fecha": _partes_fecha(turno["inicio"])[0],
+                "hora": _partes_fecha(turno["inicio"])[1],
+            },
         }
         if u.get("email"):
             filas.append({**base, "canal": "email", "email": u["email"]})
-        if u.get("telefono") and u.get("whatsapp_acepta"):
+        if u.get("telefono") and u.get("whatsapp_acepta") and config().whatsapp_activo:
             filas.append({**base, "canal": "whatsapp", "telefono": u["telefono"]})
     if filas:
         sb.table("notificaciones").insert(filas).execute()
+
+
+TIPOS_PREVENTIVO = {
+    "vacuna": "la vacuna",
+    "desparasitacion_interna": "la desparasitación interna",
+    "desparasitacion_externa": "la desparasitación externa",
+    "otro": "el próximo cuidado",
+}
+
+
+def encolar_preventivo(preventivo: dict, mascota: str, negocio: str, cuando: datetime) -> int:
+    tutor = _tutor(preventivo["mascota_id"])
+    if not tutor:
+        return 0
+    proxima = datetime.fromisoformat(preventivo["proxima_en"]).date()
+    fecha = f"{DIAS[proxima.weekday()]} {proxima:%d/%m}"
+    que = TIPOS_PREVENTIVO.get(preventivo["tipo"], "el próximo cuidado")
+    base = {
+        "usuario_id": tutor["usuario_id"],
+        "tipo": "preventivo_proximo",
+        "asunto": f"Se acerca {que} de {mascota}",
+        "cuerpo": f"A {mascota} le toca {que} ({preventivo['producto']}) el {fecha}. Pedí turno en {negocio}.",
+        "datos": {
+            "preventivo_id": preventivo["id"],
+            "prestador_id": preventivo["prestador_id"],
+            "nombre": tutor["nombre"],
+            "mascota": mascota,
+            "negocio": negocio,
+            "fecha": fecha,
+            "hora": "",
+        },
+        "programada_para": cuando.isoformat(),
+    }
+    filas = []
+    if tutor["email"]:
+        filas.append({**base, "canal": "email", "email": tutor["email"]})
+    if tutor["telefono"] and tutor["whatsapp_acepta"] and config().whatsapp_activo:
+        filas.append({**base, "canal": "whatsapp", "telefono": tutor["telefono"]})
+    if filas:
+        sb_servicio().table("notificaciones").insert(filas).execute()
+    return len(filas)

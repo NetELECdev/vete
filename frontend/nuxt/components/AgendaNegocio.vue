@@ -211,10 +211,16 @@ watch(
           <small>{{ [t.servicio?.nombre, t.motivo].filter(Boolean).join(' · ') || 'Sin motivo' }}</small>
           <small v-if="t.profesional">Con {{ t.profesional.nombre || t.profesional.email }}</small>
           <div class="acciones">
+            <NuxtLink v-if="t.estado === 'atendido'" class="enlace" :to="`/paciente/${prestadorId}/${t.mascota_id}`">Ver historia</NuxtLink>
             <span class="estado">{{ ESTADOS_TURNO[t.estado] ?? t.estado }}</span>
             <template v-if="t.estado === 'pedido' || t.estado === 'confirmado'">
               <button v-if="t.estado === 'pedido'" class="enlace" type="button" @click="estado(t, 'confirmado')">Confirmar</button>
-              <button class="enlace" type="button" @click="estado(t, 'atendido')">Atendido</button>
+              <NuxtLink
+                class="enlace"
+                :to="{ path: `/paciente/${prestadorId}/${t.mascota_id}`, query: { turno: t.id, motivo: t.motivo || t.servicio?.nombre || '' } }"
+              >
+                Atender
+              </NuxtLink>
               <button class="enlace" type="button" @click="estado(t, 'ausente')">No vino</button>
               <button class="enlace" type="button" @click="abrir(t)">Cambiar</button>
               <button class="enlace peligro" type="button" @click="estado(t, 'cancelado')">Cancelar</button>

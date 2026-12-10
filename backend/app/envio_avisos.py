@@ -1,4 +1,5 @@
 import html
+import json
 import logging
 from datetime import datetime, timedelta, timezone
 
@@ -23,12 +24,23 @@ def canales_activos() -> list[str]:
     canales = []
     if c.resend_api_key:
         canales.append("email")
-    if c.twilio_account_sid and c.twilio_auth_token:
+    if c.whatsapp_activo:
         canales.append("whatsapp")
     return canales
 
 
-def _html(asunto: str, cuerpo: str, nombre: str | None) -> str:
+PIES = {
+    "turno_confirmado": "Si no podés ir, avisale a la veterinaria.",
+    "turno_recordatorio": "Si no podés ir, avisale a la veterinaria.",
+    "turno_reprogramado": "Si el nuevo horario no te sirve, avisale a la veterinaria.",
+    "turno_cancelado": "Podés pedir otro turno desde Vete.",
+    "preventivo_proximo": "Si ya se la aplicaste, avisale a la veterinaria para que lo registre.",
+    "turno_online_negocio": "Si no podés atenderlo, cancelalo o cambialo desde la agenda y le avisamos al tutor.",
+}
+
+
+def _html(asunto: str, cuerpo: str, nombre: str | None, tipo: str | None = None) -> str:
+    pie = PIES.get(tipo or "", "")
     saludo = f"Hola {html.escape(nombre)}," if nombre else "Hola,"
     return f"""<!doctype html>
 <html lang="es"><body style="margin:0;background:#F4F9EF;font-family:Arial,Helvetica,sans-serif;color:#1D2A17">
@@ -40,7 +52,7 @@ def _html(asunto: str, cuerpo: str, nombre: str | None) -> str:
 <h1 style="font-size:18px;margin:0 0 12px;color:#274E13">{html.escape(asunto)}</h1>
 <p style="margin:0 0 8px">{saludo}</p>
 <p style="margin:0 0 16px;line-height:1.5">{html.escape(cuerpo)}</p>
-<p style="margin:0;font-size:12px;color:#4A5A43">Si no podés ir, avisale a la veterinaria.</p>
+{f'<p style="margin:0;font-size:12px;color:#4A5A43">{html.escape(pie)}</p>' if pie else ""}
 </td></tr>
 <tr><td style="background:#B6D7A8;height:4px"></td></tr>
 </table></td></tr></table></body></html>"""
@@ -59,7 +71,7 @@ def _enviar_email(n: dict) -> str:
             "from": c.avisos_email_remitente,
             "to": [destino],
             "subject": n.get("asunto") or "Aviso de Vete",
-            "html": _html(n.get("asunto") or "Aviso de Vete", n.get("cuerpo") or "", nombre),
+            "html": _html(n.get("asunto") or "Aviso de Vete", n.get("cuerpo") or "", nombre, n.get("tipo")),
             "text": f"{n.get('cuerpo') or ''}\n\nVete",
         },
         timeout=20,
@@ -69,17 +81,45 @@ def _enviar_email(n: dict) -> str:
     return r.json().get("id", "")
 
 
+def _plantilla(tipo: str | None) -> dict | None:
+    crudo = config().twilio_plantillas.strip()
+    if not crudo:
+        return None
+    try:
+        plantillas = json.loads(crudo)
+    except json.JSONDecodeError:
+        raise ErrorEnvio("TWILIO_PLANTILLAS no es un JSON válido", reintentar=False)
+    return plantillas.get(tipo or "") or plantillas.get("default")
+
+
+def numero_whatsapp(numero: str) -> str:
+    if config().whatsapp_ar_sin_9 and numero.startswith("+549"):
+        return "+54" + numero[4:]
+    return numero
+
+
 def _enviar_whatsapp(n: dict) -> str:
     c = config()
     destino = c.avisos_redirigir_whatsapp or n.get("telefono")
     if not destino:
         raise ErrorEnvio("Sin celular de destino", reintentar=False)
-    nombre = (n.get("datos") or {}).get("nombre")
+    datos = n.get("datos") or {}
+    nombre = datos.get("nombre")
     texto = f"{'Hola ' + nombre + '! ' if nombre else ''}{n.get('cuerpo') or ''}"
+    cuerpo = {"From": c.twilio_whatsapp_desde, "To": f"whatsapp:{numero_whatsapp(destino)}"}
+    plantilla = _plantilla(n.get("tipo"))
+    if plantilla:
+        valores = {**datos, "texto": n.get("cuerpo") or "", "asunto": n.get("asunto") or ""}
+        variables = {str(i + 1): str(valores.get(clave) or "-")[:300] for i, clave in enumerate(plantilla.get("variables", []))}
+        cuerpo["ContentSid"] = plantilla["sid"]
+        if variables:
+            cuerpo["ContentVariables"] = json.dumps(variables, ensure_ascii=False)
+    else:
+        cuerpo["Body"] = texto[:1500]
     r = httpx.post(
         f"https://api.twilio.com/2010-04-01/Accounts/{c.twilio_account_sid}/Messages.json",
         auth=(c.twilio_account_sid, c.twilio_auth_token),
-        data={"From": c.twilio_whatsapp_desde, "To": f"whatsapp:{destino}", "Body": texto[:1500]},
+        data=cuerpo,
         timeout=20,
     )
     if r.status_code >= 400:

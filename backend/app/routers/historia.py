@@ -1,0 +1,215 @@
+from datetime import date, datetime, time, timedelta, timezone
+from typing import Literal
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
+
+from avisos import ZONA, encolar_preventivo
+from deps import TODOS_LOS_ROLES, exigir_rol, usuario_actual
+from routers.pacientes import paciente_del_prestador
+from supabase_cliente import sb_servicio
+
+router = APIRouter(prefix="/prestadores/{prestador_id}/pacientes/{mascota_id}", tags=["historia clínica"])
+
+CLINICOS = {"titular", "profesional"}
+
+
+class Receta(BaseModel):
+    medicamento: str = Field(min_length=2, max_length=120)
+    presentacion: str | None = Field(default=None, max_length=120)
+    dosis: str | None = Field(default=None, max_length=120)
+    frecuencia: str | None = Field(default=None, max_length=120)
+    via: str | None = Field(default=None, max_length=60)
+    duracion_dias: int | None = Field(default=None, ge=1, le=365)
+    indicaciones: str | None = Field(default=None, max_length=500)
+
+
+class Atencion(BaseModel):
+    turno_id: UUID | None = None
+    fecha: datetime | None = None
+    tipo: Literal["consulta", "control", "vacunacion", "estudio", "cirugia", "urgencia", "otro"] = "consulta"
+    motivo: str | None = Field(default=None, max_length=500)
+    anamnesis: str | None = Field(default=None, max_length=4000)
+    examen: str | None = Field(default=None, max_length=4000)
+    diagnostico: str | None = Field(default=None, max_length=2000)
+    tratamiento: str | None = Field(default=None, max_length=2000)
+    indicaciones: str | None = Field(default=None, max_length=2000)
+    proximo_control: date | None = None
+    peso_kg: float | None = Field(default=None, gt=0, lt=200)
+    temperatura: float | None = Field(default=None, ge=30, le=45)
+    recetas: list[Receta] = Field(default_factory=list, max_length=15)
+
+
+class Preventivo(BaseModel):
+    tipo: Literal["vacuna", "desparasitacion_interna", "desparasitacion_externa", "otro"]
+    producto: str = Field(min_length=2, max_length=120)
+    lote: str | None = Field(default=None, max_length=60)
+    aplicada_en: date
+    proxima_en: date | None = None
+    notas: str | None = Field(default=None, max_length=500)
+
+
+class Condicion(BaseModel):
+    tipo: Literal["alergia", "cronica", "otra"]
+    descripcion: str = Field(min_length=2, max_length=300)
+    activa: bool = True
+
+
+def _t(v: str | None) -> str | None:
+    return v.strip() or None if isinstance(v, str) else v
+
+
+def _contexto(prestador_id: UUID, mascota_id: UUID, usuario: dict, roles: set[str]) -> tuple[str, str, dict]:
+    pid, mid = str(prestador_id), str(mascota_id)
+    exigir_rol(usuario, pid, roles)
+    return pid, mid, paciente_del_prestador(pid, mid)
+
+
+@router.get("/historia")
+def historia(prestador_id: UUID, mascota_id: UUID, usuario: dict = Depends(usuario_actual)):
+    pid, mid, paciente = _contexto(prestador_id, mascota_id, usuario, TODOS_LOS_ROLES)
+    sb = sb_servicio()
+    atenciones = (
+        sb.table("atenciones")
+        .select("*, recetas(*), profesional:usuarios!atenciones_profesional_id_fkey(nombre, email)")
+        .eq("prestador_id", pid).eq("mascota_id", mid).order("fecha", desc=True).limit(200).execute().data
+    )
+    preventivos = (
+        sb.table("preventivos").select("*").eq("mascota_id", mid)
+        .order("aplicada_en", desc=True).limit(200).execute().data
+    )
+    mediciones = (
+        sb.table("mediciones").select("id, tipo, valor, unidad, medido_en")
+        .eq("mascota_id", mid).in_("tipo", ["peso", "temperatura"]).order("medido_en").limit(500).execute().data
+    )
+    condiciones = sb.table("condiciones").select("*").eq("mascota_id", mid).order("creado_en", desc=True).execute().data
+    return {**paciente, "atenciones": atenciones, "preventivos": preventivos, "mediciones": mediciones, "condiciones": condiciones}
+
+
+@router.post("/atenciones", status_code=201)
+def crear_atencion(prestador_id: UUID, mascota_id: UUID, datos: Atencion, usuario: dict = Depends(usuario_actual)):
+    pid, mid, _ = _contexto(prestador_id, mascota_id, usuario, CLINICOS)
+    sb = sb_servicio()
+    turno_id = str(datos.turno_id) if datos.turno_id else None
+    if turno_id:
+        t = sb.table("turnos").select("id, mascota_id").eq("id", turno_id).eq("prestador_id", pid).limit(1).execute().data
+        if not t or t[0]["mascota_id"] != mid:
+            raise HTTPException(400, "Ese turno no es de esta mascota")
+        if sb.table("atenciones").select("id").eq("turno_id", turno_id).limit(1).execute().data:
+            raise HTTPException(409, "Ese turno ya tiene una atención cargada")
+    fecha = datos.fecha or datetime.now(timezone.utc)
+    if fecha.tzinfo is None:
+        fecha = fecha.replace(tzinfo=ZONA)
+    fila = {
+        "prestador_id": pid,
+        "mascota_id": mid,
+        "turno_id": turno_id,
+        "profesional_id": usuario["id"],
+        "fecha": fecha.isoformat(),
+        "tipo": datos.tipo,
+        "proximo_control": datos.proximo_control.isoformat() if datos.proximo_control else None,
+        **{k: _t(getattr(datos, k)) for k in ("motivo", "anamnesis", "examen", "diagnostico", "tratamiento", "indicaciones")},
+    }
+    atencion = sb.table("atenciones").insert(fila).execute().data[0]
+    if datos.recetas:
+        sb.table("recetas").insert([
+            {**{k: _t(v) for k, v in r.model_dump().items()}, "atencion_id": atencion["id"], "mascota_id": mid}
+            for r in datos.recetas
+        ]).execute()
+    medidas = []
+    if datos.peso_kg:
+        medidas.append({"tipo": "peso", "valor": datos.peso_kg, "unidad": "kg"})
+    if datos.temperatura:
+        medidas.append({"tipo": "temperatura", "valor": datos.temperatura, "unidad": "°C"})
+    if medidas:
+        sb.table("mediciones").insert([
+            {**m, "mascota_id": mid, "atencion_id": atencion["id"], "medido_en": fecha.isoformat(), "registrado_por": usuario["id"]}
+            for m in medidas
+        ]).execute()
+    if turno_id:
+        sb.table("turnos").update({"estado": "atendido"}).eq("id", turno_id).execute()
+        sb.table("notificaciones").update({"estado": "cancelada"}).eq("estado", "pendiente").eq("datos->>turno_id", turno_id).execute()
+    return atencion
+
+
+@router.put("/atenciones/{atencion_id}")
+def editar_atencion(prestador_id: UUID, mascota_id: UUID, atencion_id: UUID, datos: Atencion, usuario: dict = Depends(usuario_actual)):
+    pid, mid, _ = _contexto(prestador_id, mascota_id, usuario, CLINICOS)
+    sb = sb_servicio()
+    actual = sb.table("atenciones").select("id, profesional_id, creado_en").eq("id", str(atencion_id)).eq("prestador_id", pid).eq("mascota_id", mid).limit(1).execute().data
+    if not actual:
+        raise HTTPException(404, "No existe esa atención")
+    rol = exigir_rol(usuario, pid, CLINICOS)
+    if actual[0]["profesional_id"] != usuario["id"] and rol not in ("titular", "admin"):
+        raise HTTPException(403, "Solo quien la cargó o el titular pueden editarla")
+    if datetime.fromisoformat(actual[0]["creado_en"]) < datetime.now(timezone.utc) - timedelta(days=7):
+        raise HTTPException(400, "Pasaron más de 7 días: agregá una nueva atención en lugar de editar esta")
+    sb.table("atenciones").update({
+        "tipo": datos.tipo,
+        "proximo_control": datos.proximo_control.isoformat() if datos.proximo_control else None,
+        **{k: _t(getattr(datos, k)) for k in ("motivo", "anamnesis", "examen", "diagnostico", "tratamiento", "indicaciones")},
+    }).eq("id", str(atencion_id)).execute()
+    sb.table("recetas").delete().eq("atencion_id", str(atencion_id)).execute()
+    if datos.recetas:
+        sb.table("recetas").insert([
+            {**{k: _t(v) for k, v in r.model_dump().items()}, "atencion_id": str(atencion_id), "mascota_id": mid}
+            for r in datos.recetas
+        ]).execute()
+    return {"ok": True}
+
+
+@router.post("/preventivos", status_code=201)
+def crear_preventivo(prestador_id: UUID, mascota_id: UUID, datos: Preventivo, usuario: dict = Depends(usuario_actual)):
+    pid, mid, paciente = _contexto(prestador_id, mascota_id, usuario, CLINICOS)
+    if datos.proxima_en and datos.proxima_en < datos.aplicada_en:
+        raise HTTPException(400, "La próxima dosis no puede ser antes de la aplicación")
+    if datos.aplicada_en > datetime.now(ZONA).date():
+        raise HTTPException(400, "La fecha de aplicación no puede ser futura")
+    fila = (
+        sb_servicio().table("preventivos").insert({
+            "mascota_id": mid,
+            "prestador_id": pid,
+            "tipo": datos.tipo,
+            "producto": datos.producto.strip(),
+            "lote": _t(datos.lote),
+            "aplicada_en": datos.aplicada_en.isoformat(),
+            "proxima_en": datos.proxima_en.isoformat() if datos.proxima_en else None,
+            "aplicada_por": usuario["id"],
+            "notas": _t(datos.notas),
+        }).execute().data[0]
+    )
+    if datos.proxima_en:
+        cuando = datetime.combine(datos.proxima_en - timedelta(days=7), time(10, 0), ZONA)
+        if cuando < datetime.now(ZONA):
+            cuando = datetime.combine(datos.proxima_en - timedelta(days=1), time(10, 0), ZONA)
+        if cuando > datetime.now(ZONA):
+            nombre = sb_servicio().table("prestadores").select("nombre").eq("id", pid).limit(1).execute().data[0]["nombre"]
+            encolar_preventivo(fila, paciente["mascota"]["nombre"], nombre, cuando)
+    return fila
+
+
+@router.post("/condiciones", status_code=201)
+def crear_condicion(prestador_id: UUID, mascota_id: UUID, datos: Condicion, usuario: dict = Depends(usuario_actual)):
+    pid, mid, _ = _contexto(prestador_id, mascota_id, usuario, CLINICOS)
+    return sb_servicio().table("condiciones").insert({
+        "mascota_id": mid,
+        "prestador_id": pid,
+        "tipo": datos.tipo,
+        "descripcion": datos.descripcion.strip(),
+        "activa": datos.activa,
+        "registrada_por": usuario["id"],
+    }).execute().data[0]
+
+
+@router.put("/condiciones/{condicion_id}")
+def editar_condicion(prestador_id: UUID, mascota_id: UUID, condicion_id: UUID, datos: Condicion, usuario: dict = Depends(usuario_actual)):
+    pid, mid, _ = _contexto(prestador_id, mascota_id, usuario, CLINICOS)
+    res = (
+        sb_servicio().table("condiciones")
+        .update({"tipo": datos.tipo, "descripcion": datos.descripcion.strip(), "activa": datos.activa})
+        .eq("id", str(condicion_id)).eq("mascota_id", mid).execute().data
+    )
+    if not res:
+        raise HTTPException(404, "No existe esa condición")
+    return res[0]

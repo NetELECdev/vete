@@ -20,11 +20,18 @@ class Configuracion(BaseSettings):
     avisos_email_remitente: str = "Vete <onboarding@resend.dev>"
     twilio_account_sid: str = ""
     twilio_auth_token: str = ""
-    twilio_whatsapp_desde: str = "whatsapp:+14155238886"
+    twilio_whatsapp_desde: str = "whatsapp:+17372508034"
+    twilio_plantillas: str = ""
+    avisos_whatsapp: bool = True
+    whatsapp_ar_sin_9: bool = False
     avisos_redirigir_email: str = ""
     avisos_redirigir_whatsapp: str = ""
     avisos_automaticos: bool = False
     tareas_token: str = ""
+
+    @property
+    def whatsapp_activo(self) -> bool:
+        return self.avisos_whatsapp and bool(self.twilio_account_sid and self.twilio_auth_token)
 
     @property
     def origenes(self) -> list[str]:
