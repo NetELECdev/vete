@@ -5,6 +5,7 @@ interface MiMascota {
   especie: string
   raza: string | null
   mi_rol: string
+  foto: string | null
 }
 interface MiTurno {
   id: string
@@ -65,7 +66,8 @@ onMounted(cargar)
       </section>
 
       <NuxtLink v-for="m in mascotas" :key="m.id" :to="`/mascota/${m.id}`" class="tarjeta mascota">
-        <span class="icono" aria-hidden="true">{{ icono[m.especie] ?? '🐾' }}</span>
+        <img v-if="m.foto" class="miniatura" :src="m.foto" alt="" />
+        <span v-else class="icono" aria-hidden="true">{{ icono[m.especie] ?? '🐾' }}</span>
         <div>
           <strong>{{ m.nombre }}</strong>
           <small>{{ ESPECIES[m.especie] }}{{ m.raza ? ` · ${m.raza}` : '' }}{{ m.mi_rol !== 'titular' ? ' · compartida' : '' }}</small>
@@ -99,6 +101,12 @@ h3 {
 .mascota small {
   display: block;
   color: var(--texto-suave);
+}
+.miniatura {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
 }
 .icono {
   font-size: 1.75rem;

@@ -7,9 +7,11 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
+from archivos import con_foto, con_links
 from avisos import ZONA, avisar_negocio_cancelacion, cancelar_pendientes_de_turno, encolar_preventivo
 from config import config
 from deps import TODOS_LOS_ROLES, Limitador, exigir_rol, usuario_actual
+from routers.archivos import adjuntos_para_tutor
 from routers.pacientes import CAMPOS_MASCOTA, DatosMascota, _limpio, paciente_del_prestador
 from supabase_cliente import sb_servicio
 
@@ -76,7 +78,10 @@ def ficha(mascota_id: UUID, usuario: dict = Depends(usuario_actual)):
     mid = str(mascota_id)
     vinculo = _mi_vinculo(usuario["id"], mid)
     sb = sb_servicio()
-    mascota = sb.table("mascotas").select(CAMPOS_MASCOTA).eq("id", mid).limit(1).execute().data[0]
+    mascota = con_foto(sb.table("mascotas").select(f"{CAMPOS_MASCOTA}, foto_url").eq("id", mid).limit(1).execute().data)[0]
+    adjuntos = con_links(adjuntos_para_tutor(mid))
+    for a in adjuntos:
+        a["mio"] = a.pop("subido_por", None) == usuario["id"]
     atenciones = (
         sb.table("atenciones")
         .select("id, fecha, tipo, motivo, diagnostico, tratamiento, indicaciones, proximo_control, "
@@ -114,6 +119,7 @@ def ficha(mascota_id: UUID, usuario: dict = Depends(usuario_actual)):
         "mediciones": mediciones,
         "condiciones": condiciones,
         "turnos": turnos,
+        "adjuntos": adjuntos,
     }
 
 

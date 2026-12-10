@@ -42,6 +42,8 @@ interface Historia extends Paciente {
   preventivos: Preventivo[]
   mediciones: { tipo: string; valor: number; medido_en: string }[]
   condiciones: Condicion[]
+  foto: string | null
+  adjuntos: Adjunto[]
 }
 
 const route = useRoute()
@@ -54,7 +56,7 @@ const base = `/prestadores/${pid}/pacientes/${mid}`
 
 const h = ref<Historia | null>(null)
 const error = ref('')
-const pestania = ref<'historia' | 'preventivos' | 'peso'>('historia')
+const pestania = ref<'historia' | 'preventivos' | 'peso' | 'archivos'>('historia')
 const nuevaAtencion = ref(!!turnoId)
 const guardando = ref(false)
 const errorForm = ref('')
@@ -147,6 +149,7 @@ onMounted(cargar)
     <p v-else-if="!h" class="mensaje">Cargando…</p>
     <template v-else>
       <header class="cabecera">
+        <FotoMascota :foto="h.foto" :especie="h.mascota.especie" :mascota-id="mid" :prestador-id="pid" editable @cambiada="cargar" />
         <h1>{{ h.mascota.nombre }}</h1>
         <p class="mensaje">
           {{ ESPECIES[h.mascota.especie] }}{{ h.mascota.raza ? ` · ${h.mascota.raza}` : '' }}{{
@@ -186,6 +189,9 @@ onMounted(cargar)
           Vacunas y desparasitación
         </button>
         <button :class="{ activa: pestania === 'peso' }" type="button" @click="pestania = 'peso'">Peso</button>
+        <button :class="{ activa: pestania === 'archivos' }" type="button" @click="pestania = 'archivos'">
+          Archivos{{ h.adjuntos.length ? ` (${h.adjuntos.length})` : '' }}
+        </button>
       </nav>
       <p v-if="errorForm && !nuevaAtencion" class="mensaje error">{{ errorForm }}</p>
 
@@ -225,6 +231,9 @@ onMounted(cargar)
             </li>
           </ul>
           <p v-if="a.proximo_control" class="mensaje"><b>Próximo control:</b> {{ fecha(a.proximo_control) }}</p>
+          <p v-for="x in h.adjuntos.filter((x) => x.atencion_id === a.id)" :key="x.id" class="adjunto">
+            📎 <a v-if="x.url" :href="x.url" target="_blank" rel="noopener noreferrer">{{ x.nombre }}</a><span v-else>{{ x.nombre }}</span>
+          </p>
         </article>
       </section>
 
@@ -275,6 +284,16 @@ onMounted(cargar)
         </table>
       </section>
 
+      <ArchivosMascota
+        v-else-if="pestania === 'archivos'"
+        :adjuntos="h.adjuntos"
+        :mascota-id="mid"
+        :prestador-id="pid"
+        :atenciones="h.atenciones"
+        puede-subir
+        @cambio="cargar"
+      />
+
       <section v-else class="formulario">
         <p v-if="!pesos.length" class="mensaje">Todavía no hay pesos registrados. Se cargan en cada atención.</p>
         <template v-else>
@@ -297,6 +316,9 @@ onMounted(cargar)
 </template>
 
 <style scoped>
+.adjunto a {
+  color: var(--accion);
+}
 .medidas {
   display: flex;
   gap: 1rem;

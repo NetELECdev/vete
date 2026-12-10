@@ -6,8 +6,10 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
+from archivos import con_links, links_firmados
 from avisos import ZONA, encolar_preventivo
 from deps import TODOS_LOS_ROLES, exigir_rol, usuario_actual
+from routers.archivos import adjuntos_para_negocio
 from routers.pacientes import paciente_del_prestador
 from supabase_cliente import sb_servicio
 
@@ -88,7 +90,20 @@ def historia(prestador_id: UUID, mascota_id: UUID, usuario: dict = Depends(usuar
         .eq("mascota_id", mid).in_("tipo", ["peso", "temperatura"]).order("medido_en").limit(500).execute().data
     )
     condiciones = sb.table("condiciones").select("*").eq("mascota_id", mid).order("creado_en", desc=True).execute().data
-    return {**paciente, "atenciones": atenciones, "preventivos": preventivos, "mediciones": mediciones, "condiciones": condiciones}
+    foto = sb.table("mascotas").select("foto_url").eq("id", mid).limit(1).execute().data[0].get("foto_url")
+    adjuntos = con_links(adjuntos_para_negocio(pid, mid))
+    for a in adjuntos:
+        a.pop("atencion", None)
+        a["mio"] = a.pop("subido_por", None) == usuario["id"]
+    return {
+        **paciente,
+        "foto": links_firmados([foto]).get(foto or ""),
+        "atenciones": atenciones,
+        "preventivos": preventivos,
+        "mediciones": mediciones,
+        "condiciones": condiciones,
+        "adjuntos": adjuntos,
+    }
 
 
 @router.post("/atenciones", status_code=201)

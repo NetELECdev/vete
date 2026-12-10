@@ -34,7 +34,8 @@ interface Turno {
   servicio: { nombre: string } | null
 }
 interface Ficha {
-  mascota: Mascota
+  mascota: Mascota & { foto: string | null }
+  adjuntos: Adjunto[]
   mi_rol: string
   atenciones: Atencion[]
   preventivos: Preventivo[]
@@ -42,7 +43,7 @@ interface Ficha {
   condiciones: { id: string; tipo: string; descripcion: string }[]
   turnos: Turno[]
 }
-type Pestania = 'libreta' | 'historia' | 'peso' | 'turnos' | 'datos'
+type Pestania = 'libreta' | 'historia' | 'peso' | 'turnos' | 'archivos' | 'datos'
 
 const route = useRoute()
 const api = useApi()
@@ -54,7 +55,7 @@ const error = ref('')
 const errorAccion = ref('')
 const guardando = ref(false)
 const inicial = String(route.query.ver ?? '')
-const pestania = ref<Pestania>(['libreta', 'historia', 'peso', 'turnos', 'datos'].includes(inicial) ? (inicial as Pestania) : 'libreta')
+const pestania = ref<Pestania>(['libreta', 'historia', 'peso', 'turnos', 'archivos', 'datos'].includes(inicial) ? (inicial as Pestania) : 'libreta')
 const hoy = fechaLocal(new Date())
 const prev = reactive({ tipo: 'vacuna', producto: '', aplicada_en: hoy, proxima_en: '' })
 const mostrarPrev = ref(false)
@@ -164,6 +165,7 @@ onMounted(cargar)
     <p v-else-if="!f" class="mensaje">Cargando…</p>
     <template v-else>
       <header class="cabecera">
+        <FotoMascota :foto="f.mascota.foto" :especie="f.mascota.especie" :mascota-id="id" :editable="f.mi_rol === 'titular'" @cambiada="cargar" />
         <h1>{{ f.mascota.nombre }}</h1>
         <p class="mensaje">
           {{ ESPECIES[f.mascota.especie] }}{{ f.mascota.raza ? ` · ${f.mascota.raza}` : '' }}{{
@@ -185,6 +187,7 @@ onMounted(cargar)
         <button :class="{ activa: pestania === 'turnos' }" type="button" @click="pestania = 'turnos'">
           Turnos{{ proximos.length ? ` (${proximos.length})` : '' }}
         </button>
+        <button :class="{ activa: pestania === 'archivos' }" type="button" @click="pestania = 'archivos'">Archivos</button>
         <button v-if="f.mi_rol === 'titular'" :class="{ activa: pestania === 'datos' }" type="button" @click="pestania = 'datos'">
           Datos
         </button>
@@ -276,6 +279,9 @@ onMounted(cargar)
             </li>
           </ul>
           <p v-if="a.proximo_control" class="mensaje"><b>Próximo control:</b> {{ fechaCorta(a.proximo_control) }}</p>
+          <p v-for="x in f.adjuntos.filter((x) => x.atencion_id === a.id)" :key="x.id" class="adjunto">
+            📎 <a v-if="x.url" :href="x.url" target="_blank" rel="noopener noreferrer">{{ x.nombre }}</a><span v-else>{{ x.nombre }}</span>
+          </p>
         </article>
       </section>
 
@@ -324,6 +330,8 @@ onMounted(cargar)
         </article>
       </section>
 
+      <ArchivosMascota v-else-if="pestania === 'archivos'" :adjuntos="f.adjuntos" :mascota-id="id" puede-subir @cambio="cargar" />
+
       <section v-else class="formulario">
         <MascotaForm :inicial="f.mascota" :guardando="guardando" error="" @guardar="guardarDatos" @cancelar="pestania = 'libreta'" />
       </section>
@@ -332,6 +340,9 @@ onMounted(cargar)
 </template>
 
 <style scoped>
+.adjunto a {
+  color: var(--accion);
+}
 .medidas {
   display: flex;
   gap: 1rem;

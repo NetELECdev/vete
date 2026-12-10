@@ -5,6 +5,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, field_validator, model_validator
 
+from archivos import con_foto
 from avisos import ZONA, avisar_negocio_turno_online, avisos_de_turno_nuevo
 from deps import Limitador, usuario_actual
 from disponibilidad import libres_para
@@ -45,7 +46,7 @@ class Reserva(BaseModel):
 def _mis_mascotas(usuario_id: str) -> list[dict]:
     filas = (
         sb_servicio().table("mascota_tutores")
-        .select("rol, mascota:mascotas(id, nombre, especie, raza, fallecida_en)")
+        .select("rol, mascota:mascotas(id, nombre, especie, raza, fallecida_en, foto_url)")
         .eq("usuario_id", usuario_id).eq("estado", "activo").execute().data
     )
     return sorted(
@@ -54,9 +55,13 @@ def _mis_mascotas(usuario_id: str) -> list[dict]:
     )
 
 
+def _mis_mascotas_con_foto(usuario_id: str) -> list[dict]:
+    return con_foto(_mis_mascotas(usuario_id))
+
+
 @router.get("/mis-mascotas")
 def mis_mascotas(usuario: dict = Depends(usuario_actual)):
-    return _mis_mascotas(usuario["id"])
+    return _mis_mascotas_con_foto(usuario["id"])
 
 
 @router.post("/reservas", status_code=201, dependencies=[Depends(limitar_reservas)])
