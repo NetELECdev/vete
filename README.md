@@ -55,7 +55,7 @@ Email por Resend y WhatsApp por Twilio. Cómo crear las cuentas y configurarlo: 
 - Root directory: `backend`
 - Build command: `pip install -r requirements.txt`
 - Start command: `cd app && uvicorn main:app --host 0.0.0.0 --port $PORT`
-- Variables: las de `backend/.env.example`, con `ENTORNO=produccion` (apaga `/docs` y activa HSTS) y `FRONTEND_URL` con la URL de Netlify (se usa en los links de invitación y confirmación). `FRONTEND_ORIGINS` con la URL exacta de Netlify (y `http://localhost:3000`), separadas por coma; `NETLIFY_SITIO` con el nombre del sitio para aceptar los deploy previews.
+- Variables: las de `backend/.env.example`, con `ENTORNO=produccion` (apaga `/docs` y activa HSTS) y `FRONTEND_URL` con la URL de Netlify (se usa en los links de invitación y confirmación). `API_PUBLICA` con la URL pública del backend terminada en `/api/v1` (se usa en el link del calendario). `FRONTEND_ORIGINS` con la URL exacta de Netlify (y `http://localhost:3000`), separadas por coma; `NETLIFY_SITIO` con el nombre del sitio para aceptar los deploy previews.
 
 ## Netlify
 

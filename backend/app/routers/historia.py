@@ -7,9 +7,10 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from archivos import con_links, links_firmados
-from avisos import ZONA, encolar_preventivo
+from avisos import ZONA, encolar_preventivo, pedir_resena, revisar_peso
 from deps import TODOS_LOS_ROLES, exigir_rol, usuario_actual
 from routers.archivos import adjuntos_para_negocio
+from routers.mascotas import RangoPeso, guardar_rango
 from routers.pacientes import paciente_del_prestador
 from supabase_cliente import sb_servicio
 
@@ -90,7 +91,8 @@ def historia(prestador_id: UUID, mascota_id: UUID, usuario: dict = Depends(usuar
         .eq("mascota_id", mid).in_("tipo", ["peso", "temperatura"]).order("medido_en").limit(500).execute().data
     )
     condiciones = sb.table("condiciones").select("*").eq("mascota_id", mid).order("creado_en", desc=True).execute().data
-    foto = sb.table("mascotas").select("foto_url").eq("id", mid).limit(1).execute().data[0].get("foto_url")
+    extra = sb.table("mascotas").select("foto_url, peso_min, peso_max").eq("id", mid).limit(1).execute().data[0]
+    foto = extra.get("foto_url")
     adjuntos = con_links(adjuntos_para_negocio(pid, mid))
     for a in adjuntos:
         a.pop("atencion", None)
@@ -98,6 +100,8 @@ def historia(prestador_id: UUID, mascota_id: UUID, usuario: dict = Depends(usuar
     return {
         **paciente,
         "foto": links_firmados([foto]).get(foto or ""),
+        "peso_min": extra.get("peso_min"),
+        "peso_max": extra.get("peso_max"),
         "atenciones": atenciones,
         "preventivos": preventivos,
         "mediciones": mediciones,
@@ -162,9 +166,12 @@ def crear_atencion(prestador_id: UUID, mascota_id: UUID, datos: Atencion, usuari
         log.exception("No se pudieron guardar las mediciones de la atención %s", atencion["id"])
         sb.table("atenciones").delete().eq("id", atencion["id"]).execute()
         raise HTTPException(500, "No se pudo guardar el peso o la temperatura. No se guardó la atención: probá de nuevo")
+    if datos.peso_kg and fecha >= ahora - timedelta(days=2):
+        revisar_peso(mid, datos.peso_kg)
     if turno_id:
         sb.table("turnos").update({"estado": "atendido"}).eq("id", turno_id).execute()
         sb.table("notificaciones").update({"estado": "cancelada"}).eq("estado", "pendiente").eq("datos->>turno_id", turno_id).execute()
+        pedir_resena(turno_id, mid, pid)
     return atencion
 
 
@@ -248,3 +255,11 @@ def editar_condicion(prestador_id: UUID, mascota_id: UUID, condicion_id: UUID, d
     if not res:
         raise HTTPException(404, "No existe esa condición")
     return res[0]
+
+
+
+@router.put("/rango-peso")
+def rango_peso(prestador_id: UUID, mascota_id: UUID, datos: RangoPeso, usuario: dict = Depends(usuario_actual)):
+    _, mid, _ = _contexto(prestador_id, mascota_id, usuario, CLINICOS)
+    fila = guardar_rango(mid, datos)
+    return {"peso_min": fila.get("peso_min"), "peso_max": fila.get("peso_max")}

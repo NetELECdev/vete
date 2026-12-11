@@ -107,6 +107,9 @@ onMounted(() => buscar())
           <div>
             <strong>{{ p.nombre }}</strong>
             <small>{{ TIPOS_PRESTADOR[p.tipo] ?? p.tipo }} · {{ [p.direccion, p.localidad].filter(Boolean).join(', ') }}</small>
+            <small v-if="p.resenas" class="estrellas-item">
+              <Estrellas :valor="p.resenas.promedio" /> {{ String(p.resenas.promedio).replace('.', ',') }} ({{ p.resenas.cantidad }})
+            </small>
           </div>
           <span v-if="p.distancia_km !== null && p.distancia_km !== undefined" class="distancia">
             {{ formatoDistancia(p.distancia_km) }}

@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
 from deps import limitar_publico
 from disponibilidad import libres_para
+from routers.resenas import promedios
 from supabase_cliente import sb_servicio
 
 router = APIRouter(prefix="/publico", tags=["público"], dependencies=[Depends(limitar_publico)])
@@ -52,7 +53,11 @@ def buscar(
         .data
     )
     _cache(response, 30 if lat is not None else 120)
-    return {"items": filas[:POR_PAGINA], "pagina": pagina, "hay_mas": len(filas) > POR_PAGINA}
+    items = filas[:POR_PAGINA]
+    notas = promedios([f["id"] for f in items])
+    for f in items:
+        f["resenas"] = notas.get(f["id"])
+    return {"items": items, "pagina": pagina, "hay_mas": len(filas) > POR_PAGINA}
 
 
 @router.get("/prestadores/{prestador_id}")
@@ -79,7 +84,7 @@ def ver(prestador_id: UUID, response: Response):
         .data
     )
     _cache(response, 300)
-    return {**res.data[0], "servicios": servicios}
+    return {**res.data[0], "servicios": servicios, "resenas": promedios([str(prestador_id)]).get(str(prestador_id))}
 
 
 def prestador_para_reservas(prestador_id: str) -> dict:

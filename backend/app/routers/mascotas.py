@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, EmailStr, Field, model_validator
 
 from archivos import con_foto, con_links
-from avisos import ZONA, avisar_negocio_cancelacion, cancelar_pendientes_de_turno, encolar_preventivo
+from avisos import ZONA, avisar_negocio_cancelacion, revisar_peso, cancelar_pendientes_de_turno, encolar_preventivo
 from config import config
 from deps import TODOS_LOS_ROLES, Limitador, exigir_rol, usuario_actual
 from routers.archivos import adjuntos_para_tutor
@@ -22,6 +22,21 @@ limitar_vinculos = Limitador(30, 600, "Demasiados intentos con invitaciones. Esp
 
 VIGENCIA_INVITACION = timedelta(days=14)
 HORAS_MINIMAS_PARA_CANCELAR = 2
+
+
+class RangoPeso(BaseModel):
+    peso_min: float | None = Field(default=None, gt=0, lt=200)
+    peso_max: float | None = Field(default=None, gt=0, lt=200)
+
+    @model_validator(mode="after")
+    def _orden(self):
+        if self.peso_min is not None and self.peso_max is not None and self.peso_max <= self.peso_min:
+            raise ValueError("El máximo tiene que ser mayor que el mínimo")
+        return self
+
+
+def guardar_rango(mid: str, datos: "RangoPeso") -> dict:
+    return sb_servicio().table("mascotas").update({"peso_min": datos.peso_min, "peso_max": datos.peso_max}).eq("id", mid).execute().data[0]
 
 
 class Peso(BaseModel):
@@ -78,7 +93,7 @@ def ficha(mascota_id: UUID, usuario: dict = Depends(usuario_actual)):
     mid = str(mascota_id)
     vinculo = _mi_vinculo(usuario["id"], mid)
     sb = sb_servicio()
-    mascota = con_foto(sb.table("mascotas").select(f"{CAMPOS_MASCOTA}, foto_url").eq("id", mid).limit(1).execute().data)[0]
+    mascota = con_foto(sb.table("mascotas").select(f"{CAMPOS_MASCOTA}, foto_url, peso_min, peso_max").eq("id", mid).limit(1).execute().data)[0]
     adjuntos = con_links(adjuntos_para_tutor(mid))
     for a in adjuntos:
         a["mio"] = a.pop("subido_por", None) == usuario["id"]
@@ -143,7 +158,7 @@ def cargar_peso(mascota_id: UUID, datos: Peso, usuario: dict = Depends(usuario_a
     dia = datos.medido_en or _ahora().date()
     if dia > _ahora().date():
         raise HTTPException(400, "La fecha no puede ser futura")
-    return sb_servicio().table("mediciones").insert({
+    fila = sb_servicio().table("mediciones").insert({
         "mascota_id": mid,
         "tipo": "peso",
         "valor": datos.peso_kg,
@@ -151,6 +166,18 @@ def cargar_peso(mascota_id: UUID, datos: Peso, usuario: dict = Depends(usuario_a
         "medido_en": datetime.combine(dia, time(12, 0), ZONA).isoformat(),
         "registrado_por": usuario["id"],
     }).execute().data[0]
+    if dia >= _ahora().date() - timedelta(days=2):
+        revisar_peso(mid, datos.peso_kg)
+    return fila
+
+
+@router.put("/mis-mascotas/{mascota_id}/rango-peso")
+def rango_peso(mascota_id: UUID, datos: RangoPeso, usuario: dict = Depends(usuario_actual)):
+    mid = str(mascota_id)
+    if _mi_vinculo(usuario["id"], mid)["rol"] != "titular":
+        raise HTTPException(403, "Solo el titular puede cambiar el rango")
+    fila = guardar_rango(mid, datos)
+    return {"peso_min": fila.get("peso_min"), "peso_max": fila.get("peso_max")}
 
 
 @router.post("/mis-mascotas/{mascota_id}/preventivos", status_code=201)

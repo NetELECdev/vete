@@ -26,7 +26,7 @@ const api = useApi()
 const negocio = ref<Negocio | null>(null)
 const servicios = ref<Servicio[]>([])
 const error = ref('')
-const pestania = ref<'agenda' | 'pacientes' | 'servicios' | 'equipo' | 'datos'>('agenda')
+const pestania = ref<'agenda' | 'pacientes' | 'servicios' | 'resenas' | 'equipo' | 'datos'>('agenda')
 const mascotaParaTurno = ref<string | null>(null)
 
 function darTurno(mascotaId: string) {
@@ -164,6 +164,7 @@ onMounted(cargar)
         <button :class="{ activa: pestania === 'agenda' }" type="button" @click="pestania = 'agenda'">Agenda</button>
         <button :class="{ activa: pestania === 'pacientes' }" type="button" @click="pestania = 'pacientes'">Pacientes</button>
         <button :class="{ activa: pestania === 'servicios' }" type="button" @click="pestania = 'servicios'">Servicios</button>
+        <button :class="{ activa: pestania === 'resenas' }" type="button" @click="pestania = 'resenas'">Reseñas</button>
         <button :class="{ activa: pestania === 'equipo' }" type="button" @click="pestania = 'equipo'">Equipo</button>
         <button :class="{ activa: pestania === 'datos' }" type="button" @click="pestania = 'datos'">Datos</button>
       </nav>
@@ -210,6 +211,8 @@ onMounted(cargar)
         />
         <button v-if="esTitular && editando === null" class="boton" type="button" @click="abrir()">Agregar servicio</button>
       </section>
+
+      <ResenasNegocio v-else-if="pestania === 'resenas'" :prestador-id="negocio.id" :soy-titular="esTitular" />
 
       <EquipoNegocio
         v-else-if="pestania === 'equipo'"

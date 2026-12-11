@@ -34,7 +34,7 @@ interface Turno {
   servicio: { nombre: string } | null
 }
 interface Ficha {
-  mascota: Mascota & { foto: string | null }
+  mascota: Mascota & { foto: string | null; peso_min: number | null; peso_max: number | null }
   adjuntos: Adjunto[]
   mi_rol: string
   atenciones: Atencion[]
@@ -154,6 +154,19 @@ async function guardarDatos(cuerpo: Record<string, unknown>) {
     guardando.value = false
   }
 }
+
+const misResenas = ref<Record<string, { id: string; turno_id: string; puntaje: number; comentario: string | null; respuesta: string | null }>>({})
+
+async function cargarResenas() {
+  const lista = await api.get<{ id: string; turno_id: string; puntaje: number; comentario: string | null; respuesta: string | null }[]>('/mis-resenas').catch(() => [])
+  misResenas.value = Object.fromEntries(lista.map((r) => [r.turno_id, r]))
+}
+
+const puedeOpinar = (inicio: string) => Date.now() - new Date(inicio).getTime() < 60 * 24 * 3600 * 1000
+
+watch(pestania, (p) => {
+  if (p === 'turnos') cargarResenas()
+}, { immediate: true })
 
 const prefill = ref<PlanCuidado | null>(null)
 
@@ -324,9 +337,17 @@ onMounted(cargar)
           </label>
           <button class="boton">Anotar</button>
         </form>
+        <RangoPeso
+          :key="`${f.mascota.peso_min}-${f.mascota.peso_max}`"
+          :ruta="`${base}/rango-peso`"
+          :min="f.mascota.peso_min"
+          :max="f.mascota.peso_max"
+          :editable="f.mi_rol === 'titular'"
+          @guardado="cargar"
+        />
         <p v-if="!f.mediciones.length" class="mensaje">Todavía no hay pesos registrados.</p>
         <template v-else>
-          <div class="tarjeta"><GraficoPeso :puntos="f.mediciones" /></div>
+          <div class="tarjeta"><GraficoPeso :puntos="f.mediciones" :min="f.mascota.peso_min" :max="f.mascota.peso_max" /></div>
           <table class="tabla">
             <thead>
               <tr><th>Fecha</th><th>Peso</th></tr>
@@ -354,6 +375,13 @@ onMounted(cargar)
           <strong>{{ fechaHora(t.inicio) }}</strong>
           <span>{{ t.servicio?.nombre ?? 'Turno' }} · {{ t.negocio?.nombre }}</span>
           <small>{{ ESTADOS_TURNO[t.estado] ?? t.estado }}</small>
+          <ResenaTurno
+            v-if="t.estado === 'atendido' && (misResenas[t.id] || puedeOpinar(t.inicio))"
+            :key="misResenas[t.id]?.id ?? t.id"
+            :turno-id="t.id"
+            :resena="misResenas[t.id]"
+            @guardada="cargarResenas"
+          />
         </article>
       </section>
 

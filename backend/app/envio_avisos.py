@@ -39,6 +39,8 @@ PIES = {
     "turno_cancelado_negocio": "No hace falta que hagas nada: el horario ya quedó libre.",
     "invitacion_tutor": "Si no tenés mascotas atendidas ahí, ignorá este correo.",
     "invitacion_familiar": "Si no conocés a quien te invitó, ignorá este correo.",
+    "peso_fuera_de_rango": "El rango de peso lo podés cambiar en la pestaña Peso de la mascota.",
+    "pedir_resena": "Solo pueden opinar quienes tuvieron un turno atendido.",
     "cuidado_hora": "Podés apagar estos avisos desde la pestaña Cuidados de la mascota.",
 }
 

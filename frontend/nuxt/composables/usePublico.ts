@@ -11,6 +11,7 @@ export interface PrestadorPublico {
   lng: number | null
   logo_url: string | null
   distancia_km?: number | null
+  resenas?: { promedio: number; cantidad: number } | null
 }
 
 export interface DatosNegocio {

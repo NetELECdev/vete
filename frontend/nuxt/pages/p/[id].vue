@@ -52,7 +52,12 @@ function pedirTurno() {
     <p v-else-if="!prestador" class="mensaje">Cargando…</p>
     <template v-else>
       <h1>{{ prestador.nombre }}</h1>
-      <p class="mensaje subtitulo">{{ TIPOS_PRESTADOR[prestador.tipo] ?? prestador.tipo }}</p>
+      <p class="mensaje subtitulo">
+        {{ TIPOS_PRESTADOR[prestador.tipo] ?? prestador.tipo }}
+        <a v-if="prestador.resenas" href="#opiniones" class="nota-resenas">
+          <Estrellas :valor="prestador.resenas.promedio" /> {{ String(prestador.resenas.promedio).replace('.', ',') }} ({{ prestador.resenas.cantidad }})
+        </a>
+      </p>
 
       <section class="tarjeta datos">
         <p v-if="prestador.descripcion">{{ prestador.descripcion }}</p>
@@ -87,11 +92,19 @@ function pedirTurno() {
           </li>
         </ul>
       </section>
+
+      <ResenasPublicas id="opiniones" :prestador-id="prestador.id" :nombre="prestador.nombre" />
     </template>
   </main>
 </template>
 
 <style scoped>
+.nota-resenas {
+  margin-left: 0.5rem;
+  color: var(--texto-suave);
+  text-decoration: none;
+  white-space: nowrap;
+}
 .subtitulo {
   color: var(--texto-suave);
   margin: -0.75rem 0 1rem;

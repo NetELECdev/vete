@@ -15,6 +15,7 @@ class Configuracion(BaseSettings):
     frontend_origins: str = "http://localhost:3000"
     netlify_sitio: str = ""
     frontend_url: str = "http://localhost:3000"
+    api_publica: str = "http://localhost:8000/api/v1"
     entorno: str = "desarrollo"
     resend_api_key: str = ""
     avisos_email_remitente: str = "Vete <onboarding@resend.dev>"

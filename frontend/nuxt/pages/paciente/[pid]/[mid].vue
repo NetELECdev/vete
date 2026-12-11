@@ -44,6 +44,8 @@ interface Historia extends Paciente {
   condiciones: Condicion[]
   foto: string | null
   adjuntos: Adjunto[]
+  peso_min: number | null
+  peso_max: number | null
 }
 
 const route = useRoute()
@@ -298,9 +300,17 @@ onMounted(cargar)
       />
 
       <section v-else class="formulario">
+        <RangoPeso
+          :key="`${h.peso_min}-${h.peso_max}`"
+          :ruta="`${base}/rango-peso`"
+          :min="h.peso_min"
+          :max="h.peso_max"
+          editable
+          @guardado="cargar"
+        />
         <p v-if="!pesos.length" class="mensaje">Todavía no hay pesos registrados. Se cargan en cada atención.</p>
         <template v-else>
-          <div class="tarjeta"><GraficoPeso :puntos="pesos" /></div>
+          <div class="tarjeta"><GraficoPeso :puntos="pesos" :min="h.peso_min" :max="h.peso_max" /></div>
           <table class="tabla">
             <thead>
               <tr><th>Fecha</th><th>Peso</th></tr>

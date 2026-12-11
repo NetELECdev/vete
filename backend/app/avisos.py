@@ -183,3 +183,66 @@ def encolar_preventivo(preventivo: dict, mascota: str, negocio: str, cuando: dat
     if filas:
         sb_servicio().table("notificaciones").insert(filas).execute()
     return len(filas)
+
+
+def revisar_peso(mascota_id: str, peso: float) -> int:
+    sb = sb_servicio()
+    m = sb.table("mascotas").select("nombre, peso_min, peso_max").eq("id", mascota_id).limit(1).execute().data
+    if not m:
+        return 0
+    m = m[0]
+    minimo = float(m["peso_min"]) if m.get("peso_min") is not None else None
+    maximo = float(m["peso_max"]) if m.get("peso_max") is not None else None
+    if (minimo is None or peso >= minimo) and (maximo is None or peso <= maximo):
+        return 0
+    rango = " y ".join(x for x in (
+        f"mínimo {minimo:g} kg" if minimo is not None else "",
+        f"máximo {maximo:g} kg" if maximo is not None else "",
+    ) if x)
+    estado = "bajo" if minimo is not None and peso < minimo else "alto"
+    tutores = (
+        sb.table("mascota_tutores").select("usuario:usuarios!mascota_tutores_usuario_id_fkey(id, nombre, email)")
+        .eq("mascota_id", mascota_id).eq("estado", "activo").execute().data
+    )
+    filas = []
+    for t in tutores:
+        u = t.get("usuario") or {}
+        if not u.get("email"):
+            continue
+        filas.append({
+            "usuario_id": u["id"],
+            "email": u["email"],
+            "canal": "email",
+            "tipo": "peso_fuera_de_rango",
+            "asunto": f"El peso de {m['nombre']} está {estado}",
+            "cuerpo": f"Se registró un peso de {peso:g} kg para {m['nombre']}, fuera del rango esperado ({rango}). "
+                      "Si el cambio fue brusco o lo ves decaído, consultá con la veterinaria.",
+            "datos": {"nombre": u.get("nombre"), "mascota": m["nombre"], "mascota_id": mascota_id,
+                      "link": f"{config().frontend_url}/mascota/{mascota_id}?ver=peso"},
+        })
+    if filas:
+        sb.table("notificaciones").insert(filas).execute()
+    return len(filas)
+
+
+def pedir_resena(turno_id: str, mascota_id: str, prestador_id: str) -> int:
+    tutor = _tutor(mascota_id)
+    if not tutor or not tutor.get("usuario_id") or not tutor.get("email"):
+        return 0
+    sb = sb_servicio()
+    p = sb.table("prestadores").select("nombre").eq("id", prestador_id).limit(1).execute().data
+    m = sb.table("mascotas").select("nombre").eq("id", mascota_id).limit(1).execute().data
+    negocio = p[0]["nombre"] if p else "la veterinaria"
+    mascota = m[0]["nombre"] if m else "tu mascota"
+    sb.table("notificaciones").insert({
+        "usuario_id": tutor["usuario_id"],
+        "email": tutor["email"],
+        "canal": "email",
+        "tipo": "pedir_resena",
+        "asunto": f"¿Cómo les fue en {negocio}?",
+        "cuerpo": f"Contanos cómo fue la atención de {mascota} en {negocio}. Tu opinión ayuda a otros tutores a elegir.",
+        "datos": {"turno_id": turno_id, "nombre": tutor["nombre"], "mascota": mascota, "negocio": negocio,
+                  "link": f"{config().frontend_url}/mascota/{mascota_id}?ver=turnos"},
+        "programada_para": (datetime.now(timezone.utc) + timedelta(hours=3)).isoformat(),
+    }).execute()
+    return 1
