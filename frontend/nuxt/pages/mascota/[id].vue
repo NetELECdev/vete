@@ -14,6 +14,8 @@ interface Atencion {
   profesional: { nombre: string | null } | null
   recetas: { id: string; medicamento: string; dosis: string | null; frecuencia: string | null; duracion_dias: number | null; indicaciones: string | null }[]
   mediciones?: { tipo: string; valor: number; unidad: string | null }[]
+  nota_tutor?: string | null
+  pagado?: Record<string, number> | null
 }
 interface Preventivo {
   id: string
@@ -35,6 +37,7 @@ interface Turno {
 }
 interface Ficha {
   mascota: Mascota & { foto: string | null; peso_min: number | null; peso_max: number | null }
+  reposiciones: { id: string; receta_id: string; estado: string; respuesta: string | null; creado_en: string }[]
   adjuntos: Adjunto[]
   mi_rol: string
   atenciones: Atencion[]
@@ -167,6 +170,37 @@ const puedeOpinar = (inicio: string) => Date.now() - new Date(inicio).getTime() 
 watch(pestania, (p) => {
   if (p === 'turnos') cargarResenas()
 }, { immediate: true })
+
+const TEXTO_PEDIDO: Record<string, string> = {
+  pendiente: 'Reposición pedida',
+  aprobado: 'Reposición aprobada',
+  rechazado: 'Reposición rechazada',
+  cancelado: 'Pedido cancelado',
+}
+
+function pedidoDe(recetaId: string) {
+  return f.value?.reposiciones.find((p) => p.receta_id === recetaId) ?? null
+}
+
+async function pedirReposicion(recetaId: string) {
+  errorAccion.value = ''
+  try {
+    await api.post(`${base}/recetas/${recetaId}/reposicion`, {})
+    await cargar()
+  } catch (e) {
+    falla(e, 'No se pudo pedir')
+  }
+}
+
+async function cancelarPedido(pedidoId: string) {
+  errorAccion.value = ''
+  try {
+    await api.pedir(`${base}/reposiciones/${pedidoId}`, { method: 'DELETE' })
+    await cargar()
+  } catch (e) {
+    falla(e, 'No se pudo cancelar')
+  }
+}
 
 const prefill = ref<PlanCuidado | null>(null)
 
@@ -316,12 +350,28 @@ onMounted(cargar)
                 r.duracion_dias ? ` · ${r.duracion_dias} días` : ''
               }}{{ r.indicaciones ? ` · ${r.indicaciones}` : '' }}
               <button class="enlace" type="button" @click="planDeReceta(a, r)">Agregar a cuidados</button>
+              <template v-if="pedidoDe(r.id)">
+                <span class="pedido" :data-estado="pedidoDe(r.id)!.estado">
+                  {{ TEXTO_PEDIDO[pedidoDe(r.id)!.estado] }}{{ pedidoDe(r.id)!.respuesta ? `: ${pedidoDe(r.id)!.respuesta}` : '' }}
+                </span>
+                <button v-if="pedidoDe(r.id)!.estado === 'pendiente'" class="enlace" type="button" @click="cancelarPedido(pedidoDe(r.id)!.id)">cancelar pedido</button>
+                <button v-else class="enlace" type="button" @click="pedirReposicion(r.id)">pedir otra vez</button>
+              </template>
+              <button v-else class="enlace" type="button" @click="pedirReposicion(r.id)">Pedir reposición</button>
             </li>
           </ul>
           <p v-if="a.proximo_control" class="mensaje"><b>Próximo control:</b> {{ fechaCorta(a.proximo_control) }}</p>
           <p v-for="x in f.adjuntos.filter((x) => x.atencion_id === a.id)" :key="x.id" class="adjunto">
             📎 <a v-if="x.url" :href="x.url" target="_blank" rel="noopener noreferrer">{{ x.nombre }}</a><span v-else>{{ x.nombre }}</span>
           </p>
+          <VisitaTutor
+            :key="`${a.id}-${a.nota_tutor ?? ''}-${JSON.stringify(a.pagado ?? {})}`"
+            :mascota-id="id"
+            :atencion-id="a.id"
+            :nota="a.nota_tutor ?? null"
+            :pagado="a.pagado ?? null"
+            @cambio="cargar"
+          />
         </article>
       </section>
 
@@ -385,7 +435,14 @@ onMounted(cargar)
         </article>
       </section>
 
-      <ArchivosMascota v-else-if="pestania === 'archivos'" :adjuntos="f.adjuntos" :mascota-id="id" puede-subir @cambio="cargar" />
+      <ArchivosMascota
+        v-else-if="pestania === 'archivos'"
+        :adjuntos="f.adjuntos"
+        :mascota-id="id"
+        :atenciones="f.atenciones"
+        puede-subir
+        @cambio="cargar"
+      />
 
       <GastosMascota
         v-else-if="pestania === 'gastos'"
@@ -410,6 +467,22 @@ onMounted(cargar)
 </template>
 
 <style scoped>
+.pedido {
+  margin-left: 0.5rem;
+  font-size: 0.8rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: var(--chip-pendiente-bg);
+  color: var(--chip-pendiente-texto);
+}
+.pedido[data-estado='aprobado'] {
+  background: var(--chip-ok-bg);
+  color: var(--chip-ok-texto);
+}
+.pedido[data-estado='rechazado'] {
+  background: var(--chip-mal-bg);
+  color: var(--chip-mal-texto);
+}
 .item-receta .enlace {
   margin-left: 0.5rem;
   font-size: 0.85rem;

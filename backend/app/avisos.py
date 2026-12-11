@@ -246,3 +246,33 @@ def pedir_resena(turno_id: str, mascota_id: str, prestador_id: str) -> int:
         "programada_para": (datetime.now(timezone.utc) + timedelta(hours=3)).isoformat(),
     }).execute()
     return 1
+
+
+def avisar_miembros(prestador_id: str, roles: list[str], tipo: str, asunto: str, cuerpo: str, datos: dict) -> int:
+    sb = sb_servicio()
+    miembros = (
+        sb.table("prestador_miembros").select("usuario:usuarios(id, nombre, email)")
+        .eq("prestador_id", prestador_id).eq("activo", True).in_("rol", roles).execute().data
+    )
+    filas = [
+        {
+            "usuario_id": u["id"], "email": u["email"], "canal": "email", "tipo": tipo,
+            "asunto": asunto, "cuerpo": cuerpo, "datos": {**datos, "nombre": u.get("nombre")},
+        }
+        for m in miembros if (u := m.get("usuario") or {}).get("email")
+    ]
+    if filas:
+        sb.table("notificaciones").insert(filas).execute()
+    return len(filas)
+
+
+def avisar_usuario(usuario_id: str, tipo: str, asunto: str, cuerpo: str, datos: dict) -> int:
+    sb = sb_servicio()
+    u = sb.table("usuarios").select("id, nombre, email").eq("id", usuario_id).limit(1).execute().data
+    if not u or not u[0].get("email"):
+        return 0
+    sb.table("notificaciones").insert({
+        "usuario_id": usuario_id, "email": u[0]["email"], "canal": "email", "tipo": tipo,
+        "asunto": asunto, "cuerpo": cuerpo, "datos": {**datos, "nombre": u[0].get("nombre")},
+    }).execute()
+    return 1

@@ -26,7 +26,10 @@ const api = useApi()
 const negocio = ref<Negocio | null>(null)
 const servicios = ref<Servicio[]>([])
 const error = ref('')
-const pestania = ref<'agenda' | 'pacientes' | 'servicios' | 'resenas' | 'equipo' | 'datos'>('agenda')
+const pestania = ref<'agenda' | 'pacientes' | 'recetas' | 'servicios' | 'resenas' | 'equipo' | 'datos'>(
+  useRoute().query.ver === 'recetas' ? 'recetas' : 'agenda',
+)
+const pedidosPendientes = ref(0)
 const mascotaParaTurno = ref<string | null>(null)
 
 function darTurno(mascotaId: string) {
@@ -145,7 +148,16 @@ async function borrarServicio() {
   }
 }
 
-onMounted(cargar)
+async function contarPedidos() {
+  if (!negocio.value) return
+  const lista = await api.get<unknown[]>(`/prestadores/${negocio.value.id}/reposiciones?estado=pendiente`).catch(() => [])
+  pedidosPendientes.value = lista.length
+}
+
+onMounted(async () => {
+  await cargar()
+  contarPedidos()
+})
 </script>
 
 <template>
@@ -163,6 +175,9 @@ onMounted(cargar)
       <nav class="pestanias">
         <button :class="{ activa: pestania === 'agenda' }" type="button" @click="pestania = 'agenda'">Agenda</button>
         <button :class="{ activa: pestania === 'pacientes' }" type="button" @click="pestania = 'pacientes'">Pacientes</button>
+        <button :class="{ activa: pestania === 'recetas' }" type="button" @click="pestania = 'recetas'">
+          Recetas<span v-if="pedidosPendientes" class="contador">{{ pedidosPendientes }}</span>
+        </button>
         <button :class="{ activa: pestania === 'servicios' }" type="button" @click="pestania = 'servicios'">Servicios</button>
         <button :class="{ activa: pestania === 'resenas' }" type="button" @click="pestania = 'resenas'">Reseñas</button>
         <button :class="{ activa: pestania === 'equipo' }" type="button" @click="pestania = 'equipo'">Equipo</button>
@@ -212,6 +227,13 @@ onMounted(cargar)
         <button v-if="esTitular && editando === null" class="boton" type="button" @click="abrir()">Agregar servicio</button>
       </section>
 
+      <RecetasNegocio
+        v-else-if="pestania === 'recetas'"
+        :prestador-id="negocio.id"
+        :puede-responder="esTitular || negocio.mi_rol === 'profesional'"
+        @pendientes="(n) => (pedidosPendientes = n)"
+      />
+
       <ResenasNegocio v-else-if="pestania === 'resenas'" :prestador-id="negocio.id" :soy-titular="esTitular" />
 
       <EquipoNegocio
@@ -247,6 +269,15 @@ onMounted(cargar)
 </template>
 
 <style scoped>
+.contador {
+  margin-left: 0.3rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: var(--dorado);
+  color: var(--verde-profundo, #274e13);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
 .subtitulo {
   font-size: 1rem;
   color: var(--accion);

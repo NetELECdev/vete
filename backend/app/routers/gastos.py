@@ -36,6 +36,7 @@ class Gasto(BaseModel):
     monto: Decimal = Field(gt=0, lt=Decimal("100000000"), decimal_places=2)
     moneda: Literal["ARS", "USD"] = "ARS"
     fecha: date | None = None
+    atencion_id: UUID | None = None
 
 
 def _hoy() -> date:
@@ -108,7 +109,13 @@ def listar(mascota_id: UUID, desde: date | None = Query(default=None), hasta: da
 def crear(mascota_id: UUID, datos: Gasto, usuario: dict = Depends(usuario_actual)):
     mid = str(mascota_id)
     _mi_vinculo(usuario["id"], mid)
-    return sb_servicio().table("gastos").insert({**_fila(datos), "mascota_id": mid, "cargado_por": usuario["id"]}).execute().data[0]
+    fila = _fila(datos)
+    if datos.atencion_id:
+        aid = str(datos.atencion_id)
+        if not sb_servicio().table("atenciones").select("id").eq("id", aid).eq("mascota_id", mid).limit(1).execute().data:
+            raise HTTPException(400, "Esa atención no es de esta mascota")
+        fila["atencion_id"] = aid
+    return sb_servicio().table("gastos").insert({**fila, "mascota_id": mid, "cargado_por": usuario["id"]}).execute().data[0]
 
 
 def _propio(mid: str, gid: str, usuario: dict) -> None:

@@ -41,6 +41,8 @@ PIES = {
     "invitacion_familiar": "Si no conocés a quien te invitó, ignorá este correo.",
     "peso_fuera_de_rango": "El rango de peso lo podés cambiar en la pestaña Peso de la mascota.",
     "pedir_resena": "Solo pueden opinar quienes tuvieron un turno atendido.",
+    "pedido_receta_negocio": "Respondelo desde la pestaña Recetas del panel de tu negocio.",
+    "pedido_receta_respuesta": "Si tenés dudas, comunicate con la veterinaria.",
     "cuidado_hora": "Podés apagar estos avisos desde la pestaña Cuidados de la mascota.",
 }
 

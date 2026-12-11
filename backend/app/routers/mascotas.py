@@ -126,9 +126,24 @@ def ficha(mascota_id: UUID, usuario: dict = Depends(usuario_actual)):
         .select("id, inicio, fin, estado, motivo, negocio:prestadores(id, nombre, direccion), servicio:servicios(nombre)")
         .eq("mascota_id", mid).gte("inicio", desde).order("inicio", desc=True).limit(50).execute().data
     )
+    ids_at = [a["id"] for a in atenciones]
+    if ids_at:
+        notas = {n["atencion_id"]: n["nota"] for n in sb.table("atencion_notas").select("atencion_id, nota").in_("atencion_id", ids_at).execute().data}
+        pagos: dict[str, dict[str, float]] = {}
+        for g in sb.table("gastos").select("atencion_id, monto, moneda").in_("atencion_id", ids_at).execute().data:
+            pagos.setdefault(g["atencion_id"], {}).setdefault(g["moneda"], 0.0)
+            pagos[g["atencion_id"]][g["moneda"]] += float(g["monto"])
+        for a in atenciones:
+            a["nota_tutor"] = notas.get(a["id"])
+            a["pagado"] = pagos.get(a["id"])
+    pedidos = (
+        sb.table("pedidos_receta").select("id, receta_id, estado, respuesta, creado_en")
+        .eq("mascota_id", mid).order("creado_en", desc=True).limit(200).execute().data
+    )
     return {
         "mascota": mascota,
         "mi_rol": vinculo["rol"],
+        "reposiciones": pedidos,
         "atenciones": atenciones,
         "preventivos": preventivos,
         "mediciones": mediciones,
