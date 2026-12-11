@@ -121,3 +121,33 @@ export interface Cotizacion {
   valor_punto: number
   puntos_minimo_canje: number
 }
+
+export const MEDIOS_PAGO: Record<string, string> = {
+  efectivo: 'Efectivo',
+  debito: 'Débito',
+  credito: 'Crédito',
+  transferencia: 'Transferencia',
+  mercadopago: 'Mercado Pago',
+  otro: 'Otro',
+}
+
+export interface Venta {
+  id: string
+  numero: number
+  caja_id: string | null
+  origen: 'mostrador' | 'pedido'
+  pedido_id: string | null
+  cliente_nombre: string | null
+  subtotal: number
+  descuento: number
+  total: number
+  medio_pago: string
+  estado: 'emitida' | 'anulada'
+  motivo_anulacion: string | null
+  anulada_en: string | null
+  creado_en: string
+  items: { id: string; producto_id: string | null; servicio_id: string | null; descripcion: string; cantidad: number; precio_unitario: number; subtotal: number }[]
+  vendedor: { nombre: string | null; email: string | null } | null
+}
+
+export const numeroComprobante = (n: number) => String(n).padStart(8, '0')

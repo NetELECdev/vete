@@ -151,6 +151,7 @@ def mis_pedidos(usuario: dict = Depends(usuario_actual)):
 
 class Cancelacion(BaseModel):
     motivo: str | None = Field(default=None, max_length=300)
+    medio_pago: Literal["efectivo", "debito", "credito", "transferencia", "mercadopago", "otro"] = "efectivo"
 
 
 @router.post("/mis-pedidos/{pedido_id}/cancelar")
@@ -220,6 +221,7 @@ def cambiar_estado(prestador_id: UUID, pedido_id: UUID, datos: CambioEstado, usu
     puntos = 0
     if datos.estado == "entregado":
         puntos = sb_servicio().rpc("acreditar_puntos", {"p_pedido": pedido["id"]}).execute().data or 0
+        sb_servicio().rpc("cobrar_pedido", {"p_pedido": pedido["id"], "p_usuario": usuario["id"], "p_medio": datos.medio_pago}).execute()
     if pedido.get("usuario_id"):
         negocio = _negocio(pid)
         asunto, cuerpo = TEXTO_ESTADO[datos.estado]

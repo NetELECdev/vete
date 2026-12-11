@@ -38,7 +38,7 @@ const api = useApi()
 const negocio = ref<Negocio | null>(null)
 const servicios = ref<Servicio[]>([])
 const error = ref('')
-const pestania = ref<'agenda' | 'pacientes' | 'recetas' | 'servicios' | 'productos' | 'pedidos' | 'promos' | 'resenas' | 'equipo' | 'datos'>(
+const pestania = ref<'agenda' | 'pacientes' | 'recetas' | 'servicios' | 'productos' | 'pedidos' | 'promos' | 'caja' | 'resenas' | 'equipo' | 'datos'>(
   useRoute().query.ver === 'recetas' ? 'recetas' : useRoute().query.ver === 'pedidos' ? 'pedidos' : 'agenda',
 )
 const pedidosPendientes = ref(0)
@@ -201,6 +201,7 @@ onMounted(async () => {
           Pedidos<span v-if="pedidosNuevos" class="contador">{{ pedidosNuevos }}</span>
         </button>
         <button :class="{ activa: pestania === 'promos' }" type="button" @click="pestania = 'promos'">Cupones y puntos</button>
+        <button v-if="esTitular || negocio.mi_rol === 'recepcion'" :class="{ activa: pestania === 'caja' }" type="button" @click="pestania = 'caja'">Caja</button>
         <button :class="{ activa: pestania === 'resenas' }" type="button" @click="pestania = 'resenas'">Reseñas</button>
         <button :class="{ activa: pestania === 'equipo' }" type="button" @click="pestania = 'equipo'">Equipo</button>
         <button :class="{ activa: pestania === 'datos' }" type="button" @click="pestania = 'datos'">Datos</button>
@@ -281,6 +282,8 @@ onMounted(async () => {
         :pedidos-online="negocio.pedidos_online"
         @config="(c) => negocio && Object.assign(negocio, c)"
       />
+
+      <CajaNegocio v-else-if="pestania === 'caja'" :prestador-id="negocio.id" :es-titular="esTitular" />
 
       <ResenasNegocio v-else-if="pestania === 'resenas'" :prestador-id="negocio.id" :soy-titular="esTitular" />
 

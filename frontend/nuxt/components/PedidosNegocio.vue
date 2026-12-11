@@ -18,6 +18,7 @@ const error = ref('')
 const motivos = reactive<Record<string, string>>({})
 const cancelando = ref<string | null>(null)
 const ocupado = ref<string | null>(null)
+const medios = reactive<Record<string, string>>({})
 
 const verConfig = ref(!props.inicial.pedidos_online && props.esTitular)
 const conf = reactive({
@@ -47,6 +48,7 @@ async function cargar() {
   error.value = ''
   try {
     lista.value = await api.get<Pedido[]>(`/prestadores/${props.prestadorId}/pedidos?vista=${vista.value}`)
+    for (const p of lista.value) medios[p.id] ??= 'efectivo'
     if (vista.value === 'activos') emit('nuevos', lista.value.filter((p) => p.estado === 'nuevo').length)
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'No se pudieron cargar'
@@ -60,6 +62,7 @@ async function cambiar(p: Pedido, estado: string) {
     await api.post(`/prestadores/${props.prestadorId}/pedidos/${p.id}/estado`, {
       estado,
       motivo: estado === 'cancelado' ? motivos[p.id]?.trim() || null : null,
+      medio_pago: medios[p.id] || 'efectivo',
     })
     cancelando.value = null
     await cargar()
@@ -183,10 +186,19 @@ onMounted(cargar)
         <li v-if="p.envio_costo > 0">Envío <span>{{ formatoPrecio(p.envio_costo) }}</span></li>
         <li class="total">Total a cobrar <span>{{ formatoPrecio(p.total) }}</span></li>
       </ul>
+      <small v-if="p.estado === 'entregado'" class="nota">Cobrado y registrado en la caja como comprobante interno.</small>
       <small v-if="p.estado === 'cancelado'" class="nota">
         Cancelado por {{ p.cancelado_por === 'cliente' ? 'el cliente' : 'el comercio' }}{{ p.motivo_cancelacion ? `: ${p.motivo_cancelacion}` : '' }}
       </small>
       <div v-if="puedeGestionar && (SIGUIENTE[`${p.estado}:${p.entrega}`] || sePuedeCancelar(p))" class="acciones">
+        <select
+          v-if="SIGUIENTE[`${p.estado}:${p.entrega}`]?.estado === 'entregado'"
+          v-model="medios[p.id]"
+          class="medio"
+          aria-label="Medio de pago"
+        >
+          <option v-for="(t, k) in MEDIOS_PAGO" :key="k" :value="k">{{ t }}</option>
+        </select>
         <button
           v-if="SIGUIENTE[`${p.estado}:${p.entrega}`]"
           class="boton"
@@ -283,6 +295,14 @@ li {
   gap: 0.75rem;
   align-items: center;
   flex-wrap: wrap;
+}
+.medio {
+  font: inherit;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  background: var(--superficie);
+  color: var(--texto);
 }
 .cancelar {
   color: var(--peligro);
