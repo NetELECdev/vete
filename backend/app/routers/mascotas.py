@@ -86,7 +86,7 @@ def ficha(mascota_id: UUID, usuario: dict = Depends(usuario_actual)):
         sb.table("atenciones")
         .select("id, fecha, tipo, motivo, diagnostico, tratamiento, indicaciones, proximo_control, "
                 "negocio:prestadores(id, nombre), profesional:usuarios!atenciones_profesional_id_fkey(nombre), "
-                "recetas(medicamento, presentacion, dosis, frecuencia, via, duracion_dias, indicaciones), mediciones(tipo, valor, unidad)")
+                "recetas(id, medicamento, presentacion, dosis, frecuencia, via, duracion_dias, indicaciones), mediciones(tipo, valor, unidad)")
         .eq("mascota_id", mid).order("fecha", desc=True).limit(200).execute().data
     )
     preventivos = (

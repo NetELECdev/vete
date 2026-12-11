@@ -39,6 +39,7 @@ PIES = {
     "turno_cancelado_negocio": "No hace falta que hagas nada: el horario ya quedó libre.",
     "invitacion_tutor": "Si no tenés mascotas atendidas ahí, ignorá este correo.",
     "invitacion_familiar": "Si no conocés a quien te invitó, ignorá este correo.",
+    "cuidado_hora": "Podés apagar estos avisos desde la pestaña Cuidados de la mascota.",
 }
 
 
@@ -144,6 +145,12 @@ def enviar_pendientes(limite: int = 50) -> dict:
     resumen = {"enviadas": 0, "reintento": 0, "error": 0, "canales": canales}
     if not canales:
         return resumen
+    try:
+        from cuidados import generar_avisos
+
+        resumen["cuidados"] = generar_avisos()
+    except Exception:
+        log.exception("No se pudieron generar los avisos de cuidados")
     sb = sb_servicio()
     lote = sb.rpc("reclamar_notificaciones", {"p_canales": canales, "p_limite": limite}).execute().data or []
     for n in lote:

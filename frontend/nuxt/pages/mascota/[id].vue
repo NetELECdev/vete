@@ -12,7 +12,7 @@ interface Atencion {
   proximo_control: string | null
   negocio: { id: string; nombre: string } | null
   profesional: { nombre: string | null } | null
-  recetas: { medicamento: string; dosis: string | null; frecuencia: string | null; duracion_dias: number | null; indicaciones: string | null }[]
+  recetas: { id: string; medicamento: string; dosis: string | null; frecuencia: string | null; duracion_dias: number | null; indicaciones: string | null }[]
   mediciones?: { tipo: string; valor: number; unidad: string | null }[]
 }
 interface Preventivo {
@@ -43,7 +43,7 @@ interface Ficha {
   condiciones: { id: string; tipo: string; descripcion: string }[]
   turnos: Turno[]
 }
-type Pestania = 'libreta' | 'historia' | 'peso' | 'turnos' | 'archivos' | 'compartir' | 'datos'
+type Pestania = 'libreta' | 'cuidados' | 'historia' | 'peso' | 'turnos' | 'archivos' | 'compartir' | 'datos'
 
 const route = useRoute()
 const api = useApi()
@@ -55,7 +55,7 @@ const error = ref('')
 const errorAccion = ref('')
 const guardando = ref(false)
 const inicial = String(route.query.ver ?? '')
-const pestania = ref<Pestania>(['libreta', 'historia', 'peso', 'turnos', 'archivos', 'compartir', 'datos'].includes(inicial) ? (inicial as Pestania) : 'libreta')
+const pestania = ref<Pestania>(['libreta', 'cuidados', 'historia', 'peso', 'turnos', 'archivos', 'compartir', 'datos'].includes(inicial) ? (inicial as Pestania) : 'libreta')
 const hoy = fechaLocal(new Date())
 const prev = reactive({ tipo: 'vacuna', producto: '', aplicada_en: hoy, proxima_en: '' })
 const mostrarPrev = ref(false)
@@ -155,6 +155,27 @@ async function guardarDatos(cuerpo: Record<string, unknown>) {
   }
 }
 
+const prefill = ref<PlanCuidado | null>(null)
+
+function planDeReceta(a: Atencion, r: Atencion['recetas'][number]) {
+  const inicio = fechaLocal(new Date())
+  let hasta: string | null = null
+  if (r.duracion_dias) {
+    const fin = new Date()
+    fin.setDate(fin.getDate() + r.duracion_dias - 1)
+    hasta = fechaLocal(fin)
+  }
+  prefill.value = {
+    tipo: 'medicacion',
+    nombre: r.medicamento,
+    detalle: [r.dosis, r.frecuencia].filter(Boolean).join(' · ') || null,
+    desde: inicio,
+    hasta,
+    receta_id: r.id,
+  }
+  pestania.value = 'cuidados'
+}
+
 onMounted(cargar)
 </script>
 
@@ -182,6 +203,7 @@ onMounted(cargar)
 
       <nav class="pestanias">
         <button :class="{ activa: pestania === 'libreta' }" type="button" @click="pestania = 'libreta'">Libreta</button>
+        <button :class="{ activa: pestania === 'cuidados' }" type="button" @click="pestania = 'cuidados'">Cuidados</button>
         <button :class="{ activa: pestania === 'historia' }" type="button" @click="pestania = 'historia'">Historia</button>
         <button :class="{ activa: pestania === 'peso' }" type="button" @click="pestania = 'peso'">Peso</button>
         <button :class="{ activa: pestania === 'turnos' }" type="button" @click="pestania = 'turnos'">
@@ -254,6 +276,8 @@ onMounted(cargar)
         </table>
       </section>
 
+      <CuidadosMascota v-else-if="pestania === 'cuidados'" :mascota-id="id" :prefill="prefill" @usado="prefill = null" />
+
       <section v-else-if="pestania === 'historia'" class="formulario">
         <p v-if="!f.atenciones.length" class="mensaje">
           Cuando una veterinaria de Vete atienda a {{ f.mascota.nombre }}, vas a ver acá el diagnóstico, el tratamiento y las recetas.
@@ -273,10 +297,11 @@ onMounted(cargar)
           <p v-if="a.tratamiento"><b>Tratamiento:</b> {{ a.tratamiento }}</p>
           <p v-if="a.indicaciones"><b>Indicaciones:</b> {{ a.indicaciones }}</p>
           <ul v-if="a.recetas?.length" class="receta">
-            <li v-for="(r, i) in a.recetas" :key="i">
+            <li v-for="(r, i) in a.recetas" :key="i" class="item-receta">
               ℞ {{ r.medicamento }}{{ r.dosis ? ` · ${r.dosis}` : '' }}{{ r.frecuencia ? ` · ${r.frecuencia}` : '' }}{{
                 r.duracion_dias ? ` · ${r.duracion_dias} días` : ''
               }}{{ r.indicaciones ? ` · ${r.indicaciones}` : '' }}
+              <button class="enlace" type="button" @click="planDeReceta(a, r)">Agregar a cuidados</button>
             </li>
           </ul>
           <p v-if="a.proximo_control" class="mensaje"><b>Próximo control:</b> {{ fechaCorta(a.proximo_control) }}</p>
@@ -348,6 +373,10 @@ onMounted(cargar)
 </template>
 
 <style scoped>
+.item-receta .enlace {
+  margin-left: 0.5rem;
+  font-size: 0.85rem;
+}
 .adjunto a {
   color: var(--accion);
 }

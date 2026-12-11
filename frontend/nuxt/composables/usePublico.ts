@@ -163,3 +163,36 @@ export function fechaHora(iso: string) {
     minute: '2-digit',
   })
 }
+
+export const TIPOS_CUIDADO: Record<string, string> = {
+  medicacion: 'Medicación',
+  comida: 'Comida',
+  higiene: 'Higiene',
+  otro: 'Otro',
+}
+
+export const ICONO_CUIDADO: Record<string, string> = { medicacion: '💊', comida: '🍽️', higiene: '🛁', otro: '📌' }
+
+export interface Toma {
+  cuidado_id: string
+  mascota_id: string
+  mascota: string | null
+  tipo: string
+  nombre: string
+  detalle: string | null
+  programado_para: string
+  hora: string
+  registro: { id: string; omitido: boolean; hecho_en: string } | null
+}
+
+export interface PlanCuidado {
+  tipo: string
+  nombre: string
+  detalle?: string | null
+  horarios?: string[]
+  cada_dias?: number
+  desde?: string | null
+  hasta?: string | null
+  avisar?: boolean
+  receta_id?: string | null
+}

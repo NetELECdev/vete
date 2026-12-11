@@ -19,6 +19,11 @@ interface MiTurno {
 const api = useApi()
 const mascotas = ref<MiMascota[] | null>(null)
 const turnos = ref<MiTurno[]>([])
+const tomas = ref<Toma[]>([])
+
+async function cargarTomas() {
+  tomas.value = await api.get<Toma[]>('/mis-cuidados/hoy').catch(() => [])
+}
 const error = ref('')
 const agregando = ref(false)
 const guardando = ref(false)
@@ -29,6 +34,7 @@ async function cargar() {
     const [m, t] = await Promise.all([api.get<MiMascota[]>('/mis-mascotas'), api.get<MiTurno[]>('/mis-turnos')])
     mascotas.value = m
     turnos.value = t
+    await cargarTomas()
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'No se pudieron cargar tus mascotas'
   }
@@ -57,6 +63,11 @@ onMounted(cargar)
     <p v-if="error" class="mensaje error">{{ error }}</p>
     <p v-else-if="!mascotas" class="mensaje">Cargando…</p>
     <template v-else>
+      <section v-if="tomas.length" class="formulario">
+        <h3>Para hoy</h3>
+        <TomasHoy :tomas="tomas" con-mascota @cambio="cargarTomas" />
+      </section>
+
       <section v-if="turnos.length" class="formulario">
         <h3>Próximos turnos</h3>
         <NuxtLink v-for="t in turnos" :key="t.id" :to="`/mascota/${t.mascota?.id}?ver=turnos`" class="tarjeta turno">
