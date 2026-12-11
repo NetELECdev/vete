@@ -8,8 +8,9 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 
 from avisos import ZONA
 from cuidados import tomas_del_dia
-from deps import usuario_actual
+from deps import TODOS_LOS_ROLES, exigir_rol, usuario_actual
 from routers.mascotas import _mi_vinculo
+from routers.pacientes import paciente_del_prestador
 from supabase_cliente import sb_servicio
 
 router = APIRouter(tags=["cuidados"])
@@ -104,10 +105,7 @@ def _tomas_de_hoy(cuidados: list[dict], mascotas: dict[str, dict] | None = None)
     return sorted(out, key=lambda x: x["programado_para"])
 
 
-@router.get("/mis-mascotas/{mascota_id}/cuidados")
-def listar(mascota_id: UUID, usuario: dict = Depends(usuario_actual)):
-    mid = str(mascota_id)
-    _mi_vinculo(usuario["id"], mid)
+def _resumen(mid: str) -> dict:
     sb = sb_servicio()
     hoy = _hoy()
     cuidados = sb.table("cuidados").select(CAMPOS).eq("mascota_id", mid).eq("activo", True).order("creado_en").execute().data
@@ -120,6 +118,21 @@ def listar(mascota_id: UUID, usuario: dict = Depends(usuario_actual)):
         .eq("mascota_id", mid).gte("programado_para", desde.isoformat()).order("programado_para", desc=True).limit(300).execute().data
     )
     return {"cuidados": vigentes, "terminados": terminados, "hoy": _tomas_de_hoy(vigentes), "registros": registros}
+
+
+@router.get("/mis-mascotas/{mascota_id}/cuidados")
+def listar(mascota_id: UUID, usuario: dict = Depends(usuario_actual)):
+    mid = str(mascota_id)
+    _mi_vinculo(usuario["id"], mid)
+    return _resumen(mid)
+
+
+@router.get("/prestadores/{prestador_id}/pacientes/{mascota_id}/cuidados")
+def listar_para_negocio(prestador_id: UUID, mascota_id: UUID, usuario: dict = Depends(usuario_actual)):
+    pid, mid = str(prestador_id), str(mascota_id)
+    exigir_rol(usuario, pid, TODOS_LOS_ROLES)
+    paciente_del_prestador(pid, mid)
+    return _resumen(mid)
 
 
 @router.post("/mis-mascotas/{mascota_id}/cuidados", status_code=201)

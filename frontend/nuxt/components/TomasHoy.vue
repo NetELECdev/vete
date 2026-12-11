@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const props = defineProps<{ tomas: Toma[]; conMascota?: boolean }>()
+const props = defineProps<{ tomas: Toma[]; conMascota?: boolean; soloLectura?: boolean }>()
 const emit = defineEmits<{ cambio: [] }>()
 const api = useApi()
 const ocupado = ref('')
@@ -45,8 +45,9 @@ const atrasada = (t: Toma) => !t.registro && new Date(t.programado_para).getTime
       </span>
       <template v-if="t.registro">
         <span class="estado">{{ t.registro.omitido ? 'Salteada' : 'Hecha' }}</span>
-        <button class="enlace" type="button" :disabled="!!ocupado" @click="deshacer(t)">deshacer</button>
+        <button v-if="!soloLectura" class="enlace" type="button" :disabled="!!ocupado" @click="deshacer(t)">deshacer</button>
       </template>
+      <span v-else-if="soloLectura" class="estado">{{ atrasada(t) ? 'Sin registrar' : 'Pendiente' }}</span>
       <template v-else>
         <button class="boton chico" type="button" :disabled="!!ocupado" @click="marcar(t)">Hecho</button>
         <button class="enlace" type="button" :disabled="!!ocupado" @click="marcar(t, true)">saltear</button>

@@ -56,7 +56,7 @@ const base = `/prestadores/${pid}/pacientes/${mid}`
 
 const h = ref<Historia | null>(null)
 const error = ref('')
-const pestania = ref<'historia' | 'preventivos' | 'peso' | 'archivos'>('historia')
+const pestania = ref<'historia' | 'preventivos' | 'cuidados' | 'peso' | 'archivos'>('historia')
 const nuevaAtencion = ref(!!turnoId)
 const guardando = ref(false)
 const errorForm = ref('')
@@ -188,6 +188,7 @@ onMounted(cargar)
         <button :class="{ activa: pestania === 'preventivos' }" type="button" @click="pestania = 'preventivos'">
           Vacunas y desparasitación
         </button>
+        <button :class="{ activa: pestania === 'cuidados' }" type="button" @click="pestania = 'cuidados'">Cuidados</button>
         <button :class="{ activa: pestania === 'peso' }" type="button" @click="pestania = 'peso'">Peso</button>
         <button :class="{ activa: pestania === 'archivos' }" type="button" @click="pestania = 'archivos'">
           Archivos{{ h.adjuntos.length ? ` (${h.adjuntos.length})` : '' }}
@@ -283,6 +284,8 @@ onMounted(cargar)
           </tbody>
         </table>
       </section>
+
+      <CuidadosMascota v-else-if="pestania === 'cuidados'" :mascota-id="mid" :prestador-id="pid" />
 
       <ArchivosMascota
         v-else-if="pestania === 'archivos'"

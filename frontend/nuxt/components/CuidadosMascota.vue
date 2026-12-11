@@ -14,10 +14,13 @@ interface Registro {
   omitido: boolean
   quien: { nombre: string | null } | null
 }
-const props = defineProps<{ mascotaId: string; prefill?: PlanCuidado | null }>()
+const props = defineProps<{ mascotaId: string; prefill?: PlanCuidado | null; prestadorId?: string | null }>()
 const emit = defineEmits<{ usado: [] }>()
 const api = useApi()
-const base = computed(() => `/mis-mascotas/${props.mascotaId}/cuidados`)
+const soloLectura = computed(() => !!props.prestadorId)
+const base = computed(() =>
+  props.prestadorId ? `/prestadores/${props.prestadorId}/pacientes/${props.mascotaId}/cuidados` : `/mis-mascotas/${props.mascotaId}/cuidados`,
+)
 const datos = ref<{ cuidados: Cuidado[]; terminados: Cuidado[]; hoy: Toma[]; registros: Registro[] } | null>(null)
 const error = ref('')
 const editando = ref<Cuidado | 'nuevo' | null>(null)
@@ -119,7 +122,8 @@ onMounted(cargar)
     <p v-if="error" class="mensaje error">{{ error }}</p>
     <p v-if="!datos" class="mensaje">Cargando…</p>
     <template v-else>
-      <form v-if="editando" class="tarjeta formulario" @submit.prevent="guardar">
+      <p v-if="soloLectura" class="mensaje">Los cuidados los arman y registran el tutor y las personas que él suma. Acá los ves como referencia.</p>
+      <form v-if="editando && !soloLectura" class="tarjeta formulario" @submit.prevent="guardar">
         <h3>{{ editando === 'nuevo' ? 'Nuevo cuidado' : 'Editar cuidado' }}</h3>
         <div class="fila">
           <label class="campo">
@@ -171,11 +175,11 @@ onMounted(cargar)
           <button v-if="editando !== 'nuevo'" class="enlace peligro" type="button" @click="terminar(editando)">Terminar este cuidado</button>
         </div>
       </form>
-      <button v-else class="boton secundario" type="button" @click="abrir('nuevo')">Agregar medicación, comida o higiene</button>
+      <button v-else-if="!soloLectura" class="boton secundario" type="button" @click="abrir('nuevo')">Agregar medicación, comida o higiene</button>
 
       <h3>Hoy</h3>
       <p v-if="!datos.hoy.length" class="mensaje">No hay nada programado para hoy.</p>
-      <TomasHoy v-else :tomas="datos.hoy" @cambio="cargar" />
+      <TomasHoy v-else :tomas="datos.hoy" :solo-lectura="soloLectura" @cambio="cargar" />
 
       <template v-if="datos.cuidados.length">
         <h3>Plan</h3>
@@ -184,7 +188,7 @@ onMounted(cargar)
             <strong>{{ ICONO_CUIDADO[c.tipo] }} {{ c.nombre }}</strong>{{ c.detalle ? ` · ${c.detalle}` : '' }}
             <small>{{ frecuencia(c) }}{{ c.avisar ? '' : ' · sin avisos' }}</small>
           </div>
-          <button class="enlace" type="button" @click="abrir(c)">Editar</button>
+          <button v-if="!soloLectura" class="enlace" type="button" @click="abrir(c)">Editar</button>
         </article>
       </template>
 
