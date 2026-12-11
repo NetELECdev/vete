@@ -10,6 +10,13 @@ const prestador = ref<
       dias_maximos: number
       es_prueba: boolean
       cantidad_productos: number
+      pedidos_online: boolean
+      retiro_en_local: boolean
+      envio_a_domicilio: boolean
+      envio_costo: number
+      envio_gratis_desde: number | null
+      envio_zona: string | null
+      pedido_minimo: number
     }) | null
 >(null)
 const mostrarReserva = ref(typeof route.query.inicio === 'string' || typeof route.query.servicio === 'string')
@@ -111,7 +118,24 @@ function pedirTurno() {
         </ul>
       </section>
 
-      <ProductosPublicos v-if="prestador.cantidad_productos" :prestador-id="prestador.id" />
+      <ProductosPublicos
+        v-if="prestador.cantidad_productos"
+        :prestador-id="prestador.id"
+        :prestador-nombre="prestador.nombre"
+        :pedidos-online="prestador.pedidos_online"
+      />
+
+      <CarritoPedido
+        v-if="prestador.pedidos_online"
+        :prestador-id="prestador.id"
+        :retiro="prestador.retiro_en_local"
+        :envio="prestador.envio_a_domicilio"
+        :envio-costo="prestador.envio_costo"
+        :envio-gratis-desde="prestador.envio_gratis_desde"
+        :envio-zona="prestador.envio_zona"
+        :pedido-minimo="prestador.pedido_minimo"
+        :direccion-local="prestador.direccion"
+      />
 
       <ResenasPublicas id="opiniones" :prestador-id="prestador.id" :nombre="prestador.nombre" />
     </template>

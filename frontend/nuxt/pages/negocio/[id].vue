@@ -10,6 +10,13 @@ interface Negocio extends DatosNegocio {
   estado: 'pendiente' | 'aprobado' | 'rechazado' | 'suspendido'
   mi_rol: string | null
   es_prueba?: boolean
+  pedidos_online: boolean
+  retiro_en_local: boolean
+  envio_a_domicilio: boolean
+  envio_costo: number
+  envio_gratis_desde: number | null
+  envio_zona: string | null
+  pedido_minimo: number
 }
 
 interface Servicio {
@@ -27,10 +34,11 @@ const api = useApi()
 const negocio = ref<Negocio | null>(null)
 const servicios = ref<Servicio[]>([])
 const error = ref('')
-const pestania = ref<'agenda' | 'pacientes' | 'recetas' | 'servicios' | 'productos' | 'resenas' | 'equipo' | 'datos'>(
-  useRoute().query.ver === 'recetas' ? 'recetas' : 'agenda',
+const pestania = ref<'agenda' | 'pacientes' | 'recetas' | 'servicios' | 'productos' | 'pedidos' | 'resenas' | 'equipo' | 'datos'>(
+  useRoute().query.ver === 'recetas' ? 'recetas' : useRoute().query.ver === 'pedidos' ? 'pedidos' : 'agenda',
 )
 const pedidosPendientes = ref(0)
+const pedidosNuevos = ref(0)
 const mascotaParaTurno = ref<string | null>(null)
 
 function darTurno(mascotaId: string) {
@@ -154,6 +162,8 @@ async function contarPedidos() {
   if (!negocio.value) return
   const lista = await api.get<unknown[]>(`/prestadores/${negocio.value.id}/reposiciones?estado=pendiente`).catch(() => [])
   pedidosPendientes.value = lista.length
+  const pedidos = await api.get<Pedido[]>(`/prestadores/${negocio.value.id}/pedidos?vista=activos`).catch(() => [])
+  pedidosNuevos.value = pedidos.filter((p) => p.estado === 'nuevo').length
 }
 
 onMounted(async () => {
@@ -183,6 +193,9 @@ onMounted(async () => {
         </button>
         <button :class="{ activa: pestania === 'servicios' }" type="button" @click="pestania = 'servicios'">Servicios</button>
         <button :class="{ activa: pestania === 'productos' }" type="button" @click="pestania = 'productos'">Productos</button>
+        <button :class="{ activa: pestania === 'pedidos' }" type="button" @click="pestania = 'pedidos'">
+          Pedidos<span v-if="pedidosNuevos" class="contador">{{ pedidosNuevos }}</span>
+        </button>
         <button :class="{ activa: pestania === 'resenas' }" type="button" @click="pestania = 'resenas'">Reseñas</button>
         <button :class="{ activa: pestania === 'equipo' }" type="button" @click="pestania = 'equipo'">Equipo</button>
         <button :class="{ activa: pestania === 'datos' }" type="button" @click="pestania = 'datos'">Datos</button>
@@ -243,6 +256,16 @@ onMounted(async () => {
         :prestador-id="negocio.id"
         :puede-editar="esTitular || negocio.mi_rol === 'recepcion'"
         :puede-borrar="esTitular"
+      />
+
+      <PedidosNegocio
+        v-else-if="pestania === 'pedidos'"
+        :prestador-id="negocio.id"
+        :es-titular="esTitular"
+        :puede-gestionar="esTitular || negocio.mi_rol === 'recepcion'"
+        :inicial="negocio"
+        @nuevos="(n) => (pedidosNuevos = n)"
+        @config="(c) => negocio && Object.assign(negocio, c)"
       />
 
       <ResenasNegocio v-else-if="pestania === 'resenas'" :prestador-id="negocio.id" :soy-titular="esTitular" />

@@ -1,5 +1,16 @@
 <script setup lang="ts">
-const props = defineProps<{ prestadorId: string }>()
+const props = defineProps<{ prestadorId: string; prestadorNombre: string; pedidosOnline: boolean }>()
+const carro = useCarrito()
+const avisoOtro = ref(false)
+
+function agregar(p: ProductoPublico, delta: number) {
+  if (delta > 0 && carro.esDeOtroNegocio(props.prestadorId) && !avisoOtro.value) {
+    avisoOtro.value = true
+    return
+  }
+  avisoOtro.value = false
+  carro.cambiar(props.prestadorId, props.prestadorNombre, p, delta)
+}
 const api = useApi()
 const lista = ref<ProductoPublico[] | null>(null)
 const error = ref('')
@@ -15,6 +26,7 @@ const visibles = computed(() => {
 })
 
 onMounted(async () => {
+  carro.cargar()
   try {
     lista.value = await api.get<ProductoPublico[]>(`/publico/prestadores/${props.prestadorId}/productos`)
   } catch (e) {
@@ -38,6 +50,11 @@ onMounted(async () => {
           </button>
         </div>
       </div>
+      <p v-if="avisoOtro" class="tarjeta otro">
+        Tenés un carrito empezado en {{ carro.carrito.value?.prestador_nombre }}. Cada pedido es de un solo comercio:
+        si agregás este producto, se vacía ese carrito.
+        <button class="enlace" type="button" @click="carro.vaciar(); avisoOtro = false">Vaciarlo</button>
+      </p>
       <ul class="productos">
         <li v-for="p in visibles" :key="p.id" class="tarjeta" :class="{ agotado: !p.disponible }">
           <div>
@@ -57,6 +74,14 @@ onMounted(async () => {
             </span>
             <small v-if="!p.disponible" class="sin">Sin stock</small>
             <small v-else-if="p.ultimas" class="sin">Últimas unidades</small>
+            <template v-if="pedidosOnline && p.disponible">
+              <button v-if="!carro.cantidad(p.id)" class="boton secundario agregar" type="button" @click="agregar(p, 1)">Agregar</button>
+              <span v-else class="cantidad">
+                <button type="button" aria-label="Quitar uno" @click="agregar(p, -1)">−</button>
+                <strong>{{ carro.cantidad(p.id) }}</strong>
+                <button type="button" aria-label="Agregar uno" @click="agregar(p, 1)">+</button>
+              </span>
+            </template>
           </div>
         </li>
       </ul>
@@ -137,6 +162,32 @@ h2 {
 .oferta {
   background: var(--destacado);
   color: var(--destacado-texto);
+}
+.agregar {
+  padding: 0.25rem 0.8rem;
+  font-size: 0.85rem;
+  margin-top: 0.25rem;
+}
+.cantidad {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.25rem;
+}
+.cantidad button {
+  font: inherit;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  border: 1px solid var(--borde);
+  background: var(--superficie);
+  color: var(--texto);
+  cursor: pointer;
+}
+.otro {
+  background: var(--chip-pendiente-bg);
+  color: var(--chip-pendiente-texto);
+  margin-bottom: 0.5rem;
 }
 .sin {
   color: var(--aviso);

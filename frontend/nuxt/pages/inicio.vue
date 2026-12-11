@@ -40,6 +40,9 @@ const textoRol: Record<string, string> = {
       <h2>Mis mascotas</h2>
       <MisMascotas />
 
+      <h2 id="pedidos">Mis pedidos</h2>
+      <MisPedidos />
+
       <h2>Calendario del celular</h2>
       <CalendarioCelular />
 

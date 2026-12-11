@@ -44,6 +44,14 @@ PIES = {
     "pedido_receta_negocio": "Respondelo desde la pestaña Recetas del panel de tu negocio.",
     "pedido_receta_respuesta": "Si tenés dudas, comunicate con la veterinaria.",
     "cuidado_hora": "Podés apagar estos avisos desde la pestaña Cuidados de la mascota.",
+    "pedido_nuevo_negocio": "Confirmalo o cancelalo desde la pestaña Pedidos del panel de tu negocio.",
+    "pedido_cancelado_negocio": "El stock de los productos ya se repuso solo.",
+    "pedido_recibido": "Mientras el comercio no lo confirme, lo podés cancelar desde Mi cuenta.",
+    "pedido_confirmado": "Si tenés dudas sobre tu pedido, comunicate con el comercio.",
+    "pedido_listo": "Si tenés dudas sobre tu pedido, comunicate con el comercio.",
+    "pedido_enviado": "Si tenés dudas sobre tu pedido, comunicate con el comercio.",
+    "pedido_entregado": "Si hubo algún problema, comunicate con el comercio.",
+    "pedido_cancelado": "Si tenés dudas, comunicate con el comercio.",
 }
 
 

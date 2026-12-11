@@ -67,7 +67,7 @@ def ver(prestador_id: UUID, response: Response):
     res = (
         sb_servicio()
         .table("prestadores_vista")
-        .select("id, tipo, nombre, descripcion, telefono, email, direccion, localidad, provincia, lat, lng, horario, logo_url, turnos_online, dias_maximos, es_prueba")
+        .select("id, tipo, nombre, descripcion, telefono, email, direccion, localidad, provincia, lat, lng, horario, logo_url, turnos_online, dias_maximos, es_prueba, pedidos_online, retiro_en_local, envio_a_domicilio, envio_costo, envio_gratis_desde, envio_zona, pedido_minimo")
         .eq("id", str(prestador_id))
         .eq("estado", "aprobado")
         .limit(1)
