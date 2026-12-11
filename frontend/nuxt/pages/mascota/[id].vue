@@ -43,7 +43,7 @@ interface Ficha {
   condiciones: { id: string; tipo: string; descripcion: string }[]
   turnos: Turno[]
 }
-type Pestania = 'libreta' | 'historia' | 'peso' | 'turnos' | 'archivos' | 'datos'
+type Pestania = 'libreta' | 'historia' | 'peso' | 'turnos' | 'archivos' | 'compartir' | 'datos'
 
 const route = useRoute()
 const api = useApi()
@@ -55,7 +55,7 @@ const error = ref('')
 const errorAccion = ref('')
 const guardando = ref(false)
 const inicial = String(route.query.ver ?? '')
-const pestania = ref<Pestania>(['libreta', 'historia', 'peso', 'turnos', 'archivos', 'datos'].includes(inicial) ? (inicial as Pestania) : 'libreta')
+const pestania = ref<Pestania>(['libreta', 'historia', 'peso', 'turnos', 'archivos', 'compartir', 'datos'].includes(inicial) ? (inicial as Pestania) : 'libreta')
 const hoy = fechaLocal(new Date())
 const prev = reactive({ tipo: 'vacuna', producto: '', aplicada_en: hoy, proxima_en: '' })
 const mostrarPrev = ref(false)
@@ -188,6 +188,7 @@ onMounted(cargar)
           Turnos{{ proximos.length ? ` (${proximos.length})` : '' }}
         </button>
         <button :class="{ activa: pestania === 'archivos' }" type="button" @click="pestania = 'archivos'">Archivos</button>
+        <button :class="{ activa: pestania === 'compartir' }" type="button" @click="pestania = 'compartir'">Compartir</button>
         <button v-if="f.mi_rol === 'titular'" :class="{ activa: pestania === 'datos' }" type="button" @click="pestania = 'datos'">
           Datos
         </button>
@@ -331,6 +332,13 @@ onMounted(cargar)
       </section>
 
       <ArchivosMascota v-else-if="pestania === 'archivos'" :adjuntos="f.adjuntos" :mascota-id="id" puede-subir @cambio="cargar" />
+
+      <PersonasMascota
+        v-else-if="pestania === 'compartir'"
+        :mascota-id="id"
+        :nombre-mascota="f.mascota.nombre"
+        :soy-titular="f.mi_rol === 'titular'"
+      />
 
       <section v-else class="formulario">
         <MascotaForm :inicial="f.mascota" :guardando="guardando" error="" @guardar="guardarDatos" @cancelar="pestania = 'libreta'" />

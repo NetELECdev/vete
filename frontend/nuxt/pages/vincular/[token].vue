@@ -4,7 +4,7 @@ useHead({ title: 'Sumar mascota · Vete', meta: [{ name: 'referrer', content: 'n
 const route = useRoute()
 const api = useApi()
 const sesion = useSesion()
-const datos = ref<{ mascota: { nombre: string; especie: string }; negocios: string[] } | null>(null)
+const datos = ref<{ mascota: { nombre: string; especie: string }; rol: string; invitador: string | null; negocios: string[] } | null>(null)
 const error = ref('')
 const conSesion = ref(false)
 const aceptando = ref(false)
@@ -42,7 +42,12 @@ async function aceptar() {
     <h1>Sumar mascota</h1>
     <p v-if="!datos && !error" class="mensaje">Cargando…</p>
     <div v-if="datos" class="tarjeta formulario">
-      <p>
+      <p v-if="datos.rol !== 'titular'">
+        <strong>{{ datos.invitador || 'El tutor' }}</strong> te comparte a <strong>{{ datos.mascota.nombre }}</strong>
+        ({{ ESPECIES[datos.mascota.especie] ?? datos.mascota.especie }}) como
+        {{ datos.rol === 'cuidador' ? 'cuidador/a' : 'familiar' }}.
+      </p>
+      <p v-else>
         <strong>{{ datos.negocios.join(', ') || 'Una veterinaria' }}</strong> te invita a tener la libreta de
         <strong>{{ datos.mascota.nombre }}</strong> ({{ ESPECIES[datos.mascota.especie] ?? datos.mascota.especie }}) en tu cuenta.
       </p>

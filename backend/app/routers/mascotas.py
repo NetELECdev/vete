@@ -5,7 +5,7 @@ from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, EmailStr, Field, model_validator
 
 from archivos import con_foto, con_links
 from avisos import ZONA, avisar_negocio_cancelacion, cancelar_pendientes_de_turno, encolar_preventivo
@@ -281,13 +281,14 @@ def _vinculo_por_token(token: str) -> dict:
         raise HTTPException(404, "El link no es válido")
     res = (
         sb_servicio().table("mascota_tutores")
-        .select("id, mascota_id, usuario_id, actualizado_en, mascota:mascotas(nombre, especie)")
+        .select("id, mascota_id, usuario_id, rol, actualizado_en, mascota:mascotas(nombre, especie), "
+                "invitador:usuarios!mascota_tutores_invitado_por_fkey(nombre)")
         .eq("token_invitacion", _hash(token)).neq("estado", "revocado").limit(1).execute().data
     )
     if not res or res[0].get("usuario_id"):
         raise HTTPException(404, "El link no es válido o ya se usó")
     if datetime.fromisoformat(res[0]["actualizado_en"]) < datetime.now(timezone.utc) - VIGENCIA_INVITACION:
-        raise HTTPException(410, "El link venció. Pedile a la veterinaria uno nuevo")
+        raise HTTPException(410, "El link venció. Pedí uno nuevo a quien te invitó")
     return res[0]
 
 
@@ -302,7 +303,12 @@ def _negocios_de(mascota_id: str) -> list[str]:
 @router.get("/vincular/{token}", dependencies=[Depends(limitar_vinculos)])
 def ver_vinculo(token: str):
     v = _vinculo_por_token(token)
-    return {"mascota": v["mascota"], "negocios": _negocios_de(v["mascota_id"])}
+    return {
+        "mascota": v["mascota"],
+        "rol": v["rol"],
+        "invitador": (v.get("invitador") or {}).get("nombre"),
+        "negocios": _negocios_de(v["mascota_id"]) if v["rol"] == "titular" else [],
+    }
 
 
 @router.post("/vincular/{token}", dependencies=[Depends(limitar_vinculos)])
@@ -310,12 +316,121 @@ def aceptar_vinculo(token: str, usuario: dict = Depends(usuario_actual)):
     v = _vinculo_por_token(token)
     sb = sb_servicio()
     ya = (
-        sb.table("mascota_tutores").select("id").eq("mascota_id", v["mascota_id"])
+        sb.table("mascota_tutores").select("id, estado").eq("mascota_id", v["mascota_id"])
         .eq("usuario_id", usuario["id"]).limit(1).execute().data
     )
-    if ya:
+    if ya and ya[0]["estado"] != "revocado":
         raise HTTPException(409, "Esta mascota ya está en tu cuenta")
+    if ya:
+        sb.table("mascota_tutores").delete().eq("id", ya[0]["id"]).execute()
     sb.table("mascota_tutores").update({
         "usuario_id": usuario["id"], "estado": "activo", "token_invitacion": None,
     }).eq("id", v["id"]).is_("usuario_id", "null").execute()
     return {"mascota_id": v["mascota_id"]}
+
+
+ROLES_COMPARTIR = {"familiar": "familiar", "cuidador": "cuidador"}
+
+
+class NuevaPersona(BaseModel):
+    nombre: str = Field(min_length=2, max_length=80)
+    email: EmailStr | None = None
+    telefono: str | None = Field(default=None, pattern=r"^\+[1-9]\d{7,14}$")
+    rol: Literal["familiar", "cuidador"] = "familiar"
+
+    @model_validator(mode="after")
+    def _contacto(self):
+        if not self.email and not self.telefono:
+            raise ValueError("Cargá un email o un celular")
+        return self
+
+
+@router.get("/mis-mascotas/{mascota_id}/personas")
+def personas(mascota_id: UUID, usuario: dict = Depends(usuario_actual)):
+    mid = str(mascota_id)
+    _mi_vinculo(usuario["id"], mid)
+    filas = (
+        sb_servicio().table("mascota_tutores")
+        .select("id, rol, estado, usuario_id, nombre_contacto, email_contacto, telefono_contacto, actualizado_en, "
+                "usuario:usuarios!mascota_tutores_usuario_id_fkey(nombre, email)")
+        .eq("mascota_id", mid).neq("estado", "revocado").order("creado_en").execute().data
+    )
+    limite = datetime.now(timezone.utc) - VIGENCIA_INVITACION
+    out = []
+    for f in filas:
+        u = f.get("usuario") or {}
+        pendiente = not f.get("usuario_id")
+        if pendiente and datetime.fromisoformat(f["actualizado_en"]) < limite:
+            continue
+        out.append({
+            "id": f["id"],
+            "rol": f["rol"],
+            "pendiente": pendiente,
+            "nombre": u.get("nombre") or f.get("nombre_contacto") or u.get("email") or f.get("email_contacto") or "Sin nombre",
+            "contacto": u.get("email") or f.get("email_contacto") or f.get("telefono_contacto"),
+            "soy_yo": f.get("usuario_id") == usuario["id"],
+        })
+    return out
+
+
+@router.post("/mis-mascotas/{mascota_id}/personas", status_code=201, dependencies=[Depends(limitar_vinculos)])
+def invitar_persona(mascota_id: UUID, datos: NuevaPersona, usuario: dict = Depends(usuario_actual)):
+    mid = str(mascota_id)
+    if _mi_vinculo(usuario["id"], mid)["rol"] != "titular":
+        raise HTTPException(403, "Solo el titular puede compartir la mascota")
+    sb = sb_servicio()
+    activos = (
+        sb.table("mascota_tutores").select("id", count="exact").eq("mascota_id", mid).neq("estado", "revocado").execute().count or 0
+    )
+    if activos >= 10:
+        raise HTTPException(400, "Ya hay muchas personas con acceso. Quitá a alguien antes de sumar otra")
+    email = datos.email.lower() if datos.email else None
+    if email and email == (usuario.get("email") or "").lower():
+        raise HTTPException(400, "Ese es tu propio email")
+    token = secrets.token_urlsafe(32)
+    sb.table("mascota_tutores").insert({
+        "mascota_id": mid,
+        "rol": datos.rol,
+        "estado": "invitado",
+        "nombre_contacto": datos.nombre.strip(),
+        "email_contacto": email,
+        "telefono_contacto": datos.telefono,
+        "token_invitacion": _hash(token),
+        "invitado_por": usuario["id"],
+    }).execute()
+    link = f"{config().frontend_url}/vincular/{token}"
+    nombre_mascota = sb.table("mascotas").select("nombre").eq("id", mid).limit(1).execute().data[0]["nombre"]
+    quien = usuario.get("nombre") or usuario.get("email") or "Alguien"
+    if email:
+        sb.table("notificaciones").insert({
+            "email": email,
+            "canal": "email",
+            "tipo": "invitacion_familiar",
+            "asunto": f"{quien} te comparte a {nombre_mascota} en Vete",
+            "cuerpo": f"{quien} te invitó a ver la libreta de {nombre_mascota}: vacunas, peso, turnos y atenciones. "
+                      f"Entrá con este link: {link}",
+            "datos": {"nombre": datos.nombre.strip(), "mascota": nombre_mascota, "link": link},
+        }).execute()
+    return {
+        "link": link,
+        "email_enviado": bool(email),
+        "telefono": datos.telefono,
+        "mensaje": f"Hola! Te comparto a {nombre_mascota} en Vete para que veas su libreta: {link}",
+    }
+
+
+@router.delete("/mis-mascotas/{mascota_id}/personas/{vinculo_id}")
+def quitar_persona(mascota_id: UUID, vinculo_id: UUID, usuario: dict = Depends(usuario_actual)):
+    mid, vid = str(mascota_id), str(vinculo_id)
+    mio = _mi_vinculo(usuario["id"], mid)
+    sb = sb_servicio()
+    res = sb.table("mascota_tutores").select("id, rol, usuario_id").eq("id", vid).eq("mascota_id", mid).neq("estado", "revocado").limit(1).execute().data
+    if not res:
+        raise HTTPException(404, "Esa persona ya no tiene acceso")
+    v = res[0]
+    if v["rol"] == "titular":
+        raise HTTPException(400, "El titular no se puede quitar")
+    if mio["rol"] != "titular" and v.get("usuario_id") != usuario["id"]:
+        raise HTTPException(403, "Solo el titular puede quitar a otras personas")
+    sb.table("mascota_tutores").update({"estado": "revocado", "token_invitacion": None}).eq("id", vid).execute()
+    return {"ok": True}

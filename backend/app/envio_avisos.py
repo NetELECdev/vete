@@ -38,6 +38,7 @@ PIES = {
     "turno_online_negocio": "Si no podés atenderlo, cancelalo o cambialo desde la agenda y le avisamos al tutor.",
     "turno_cancelado_negocio": "No hace falta que hagas nada: el horario ya quedó libre.",
     "invitacion_tutor": "Si no tenés mascotas atendidas ahí, ignorá este correo.",
+    "invitacion_familiar": "Si no conocés a quien te invitó, ignorá este correo.",
 }
 
 
