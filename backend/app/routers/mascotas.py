@@ -434,3 +434,30 @@ def quitar_persona(mascota_id: UUID, vinculo_id: UUID, usuario: dict = Depends(u
         raise HTTPException(403, "Solo el titular puede quitar a otras personas")
     sb.table("mascota_tutores").update({"estado": "revocado", "token_invitacion": None}).eq("id", vid).execute()
     return {"ok": True}
+
+
+class Transferencia(BaseModel):
+    vinculo_id: UUID
+
+
+@router.post("/mis-mascotas/{mascota_id}/transferir")
+def transferir(mascota_id: UUID, datos: Transferencia, usuario: dict = Depends(usuario_actual)):
+    mid, vid = str(mascota_id), str(datos.vinculo_id)
+    if _mi_vinculo(usuario["id"], mid)["rol"] != "titular":
+        raise HTTPException(403, "Solo el titular puede transferir la mascota")
+    sb = sb_servicio()
+    res = (
+        sb.table("mascota_tutores").select("id, usuario_id, estado")
+        .eq("id", vid).eq("mascota_id", mid).eq("estado", "activo").limit(1).execute().data
+    )
+    if not res or not res[0].get("usuario_id"):
+        raise HTTPException(400, "Solo podés transferirla a alguien que ya la tenga compartida y haya aceptado")
+    if res[0]["usuario_id"] == usuario["id"]:
+        raise HTTPException(400, "Ya sos el titular")
+    sb.table("mascota_tutores").update({"rol": "familiar"}).eq("mascota_id", mid).eq("usuario_id", usuario["id"]).execute()
+    try:
+        sb.table("mascota_tutores").update({"rol": "titular"}).eq("id", vid).execute()
+    except Exception:
+        sb.table("mascota_tutores").update({"rol": "titular"}).eq("mascota_id", mid).eq("usuario_id", usuario["id"]).execute()
+        raise
+    return {"ok": True}

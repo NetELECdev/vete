@@ -8,6 +8,8 @@ interface Persona {
   soy_yo: boolean
 }
 const props = defineProps<{ mascotaId: string; nombreMascota: string; soyTitular: boolean }>()
+const emit = defineEmits<{ transferida: [] }>()
+const confirmando = ref('')
 const api = useApi()
 const base = computed(() => `/mis-mascotas/${props.mascotaId}/personas`)
 const lista = ref<Persona[] | null>(null)
@@ -58,6 +60,21 @@ async function quitar(p: Persona) {
   }
 }
 
+async function transferir(p: Persona) {
+  if (confirmando.value !== p.id) {
+    confirmando.value = p.id
+    return
+  }
+  error.value = ''
+  try {
+    await api.post(`/mis-mascotas/${props.mascotaId}/transferir`, { vinculo_id: p.id })
+    confirmando.value = ''
+    emit('transferida')
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : 'No se pudo transferir'
+  }
+}
+
 async function copiar() {
   if (!invitacion.value) return
   await navigator.clipboard.writeText(invitacion.value.link).catch(() => {})
@@ -75,6 +92,10 @@ onMounted(cargar)
 
 <template>
   <section class="formulario">
+    <p v-if="soyTitular" class="mensaje">
+      Para transferir a {{ nombreMascota }} a otro tutor, compartila primero y, cuando acepte, tocá "Hacer titular". Vos
+      quedás como familiar y después te podés quitar.
+    </p>
     <p class="mensaje">
       Las personas que sumes ven la libreta, el peso, los turnos, las atenciones y los archivos de {{ nombreMascota }}, y pueden
       anotar pesos y vacunas. Solo el titular cambia los datos y la foto.
@@ -87,6 +108,14 @@ onMounted(cargar)
           <strong>{{ p.nombre }}{{ p.soy_yo ? ' (vos)' : '' }}</strong>
           <small>{{ ROLES[p.rol] ?? p.rol }}{{ p.pendiente ? ' · invitación pendiente' : '' }}{{ p.contacto && !p.soy_yo ? ` · ${p.contacto}` : '' }}</small>
         </div>
+        <button
+          v-if="soyTitular && p.rol !== 'titular' && !p.pendiente"
+          class="enlace"
+          type="button"
+          @click="transferir(p)"
+        >
+          {{ confirmando === p.id ? `¿Seguro? ${p.nombre} pasa a ser titular` : 'Hacer titular' }}
+        </button>
         <button v-if="p.rol !== 'titular' && (soyTitular || p.soy_yo)" class="enlace" type="button" @click="quitar(p)">
           {{ p.soy_yo ? 'Dejar de verla' : p.pendiente ? 'Cancelar' : 'Quitar' }}
         </button>
