@@ -3,7 +3,14 @@ const route = useRoute()
 const api = useApi()
 
 const prestador = ref<
-  (PrestadorPublico & { email: string | null; servicios: ServicioPublico[]; turnos_online: boolean; dias_maximos: number }) | null
+  (PrestadorPublico & {
+      email: string | null
+      servicios: ServicioPublico[]
+      turnos_online: boolean
+      dias_maximos: number
+      es_prueba: boolean
+      cantidad_productos: number
+    }) | null
 >(null)
 const mostrarReserva = ref(typeof route.query.inicio === 'string' || typeof route.query.servicio === 'string')
 const error = ref('')
@@ -31,6 +38,8 @@ const telefonoLink = computed(() => {
   return t ? `tel:${t}` : null
 })
 
+const daTurnos = computed(() => !!prestador.value && (prestador.value.servicios.length > 0 || prestador.value.tipo !== 'petshop'))
+
 const mapaLink = computed(() => {
   const p = prestador.value
   if (!p || p.lat === null || p.lng === null) return null
@@ -57,6 +66,9 @@ function pedirTurno() {
         <span>Sos parte de este negocio ({{ ROLES_EQUIPO[miRol] ?? miRol }}). Así lo ven los tutores.</span>
         <NuxtLink class="boton" :to="`/negocio/${prestador.id}`">Ir a mi panel</NuxtLink>
       </div>
+      <p v-if="prestador.es_prueba" class="tarjeta prueba">
+        Comercio de prueba: es ficticio y sirve para probar Vete. No es un negocio real.
+      </p>
       <h1>{{ prestador.nombre }}</h1>
       <p class="mensaje subtitulo">
         {{ TIPOS_PRESTADOR[prestador.tipo] ?? prestador.tipo }}
@@ -73,7 +85,7 @@ function pedirTurno() {
         <div class="acciones">
           <a v-if="telefonoLink" class="boton secundario" :href="telefonoLink">Llamar</a>
           <a v-if="mapaLink" class="boton secundario" :href="mapaLink" target="_blank" rel="noopener noreferrer">Cómo llegar</a>
-          <button class="boton" type="button" @click="pedirTurno">Pedir turno</button>
+          <button v-if="daTurnos" class="boton" type="button" @click="pedirTurno">Pedir turno</button>
         </div>
         <p v-if="aviso" class="mensaje">{{ aviso }}</p>
       </section>
@@ -99,12 +111,20 @@ function pedirTurno() {
         </ul>
       </section>
 
+      <ProductosPublicos v-if="prestador.cantidad_productos" :prestador-id="prestador.id" />
+
       <ResenasPublicas id="opiniones" :prestador-id="prestador.id" :nombre="prestador.nombre" />
     </template>
   </main>
 </template>
 
 <style scoped>
+.prueba {
+  background: var(--chip-pendiente-bg);
+  color: var(--chip-pendiente-texto);
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+}
 .mio {
   display: flex;
   justify-content: space-between;

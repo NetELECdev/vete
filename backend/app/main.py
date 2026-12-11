@@ -10,7 +10,7 @@ from config import config
 from starlette.concurrency import run_in_threadpool
 
 from envio_avisos import enviar_pendientes
-from routers import archivos, auth, calendario, cuidados, gastos, resenas, visitas, equipo, historia, mascotas, pacientes, prestadores, publico, reservas, salud, servicios, tareas, turnos
+from routers import archivos, auth, calendario, cuidados, gastos, resenas, visitas, equipo, historia, mascotas, pacientes, prestadores, productos, publico, reservas, salud, servicios, tareas, turnos
 
 API = "/api/v1"
 
@@ -102,3 +102,4 @@ app.include_router(gastos.router, prefix=API)
 app.include_router(calendario.router, prefix=API)
 app.include_router(resenas.router, prefix=API)
 app.include_router(visitas.router, prefix=API)
+app.include_router(productos.router, prefix=API)

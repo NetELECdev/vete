@@ -9,6 +9,7 @@ interface Negocio extends DatosNegocio {
   dias_maximos: number
   estado: 'pendiente' | 'aprobado' | 'rechazado' | 'suspendido'
   mi_rol: string | null
+  es_prueba?: boolean
 }
 
 interface Servicio {
@@ -26,7 +27,7 @@ const api = useApi()
 const negocio = ref<Negocio | null>(null)
 const servicios = ref<Servicio[]>([])
 const error = ref('')
-const pestania = ref<'agenda' | 'pacientes' | 'recetas' | 'servicios' | 'resenas' | 'equipo' | 'datos'>(
+const pestania = ref<'agenda' | 'pacientes' | 'recetas' | 'servicios' | 'productos' | 'resenas' | 'equipo' | 'datos'>(
   useRoute().query.ver === 'recetas' ? 'recetas' : 'agenda',
 )
 const pedidosPendientes = ref(0)
@@ -64,6 +65,7 @@ async function cargar() {
     ])
     negocio.value = n
     servicios.value = s
+    if (n.tipo === 'petshop' && !route.query.ver) pestania.value = 'productos'
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'No se pudo cargar'
   }
@@ -169,6 +171,7 @@ onMounted(async () => {
       <div class="tarjeta estado">
         <span class="etiqueta" :data-estado="negocio.estado">{{ negocio.estado }}</span>
         <span>{{ textoEstado[negocio.estado] }}</span>
+        <span v-if="negocio.es_prueba" class="etiqueta" data-estado="pendiente">Comercio de prueba (ficticio)</span>
         <NuxtLink v-if="negocio.estado === 'aprobado'" :to="`/p/${negocio.id}`">Ver ficha pública</NuxtLink>
       </div>
 
@@ -179,6 +182,7 @@ onMounted(async () => {
           Recetas<span v-if="pedidosPendientes" class="contador">{{ pedidosPendientes }}</span>
         </button>
         <button :class="{ activa: pestania === 'servicios' }" type="button" @click="pestania = 'servicios'">Servicios</button>
+        <button :class="{ activa: pestania === 'productos' }" type="button" @click="pestania = 'productos'">Productos</button>
         <button :class="{ activa: pestania === 'resenas' }" type="button" @click="pestania = 'resenas'">Reseñas</button>
         <button :class="{ activa: pestania === 'equipo' }" type="button" @click="pestania = 'equipo'">Equipo</button>
         <button :class="{ activa: pestania === 'datos' }" type="button" @click="pestania = 'datos'">Datos</button>
@@ -232,6 +236,13 @@ onMounted(async () => {
         :prestador-id="negocio.id"
         :puede-responder="esTitular || negocio.mi_rol === 'profesional'"
         @pendientes="(n) => (pedidosPendientes = n)"
+      />
+
+      <ProductosNegocio
+        v-else-if="pestania === 'productos'"
+        :prestador-id="negocio.id"
+        :puede-editar="esTitular || negocio.mi_rol === 'recepcion'"
+        :puede-borrar="esTitular"
       />
 
       <ResenasNegocio v-else-if="pestania === 'resenas'" :prestador-id="negocio.id" :soy-titular="esTitular" />

@@ -1,4 +1,5 @@
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 from typing import Literal
 from uuid import UUID
 
@@ -6,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
 from deps import limitar_publico
 from disponibilidad import libres_para
+from routers.productos import publicar
 from routers.resenas import promedios
 from supabase_cliente import sb_servicio
 
@@ -65,7 +67,7 @@ def ver(prestador_id: UUID, response: Response):
     res = (
         sb_servicio()
         .table("prestadores_vista")
-        .select("id, tipo, nombre, descripcion, telefono, email, direccion, localidad, provincia, lat, lng, horario, logo_url, turnos_online, dias_maximos")
+        .select("id, tipo, nombre, descripcion, telefono, email, direccion, localidad, provincia, lat, lng, horario, logo_url, turnos_online, dias_maximos, es_prueba")
         .eq("id", str(prestador_id))
         .eq("estado", "aprobado")
         .limit(1)
@@ -83,8 +85,12 @@ def ver(prestador_id: UUID, response: Response):
         .execute()
         .data
     )
+    productos = (
+        sb_servicio().table("productos").select("id", count="exact")
+        .eq("prestador_id", str(prestador_id)).eq("activo", True).limit(1).execute().count
+    )
     _cache(response, 300)
-    return {**res.data[0], "servicios": servicios, "resenas": promedios([str(prestador_id)]).get(str(prestador_id))}
+    return {**res.data[0], "servicios": servicios, "cantidad_productos": productos or 0, "resenas": promedios([str(prestador_id)]).get(str(prestador_id))}
 
 
 def prestador_para_reservas(prestador_id: str) -> dict:
@@ -116,3 +122,108 @@ def disponibilidad(prestador_id: UUID, servicio_id: UUID, fecha: date, response:
     libres = libres_para(prestador, servicio, fecha)
     response.headers["Cache-Control"] = "no-store"
     return {"fecha": fecha.isoformat(), "duracion_min": servicio["duracion_min"], "horarios": [t.isoformat() for t, _ in libres]}
+
+
+CAMPOS_PRODUCTO = (
+    "id, nombre, marca, categoria, especie, etapa, presentacion_kg, proteina_pct, grasa_pct, "
+    "descripcion, precio, precio_oferta, oferta_hasta, stock"
+)
+CATEGORIAS = Literal["alimento", "snacks", "higiene", "farmacia", "accesorios", "juguetes", "camas", "otros"]
+ESPECIES = Literal["perro", "gato", "ave", "conejo", "roedor", "reptil", "otro"]
+ETAPAS = Literal["cachorro", "adulto", "senior", "todas"]
+
+
+def _hoy() -> date:
+    return datetime.now(ZoneInfo("America/Argentina/Buenos_Aires")).date()
+
+
+def _texto_busqueda(q: str | None) -> str | None:
+    if not q or not q.strip():
+        return None
+    limpio = "".join(c for c in q.strip() if c.isalnum() or c in " -.")
+    return limpio[:60] or None
+
+
+@router.get("/prestadores/{prestador_id}/productos")
+def productos_de(
+    prestador_id: UUID,
+    response: Response,
+    categoria: CATEGORIAS | None = None,
+    especie: ESPECIES | None = None,
+    q: str | None = Query(default=None, max_length=60),
+):
+    pid = str(prestador_id)
+    ok = (
+        sb_servicio().table("prestadores").select("id")
+        .eq("id", pid).eq("estado", "aprobado").limit(1).execute().data
+    )
+    if not ok:
+        raise HTTPException(404, "No encontramos ese lugar")
+    consulta = (
+        sb_servicio().table("productos").select(CAMPOS_PRODUCTO)
+        .eq("prestador_id", pid).eq("activo", True)
+    )
+    if categoria:
+        consulta = consulta.eq("categoria", categoria)
+    if especie:
+        consulta = consulta.eq("especie", especie)
+    texto = _texto_busqueda(q)
+    if texto:
+        consulta = consulta.ilike("nombre", f"%{texto}%")
+    filas = consulta.order("categoria").order("nombre").limit(500).execute().data
+    hoy = _hoy()
+    _cache(response, 120)
+    return [publicar(p, hoy) for p in filas]
+
+
+ORDENES = Literal["precio_kg", "proteina", "grasa", "proteina_por_mil"]
+
+
+@router.get("/alimentos")
+def comparar_alimentos(
+    response: Response,
+    especie: ESPECIES | None = None,
+    etapa: ETAPAS | None = None,
+    q: str | None = Query(default=None, max_length=60),
+    orden: ORDENES = "precio_kg",
+    solo_disponibles: bool = True,
+    pagina: int = Query(default=1, ge=1, le=20),
+):
+    consulta = (
+        sb_servicio().table("productos")
+        .select(f"{CAMPOS_PRODUCTO}, prestador_id, prestadores!inner(id, nombre, localidad, estado, es_prueba)")
+        .eq("categoria", "alimento").eq("activo", True).eq("prestadores.estado", "aprobado")
+        .not_.is_("presentacion_kg", "null")
+    )
+    if especie:
+        consulta = consulta.eq("especie", especie)
+    if etapa:
+        consulta = consulta.in_("etapa", [etapa, "todas"])
+    texto = _texto_busqueda(q)
+    if texto:
+        consulta = consulta.or_(f"nombre.ilike.%{texto}%,marca.ilike.%{texto}%")
+    filas = consulta.limit(1000).execute().data
+    hoy = _hoy()
+    items = []
+    for p in filas:
+        item = publicar(p, hoy)
+        if solo_disponibles and not item["disponible"]:
+            continue
+        negocio = p.get("prestadores") or {}
+        item["negocio"] = {
+            "id": negocio.get("id"),
+            "nombre": negocio.get("nombre"),
+            "localidad": negocio.get("localidad"),
+            "es_prueba": bool(negocio.get("es_prueba")),
+        }
+        items.append(item)
+    claves = {
+        "precio_kg": lambda i: (i["precio_kg"] is None, i["precio_kg"] or 0),
+        "proteina": lambda i: (i["proteina_pct"] is None, -(i["proteina_pct"] or 0)),
+        "grasa": lambda i: (i["grasa_pct"] is None, i["grasa_pct"] or 0),
+        "proteina_por_mil": lambda i: (i["proteina_por_mil"] is None, -(i["proteina_por_mil"] or 0)),
+    }
+    items.sort(key=claves[orden])
+    desde = (pagina - 1) * POR_PAGINA
+    _cache(response, 120)
+    return {"items": items[desde:desde + POR_PAGINA], "pagina": pagina, "hay_mas": len(items) > desde + POR_PAGINA, "total": len(items)}

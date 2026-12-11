@@ -197,3 +197,58 @@ export interface PlanCuidado {
   avisar?: boolean
   receta_id?: string | null
 }
+
+export const CATEGORIAS_PRODUCTO: Record<string, string> = {
+  alimento: 'Alimento',
+  snacks: 'Snacks',
+  higiene: 'Higiene',
+  farmacia: 'Farmacia',
+  accesorios: 'Accesorios',
+  juguetes: 'Juguetes',
+  camas: 'Camas',
+  otros: 'Otros',
+}
+
+export const ETAPAS_VIDA: Record<string, string> = {
+  cachorro: 'Cachorro',
+  adulto: 'Adulto',
+  senior: 'Senior',
+  todas: 'Todas las edades',
+}
+
+export interface ProductoPublico {
+  id: string
+  nombre: string
+  marca: string | null
+  categoria: string
+  especie: string | null
+  etapa: string | null
+  presentacion_kg: number | null
+  proteina_pct: number | null
+  grasa_pct: number | null
+  descripcion: string | null
+  precio: number
+  precio_final: number
+  en_oferta: boolean
+  oferta_hasta: string | null
+  disponible: boolean
+  ultimas: boolean
+  precio_kg: number | null
+  proteina_por_mil: number | null
+  negocio?: { id: string; nombre: string; localidad: string | null; es_prueba: boolean }
+}
+
+export function numeroAR(n: number | null | undefined, decimales = 1) {
+  if (n === null || n === undefined) return ''
+  return new Intl.NumberFormat('es-AR', { maximumFractionDigits: decimales }).format(n)
+}
+
+export function leerNumero(v: unknown): number | null {
+  if (v === null || v === undefined) return null
+  let t = String(v).trim().replace(/\s|\$/g, '')
+  if (!t) return null
+  if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.')
+  else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '')
+  const n = Number(t)
+  return Number.isFinite(n) ? n : NaN
+}
