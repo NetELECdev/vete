@@ -11,6 +11,7 @@ const hayMas = ref(false)
 const cargando = ref(false)
 const ubicando = ref(false)
 const error = ref('')
+const vista = ref<'lista' | 'mapa'>('lista')
 
 async function buscar(desdeCero = true) {
   if (desdeCero) pagina.value = 1
@@ -101,7 +102,14 @@ onMounted(() => buscar())
 
     <p v-if="error" class="mensaje error">{{ error }}</p>
 
-    <ul class="resultados">
+    <div class="vistas" role="tablist">
+      <button role="tab" :aria-selected="vista === 'lista'" :class="{ activa: vista === 'lista' }" type="button" @click="vista = 'lista'">Lista</button>
+      <button role="tab" :aria-selected="vista === 'mapa'" :class="{ activa: vista === 'mapa' }" type="button" @click="vista = 'mapa'">Mapa</button>
+    </div>
+
+    <MapaPrestadores v-if="vista === 'mapa'" :items="items" :centro="ubicacion" />
+
+    <ul v-else class="resultados">
       <li v-for="p in items" :key="p.id">
         <NuxtLink :to="`/p/${p.id}`" class="tarjeta resultado">
           <div>
@@ -130,6 +138,26 @@ onMounted(() => buscar())
 </template>
 
 <style scoped>
+.vistas {
+  display: inline-flex;
+  margin: 0.75rem 0;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.vistas button {
+  font: inherit;
+  border: none;
+  background: var(--superficie);
+  color: var(--texto-suave);
+  padding: 0.35rem 1rem;
+  cursor: pointer;
+}
+.vistas button.activa {
+  background: var(--accion);
+  color: var(--bg);
+  font-weight: 600;
+}
 .cerca {
   align-self: end;
 }

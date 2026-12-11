@@ -8,6 +8,8 @@ const prestador = ref<
 const mostrarReserva = ref(typeof route.query.inicio === 'string' || typeof route.query.servicio === 'string')
 const error = ref('')
 const aviso = ref('')
+const sesion = useSesion()
+const miRol = computed(() => sesion.yo.value?.prestadores.find((p) => p.id === prestador.value?.id)?.rol ?? null)
 
 useHead(() => ({ title: prestador.value ? `${prestador.value.nombre} · Vete` : 'Vete' }))
 
@@ -51,6 +53,10 @@ function pedirTurno() {
     <p v-if="error" class="mensaje error">{{ error }}</p>
     <p v-else-if="!prestador" class="mensaje">Cargando…</p>
     <template v-else>
+      <div v-if="miRol" class="tarjeta mio">
+        <span>Sos parte de este negocio ({{ ROLES_EQUIPO[miRol] ?? miRol }}). Así lo ven los tutores.</span>
+        <NuxtLink class="boton" :to="`/negocio/${prestador.id}`">Ir a mi panel</NuxtLink>
+      </div>
       <h1>{{ prestador.nombre }}</h1>
       <p class="mensaje subtitulo">
         {{ TIPOS_PRESTADOR[prestador.tipo] ?? prestador.tipo }}
@@ -99,6 +105,16 @@ function pedirTurno() {
 </template>
 
 <style scoped>
+.mio {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  background: var(--chip-ok-bg);
+  color: var(--chip-ok-texto);
+  margin-bottom: 0.75rem;
+}
 .nota-resenas {
   margin-left: 0.5rem;
   color: var(--texto-suave);
