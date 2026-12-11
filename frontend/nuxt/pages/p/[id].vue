@@ -17,6 +17,10 @@ const prestador = ref<
       envio_gratis_desde: number | null
       envio_zona: string | null
       pedido_minimo: number
+      puntos_activo: boolean
+      puntos_por_mil: number
+      valor_punto: number
+      cupones: { codigo: string; descripcion: string | null; tipo: string; valor: number; minimo_compra: number; hasta: string | null }[]
     }) | null
 >(null)
 const mostrarReserva = ref(typeof route.query.inicio === 'string' || typeof route.query.servicio === 'string')
@@ -118,6 +122,18 @@ function pedirTurno() {
         </ul>
       </section>
 
+      <section v-if="prestador.pedidos_online && (prestador.puntos_activo || prestador.cupones.length)" class="tarjeta promos">
+        <p v-if="prestador.puntos_activo">
+          ⭐ Sumás {{ prestador.puntos_por_mil }} puntos cada $1.000 de compra. Cada punto vale {{ formatoPrecio(prestador.valor_punto) }} en tus próximos pedidos.
+        </p>
+        <p v-for="c in prestador.cupones" :key="c.codigo">
+          🏷️ Cupón <strong>{{ c.codigo }}</strong>:
+          {{ c.descripcion || (c.tipo === 'porcentaje' ? `${c.valor}% de descuento` : `${formatoPrecio(c.valor)} de descuento`) }}
+          <template v-if="c.minimo_compra > 0"> · desde {{ formatoPrecio(c.minimo_compra) }}</template>
+          <template v-if="c.hasta"> · hasta el {{ fechaCorta(c.hasta) }}</template>
+        </p>
+      </section>
+
       <ProductosPublicos
         v-if="prestador.cantidad_productos"
         :prestador-id="prestador.id"
@@ -143,6 +159,15 @@ function pedirTurno() {
 </template>
 
 <style scoped>
+.promos {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 1rem;
+  border-left: 4px solid var(--destacado);
+}
+.promos p {
+  margin: 0;
+}
 .prueba {
   background: var(--chip-pendiente-bg);
   color: var(--chip-pendiente-texto);

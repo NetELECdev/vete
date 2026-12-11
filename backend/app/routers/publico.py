@@ -67,7 +67,7 @@ def ver(prestador_id: UUID, response: Response):
     res = (
         sb_servicio()
         .table("prestadores_vista")
-        .select("id, tipo, nombre, descripcion, telefono, email, direccion, localidad, provincia, lat, lng, horario, logo_url, turnos_online, dias_maximos, es_prueba, pedidos_online, retiro_en_local, envio_a_domicilio, envio_costo, envio_gratis_desde, envio_zona, pedido_minimo")
+        .select("id, tipo, nombre, descripcion, telefono, email, direccion, localidad, provincia, lat, lng, horario, logo_url, turnos_online, dias_maximos, es_prueba, pedidos_online, retiro_en_local, envio_a_domicilio, envio_costo, envio_gratis_desde, envio_zona, pedido_minimo, puntos_activo, puntos_por_mil, valor_punto, puntos_minimo_canje")
         .eq("id", str(prestador_id))
         .eq("estado", "aprobado")
         .limit(1)
@@ -89,8 +89,16 @@ def ver(prestador_id: UUID, response: Response):
         sb_servicio().table("productos").select("id", count="exact")
         .eq("prestador_id", str(prestador_id)).eq("activo", True).limit(1).execute().count
     )
+    hoy = _hoy().isoformat()
+    cupones = [
+        {k: c[k] for k in ("codigo", "descripcion", "tipo", "valor", "minimo_compra", "hasta")}
+        for c in sb_servicio().table("cupones").select("codigo, descripcion, tipo, valor, minimo_compra, desde, hasta")
+        .eq("prestador_id", str(prestador_id)).eq("activo", True).eq("publico", True)
+        .order("creado_en", desc=True).limit(50).execute().data
+        if (not c["desde"] or c["desde"] <= hoy) and (not c["hasta"] or c["hasta"] >= hoy)
+    ][:5]
     _cache(response, 300)
-    return {**res.data[0], "servicios": servicios, "cantidad_productos": productos or 0, "resenas": promedios([str(prestador_id)]).get(str(prestador_id))}
+    return {**res.data[0], "servicios": servicios, "cantidad_productos": productos or 0, "cupones": cupones, "resenas": promedios([str(prestador_id)]).get(str(prestador_id))}
 
 
 def prestador_para_reservas(prestador_id: str) -> dict:

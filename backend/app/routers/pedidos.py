@@ -1,4 +1,6 @@
 import re
+from datetime import datetime
+from zoneinfo import ZoneInfo
 from typing import Literal
 from uuid import UUID
 
@@ -8,6 +10,7 @@ from pydantic import BaseModel, Field, model_validator
 from avisos import avisar_miembros, avisar_usuario
 from config import config
 from deps import TODOS_LOS_ROLES, Limitador, exigir_rol, usuario_actual
+from routers.productos import precio_vigente
 from supabase_cliente import sb_servicio
 
 router = APIRouter(tags=["pedidos"])
@@ -17,6 +20,7 @@ GESTIONAN = {"titular", "recepcion"}
 CAMPOS = (
     "id, numero, prestador_id, usuario_id, estado, entrega, direccion, telefono, nota, subtotal, envio_costo, total, "
     "cancelado_por, motivo_cancelacion, creado_en, actualizado_en, "
+    "cupon_codigo, descuento_cupon, puntos_usados, descuento_puntos, puntos_ganados, "
     "items:pedido_items(id, producto_id, nombre, marca, precio_unitario, cantidad, subtotal)"
 )
 ACTIVOS = ["nuevo", "confirmado", "listo", "enviado"]
@@ -62,6 +66,8 @@ class NuevoPedido(BaseModel):
     telefono: str | None = Field(default=None, max_length=30)
     nota: str | None = Field(default=None, max_length=500)
     total_esperado: float | None = Field(default=None, ge=0)
+    cupon: str | None = Field(default=None, max_length=20)
+    puntos: int = Field(default=0, ge=0, le=10_000_000)
 
     @model_validator(mode="after")
     def revisar(self):
@@ -105,6 +111,8 @@ def hacer_pedido(datos: NuevoPedido, usuario: dict = Depends(usuario_actual)):
             "p_telefono": datos.telefono,
             "p_nota": datos.nota,
             "p_total_esperado": datos.total_esperado,
+            "p_cupon": (datos.cupon or "").strip().upper() or None,
+            "p_puntos": datos.puntos,
         }).execute().data
     except Exception as e:
         error = _error_vete(e)
@@ -209,9 +217,14 @@ def cambiar_estado(prestador_id: UUID, pedido_id: UUID, datos: CambioEstado, usu
         )
         if not res:
             raise HTTPException(409, "El pedido cambió mientras tanto. Recargá la lista")
+    puntos = 0
+    if datos.estado == "entregado":
+        puntos = sb_servicio().rpc("acreditar_puntos", {"p_pedido": pedido["id"]}).execute().data or 0
     if pedido.get("usuario_id"):
         negocio = _negocio(pid)
         asunto, cuerpo = TEXTO_ESTADO[datos.estado]
+        if puntos:
+            cuerpo += f" Sumaste {puntos} puntos en {{negocio}}."
         dir_ = f" ({negocio['direccion']})" if negocio.get("direccion") else ""
         avisar_usuario(
             pedido["usuario_id"], f"pedido_{datos.estado}",
@@ -242,3 +255,66 @@ def configurar_pedidos(prestador_id: UUID, datos: ConfigPedidos, usuario: dict =
     fila["envio_zona"] = (fila["envio_zona"] or "").strip() or None
     sb_servicio().table("prestadores").update(fila).eq("id", pid).execute()
     return sb_servicio().table("prestadores_vista").select(", ".join(fila.keys())).eq("id", pid).limit(1).execute().data[0]
+
+
+class Cotizacion(BaseModel):
+    prestador_id: UUID
+    items: list[ItemPedido] = Field(min_length=1, max_length=40)
+    entrega: Literal["retiro", "envio"] = "retiro"
+    cupon: str | None = Field(default=None, max_length=20)
+    puntos: int = Field(default=0, ge=0, le=10_000_000)
+
+
+@router.post("/pedidos/cotizar")
+def cotizar(datos: Cotizacion, usuario: dict = Depends(usuario_actual)):
+    pid = str(datos.prestador_id)
+    neg = (
+        sb_servicio().table("prestadores")
+        .select("id, estado, pedidos_online, envio_costo, envio_gratis_desde, puntos_activo, valor_punto, puntos_minimo_canje, puntos_por_mil")
+        .eq("id", pid).limit(1).execute().data
+    )
+    if not neg or neg[0]["estado"] != "aprobado" or not neg[0]["pedidos_online"]:
+        raise HTTPException(404, "Este comercio no toma pedidos online")
+    neg = neg[0]
+    ids = list({str(i.producto_id) for i in datos.items})
+    prods = {
+        p["id"]: p for p in sb_servicio().table("productos").select("id, precio, precio_oferta, oferta_hasta, activo")
+        .eq("prestador_id", pid).in_("id", ids).execute().data
+    }
+    hoy = datetime.now(ZoneInfo("America/Argentina/Buenos_Aires")).date()
+    subtotal = 0.0
+    for i in datos.items:
+        p = prods.get(str(i.producto_id))
+        if not p or not p["activo"]:
+            raise HTTPException(409, "Un producto del carrito ya no está disponible")
+        subtotal += precio_vigente(p, hoy) * i.cantidad
+    envio = 0.0
+    if datos.entrega == "envio":
+        gratis = neg.get("envio_gratis_desde")
+        envio = 0.0 if gratis is not None and subtotal >= float(gratis) else float(neg["envio_costo"])
+    try:
+        d = sb_servicio().rpc("calcular_descuentos", {
+            "p_usuario": usuario["id"], "p_prestador": pid, "p_subtotal": round(subtotal, 2),
+            "p_cupon": (datos.cupon or "").strip().upper() or None, "p_puntos": datos.puntos,
+        }).execute().data[0]
+    except Exception as e:
+        error = _error_vete(e)
+        if error:
+            raise error
+        raise
+    desc_cupon = float(d["descuento_cupon"] or 0)
+    desc_puntos = float(d["descuento_puntos"] or 0)
+    return {
+        "subtotal": round(subtotal, 2),
+        "envio": envio,
+        "cupon": {"codigo": d["cupon_codigo"], "descripcion": d["cupon_descripcion"]} if d["cupon_codigo"] else None,
+        "descuento_cupon": desc_cupon,
+        "puntos_usados": d["puntos_usados"],
+        "descuento_puntos": desc_puntos,
+        "total": round(subtotal - desc_cupon - desc_puntos + envio, 2),
+        "puntos_activo": neg["puntos_activo"],
+        "saldo_puntos": d["saldo"],
+        "puntos_maximos": d["puntos_maximos"],
+        "valor_punto": float(neg["valor_punto"]),
+        "puntos_minimo_canje": neg["puntos_minimo_canje"],
+    }

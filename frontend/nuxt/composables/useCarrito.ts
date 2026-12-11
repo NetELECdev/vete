@@ -96,8 +96,28 @@ export interface Pedido {
   total: number
   cancelado_por: string | null
   motivo_cancelacion: string | null
+  cupon_codigo: string | null
+  descuento_cupon: number
+  puntos_usados: number
+  descuento_puntos: number
+  puntos_ganados: number
   creado_en: string
   items: { id: string; producto_id: string | null; nombre: string; marca: string | null; precio_unitario: number; cantidad: number; subtotal: number }[]
   negocio?: { id: string; nombre: string; telefono: string | null; direccion: string | null; es_prueba: boolean } | null
   cliente?: { nombre: string | null; email: string | null; telefono: string | null } | null
+}
+
+export interface Cotizacion {
+  subtotal: number
+  envio: number
+  cupon: { codigo: string; descripcion: string | null } | null
+  descuento_cupon: number
+  puntos_usados: number
+  descuento_puntos: number
+  total: number
+  puntos_activo: boolean
+  saldo_puntos: number
+  puntos_maximos: number
+  valor_punto: number
+  puntos_minimo_canje: number
 }

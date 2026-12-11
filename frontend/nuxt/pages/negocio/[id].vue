@@ -17,6 +17,10 @@ interface Negocio extends DatosNegocio {
   envio_gratis_desde: number | null
   envio_zona: string | null
   pedido_minimo: number
+  puntos_activo: boolean
+  puntos_por_mil: number
+  valor_punto: number
+  puntos_minimo_canje: number
 }
 
 interface Servicio {
@@ -34,7 +38,7 @@ const api = useApi()
 const negocio = ref<Negocio | null>(null)
 const servicios = ref<Servicio[]>([])
 const error = ref('')
-const pestania = ref<'agenda' | 'pacientes' | 'recetas' | 'servicios' | 'productos' | 'pedidos' | 'resenas' | 'equipo' | 'datos'>(
+const pestania = ref<'agenda' | 'pacientes' | 'recetas' | 'servicios' | 'productos' | 'pedidos' | 'promos' | 'resenas' | 'equipo' | 'datos'>(
   useRoute().query.ver === 'recetas' ? 'recetas' : useRoute().query.ver === 'pedidos' ? 'pedidos' : 'agenda',
 )
 const pedidosPendientes = ref(0)
@@ -196,6 +200,7 @@ onMounted(async () => {
         <button :class="{ activa: pestania === 'pedidos' }" type="button" @click="pestania = 'pedidos'">
           Pedidos<span v-if="pedidosNuevos" class="contador">{{ pedidosNuevos }}</span>
         </button>
+        <button :class="{ activa: pestania === 'promos' }" type="button" @click="pestania = 'promos'">Cupones y puntos</button>
         <button :class="{ activa: pestania === 'resenas' }" type="button" @click="pestania = 'resenas'">Reseñas</button>
         <button :class="{ activa: pestania === 'equipo' }" type="button" @click="pestania = 'equipo'">Equipo</button>
         <button :class="{ activa: pestania === 'datos' }" type="button" @click="pestania = 'datos'">Datos</button>
@@ -265,6 +270,15 @@ onMounted(async () => {
         :puede-gestionar="esTitular || negocio.mi_rol === 'recepcion'"
         :inicial="negocio"
         @nuevos="(n) => (pedidosNuevos = n)"
+        @config="(c) => negocio && Object.assign(negocio, c)"
+      />
+
+      <PromosNegocio
+        v-else-if="pestania === 'promos'"
+        :prestador-id="negocio.id"
+        :es-titular="esTitular"
+        :inicial="negocio"
+        :pedidos-online="negocio.pedidos_online"
         @config="(c) => negocio && Object.assign(negocio, c)"
       />
 

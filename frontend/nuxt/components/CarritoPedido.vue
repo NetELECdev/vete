@@ -22,6 +22,59 @@ const enviando = ref(false)
 const error = ref('')
 const hecho = ref<Pedido | null>(null)
 const conSesion = ref(false)
+const cuponTexto = ref('')
+const cuponAplicado = ref<string | null>(null)
+const usarPuntos = ref(false)
+const cotizacion = ref<Cotizacion | null>(null)
+const errorCupon = ref('')
+let ultimoPedidoCotizacion = 0
+
+async function cotizar() {
+  if (!conSesion.value || !items.value.length) {
+    cotizacion.value = null
+    return
+  }
+  const n = ++ultimoPedidoCotizacion
+  const cuerpo = (cupon: string | null, puntos: number) => ({
+    prestador_id: props.prestadorId,
+    items: items.value.map((i) => ({ producto_id: i.producto_id, cantidad: i.cantidad })),
+    entrega: entrega.value,
+    cupon,
+    puntos,
+  })
+  try {
+    let c = await api.post<Cotizacion>('/pedidos/cotizar', cuerpo(cuponAplicado.value, 0))
+    if (usarPuntos.value && c.puntos_maximos > 0) {
+      c = await api.post<Cotizacion>('/pedidos/cotizar', cuerpo(cuponAplicado.value, c.puntos_maximos))
+    } else if (usarPuntos.value) {
+      usarPuntos.value = false
+    }
+    if (n === ultimoPedidoCotizacion) cotizacion.value = c
+  } catch (e) {
+    if (n !== ultimoPedidoCotizacion) return
+    if (cuponAplicado.value) {
+      errorCupon.value = e instanceof Error ? e.message : 'No se pudo aplicar el cupón'
+      cuponAplicado.value = null
+      return cotizar()
+    }
+    error.value = e instanceof Error ? e.message : 'No se pudo calcular el total'
+  }
+}
+
+function aplicarCupon() {
+  errorCupon.value = ''
+  const c = cuponTexto.value.trim().toUpperCase()
+  if (!c) return
+  cuponAplicado.value = c
+  cotizar()
+}
+
+function quitarCupon() {
+  cuponAplicado.value = null
+  cuponTexto.value = ''
+  cotizar()
+}
+
 
 const items = computed(() => (carro.carrito.value?.prestador_id === props.prestadorId ? carro.carrito.value.items : []))
 const costoEnvio = computed(() => {
@@ -29,13 +82,19 @@ const costoEnvio = computed(() => {
   if (props.envioGratisDesde !== null && carro.subtotal.value >= props.envioGratisDesde) return 0
   return Number(props.envioCosto)
 })
-const total = computed(() => carro.subtotal.value + costoEnvio.value)
+const total = computed(() => cotizacion.value?.total ?? carro.subtotal.value + costoEnvio.value)
 const faltaMinimo = computed(() => Math.max(0, Number(props.pedidoMinimo) - carro.subtotal.value))
+
+watch(
+  () => [entrega.value, usarPuntos.value, JSON.stringify(items.value)],
+  () => cotizar(),
+)
 
 onMounted(() => {
   carro.cargar()
   conSesion.value = !!sesion.leer()
   telefono.value = sesion.yo.value?.usuario.telefono ?? ''
+  cotizar()
 })
 
 watch(
@@ -61,6 +120,8 @@ async function confirmar() {
       telefono: telefono.value || null,
       nota: nota.value || null,
       total_esperado: total.value,
+      cupon: cuponAplicado.value,
+      puntos: cotizacion.value?.puntos_usados ?? 0,
     })
     carro.vaciar()
   } catch (e) {
@@ -117,8 +178,32 @@ async function confirmar() {
       <input v-model="nota" maxlength="500" placeholder="Ej.: paso a la tarde" />
     </label>
 
+    <div v-if="conSesion" class="promos">
+      <div v-if="!cuponAplicado" class="cupon">
+        <input v-model="cuponTexto" maxlength="20" placeholder="¿Tenés un cupón?" aria-label="Cupón" @keydown.enter.prevent="aplicarCupon" />
+        <button class="boton secundario" type="button" :disabled="!cuponTexto.trim()" @click="aplicarCupon">Aplicar</button>
+      </div>
+      <p v-else class="aplicado">
+        Cupón <strong>{{ cuponAplicado }}</strong><template v-if="cotizacion?.cupon?.descripcion">: {{ cotizacion.cupon.descripcion }}</template>
+        <button class="enlace" type="button" @click="quitarCupon">Quitar</button>
+      </p>
+      <p v-if="errorCupon" class="mensaje error">{{ errorCupon }}</p>
+      <template v-if="cotizacion?.puntos_activo">
+        <label v-if="cotizacion.puntos_maximos > 0 || usarPuntos" class="check">
+          <input v-model="usarPuntos" type="checkbox" />
+          Usar {{ usarPuntos ? cotizacion.puntos_usados : cotizacion.puntos_maximos }} de mis {{ cotizacion.saldo_puntos }} puntos
+          ({{ formatoPrecio((usarPuntos ? cotizacion.puntos_usados : cotizacion.puntos_maximos) * cotizacion.valor_punto) }} menos)
+        </label>
+        <small v-else class="nota">
+          Tenés {{ cotizacion.saldo_puntos }} puntos acá. Se canjean desde {{ cotizacion.puntos_minimo_canje }}.
+        </small>
+      </template>
+    </div>
+
     <dl class="totales">
       <div><dt>Productos</dt><dd>{{ formatoPrecio(carro.subtotal.value) }}</dd></div>
+      <div v-if="cotizacion?.descuento_cupon"><dt>Cupón {{ cotizacion.cupon?.codigo }}</dt><dd>− {{ formatoPrecio(cotizacion.descuento_cupon) }}</dd></div>
+      <div v-if="cotizacion?.descuento_puntos"><dt>Puntos</dt><dd>− {{ formatoPrecio(cotizacion.descuento_puntos) }}</dd></div>
       <div v-if="entrega === 'envio'"><dt>Envío</dt><dd>{{ costoEnvio ? formatoPrecio(costoEnvio) : 'Gratis' }}</dd></div>
       <div class="total"><dt>Total</dt><dd>{{ formatoPrecio(total) }}</dd></div>
     </dl>
@@ -173,6 +258,37 @@ h2 {
   display: flex;
   gap: 0.4rem;
   align-items: center;
+}
+.promos {
+  display: grid;
+  gap: 0.4rem;
+}
+.cupon {
+  display: flex;
+  gap: 0.5rem;
+}
+.cupon input {
+  flex: 1;
+  font: inherit;
+  text-transform: uppercase;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  background: var(--superficie);
+  color: var(--texto);
+}
+.aplicado {
+  margin: 0;
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+.check {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.9rem;
 }
 .totales {
   margin: 0;

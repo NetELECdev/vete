@@ -178,6 +178,8 @@ onMounted(cargar)
           {{ i.cantidad }} × {{ i.nombre }}<template v-if="i.marca"> ({{ i.marca }})</template>
           <span>{{ formatoPrecio(i.subtotal) }}</span>
         </li>
+        <li v-if="p.descuento_cupon > 0">Cupón {{ p.cupon_codigo }} <span>− {{ formatoPrecio(p.descuento_cupon) }}</span></li>
+        <li v-if="p.descuento_puntos > 0">{{ p.puntos_usados }} puntos canjeados <span>− {{ formatoPrecio(p.descuento_puntos) }}</span></li>
         <li v-if="p.envio_costo > 0">Envío <span>{{ formatoPrecio(p.envio_costo) }}</span></li>
         <li class="total">Total a cobrar <span>{{ formatoPrecio(p.total) }}</span></li>
       </ul>

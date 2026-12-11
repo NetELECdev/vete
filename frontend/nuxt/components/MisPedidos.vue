@@ -46,9 +46,13 @@ onMounted(cargar)
       </header>
       <ul>
         <li v-for="i in p.items" :key="i.id">{{ i.cantidad }} × {{ i.nombre }} <span>{{ formatoPrecio(i.subtotal) }}</span></li>
+        <li v-if="p.descuento_cupon > 0">Cupón {{ p.cupon_codigo }} <span>− {{ formatoPrecio(p.descuento_cupon) }}</span></li>
+        <li v-if="p.descuento_puntos > 0">{{ p.puntos_usados }} puntos <span>− {{ formatoPrecio(p.descuento_puntos) }}</span></li>
         <li v-if="p.envio_costo > 0">Envío <span>{{ formatoPrecio(p.envio_costo) }}</span></li>
         <li class="total">Total <span>{{ formatoPrecio(p.total) }}</span></li>
       </ul>
+      <small v-if="p.puntos_ganados > 0" class="nota">⭐ Sumaste {{ p.puntos_ganados }} puntos con este pedido.</small>
+      <small v-if="p.estado === 'cancelado' && p.puntos_usados > 0" class="nota">Te devolvimos los {{ p.puntos_usados }} puntos.</small>
       <small v-if="p.estado === 'cancelado'" class="nota">
         Cancelado {{ p.cancelado_por === 'cliente' ? 'por vos' : 'por el comercio' }}{{ p.motivo_cancelacion ? `: ${p.motivo_cancelacion}` : '' }}
       </small>

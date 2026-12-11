@@ -20,3 +20,10 @@ Borrar todo antes del lanzamiento: `backend/sql/20b_borrar_comercios_de_prueba.s
 `backend/sql/21b_comercios_de_prueba_pedidos.sql` prende los pedidos online en los 2 comercios
 de prueba: retiro en el local y envío ficticio de $2.500, gratis desde $60.000.
 Los pedidos no cobran nada: el cliente paga al comercio al retirar o recibir.
+
+## Cupones y puntos (paso 22)
+
+`backend/sql/22b_comercios_de_prueba_promos.sql` prende los puntos en los 2 comercios de prueba
+(10 puntos cada $1.000, cada punto vale $2, canje desde 50) y crea 2 cupones de prueba,
+visibles en la ficha: PRUEBA10 (10%, Pet Shop Demo Uno) y PRUEBA5000 ($5.000 desde $40.000,
+Alimentos Demo Dos). Vencen a los 30 días de correr el SQL.
