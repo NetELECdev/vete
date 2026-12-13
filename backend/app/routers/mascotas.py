@@ -123,7 +123,7 @@ def ficha(mascota_id: UUID, usuario: dict = Depends(usuario_actual)):
     desde = (_ahora() - timedelta(days=180)).isoformat()
     turnos = (
         sb.table("turnos")
-        .select("id, inicio, fin, estado, motivo, negocio:prestadores(id, nombre, direccion), servicio:servicios(nombre)")
+        .select("id, inicio, fin, estado, motivo, negocio:prestadores(id, nombre, direccion, tipo), servicio:servicios(nombre)")
         .eq("mascota_id", mid).gte("inicio", desde).order("inicio", desc=True).limit(50).execute().data
     )
     ids_at = [a["id"] for a in atenciones]
@@ -255,7 +255,7 @@ def mis_turnos(usuario: dict = Depends(usuario_actual)):
         .select("id, inicio, fin, estado, motivo, mascota:mascotas(id, nombre, especie), "
                 "negocio:prestadores(id, nombre, direccion), servicio:servicios(nombre)")
         .in_("mascota_id", ids).in_("estado", ["pedido", "confirmado"])
-        .gte("inicio", _ahora().isoformat()).order("inicio").limit(50).execute().data
+        .gte("fin", _ahora().isoformat()).order("inicio").limit(50).execute().data
     )
 
 

@@ -24,6 +24,7 @@ const error = ref('')
 const respuestas = reactive<Record<string, string>>({})
 const ocupado = ref<string | null>(null)
 const hoy = fechaLocal(new Date())
+const noLeidos = ref<Record<string, number>>({})
 
 const pedidas = computed(() => (lista.value ?? []).filter((e) => e.estado === 'pedida'))
 const enCurso = computed(() => (lista.value ?? []).filter((e) => e.estado === 'confirmada' && e.desde <= hoy))
@@ -32,6 +33,7 @@ const proximas = computed(() => (lista.value ?? []).filter((e) => e.estado === '
 async function cargar() {
   lista.value = null
   error.value = ''
+  noLeidos.value = await api.get<Record<string, number>>(`/prestadores/${props.prestadorId}/chats/no-leidos`).catch(() => ({}))
   try {
     lista.value = await api.get<Estadia[]>(`/prestadores/${props.prestadorId}/estadias?vista=${vista.value}`)
     if (vista.value === 'activas') emit('pendientes', pedidas.value.length)
@@ -98,6 +100,9 @@ onMounted(cargar)
         <small>
           Tutor: {{ e.tutor?.nombre || e.tutor?.email }}{{ e.tutor?.telefono ? ` · ${e.tutor.telefono}` : '' }}
         </small>
+        <NuxtLink v-if="['pedida', 'confirmada', 'finalizada'].includes(e.estado)" class="chat" :to="`/chat/estadia/${e.id}`">
+          💬 Mensajes<template v-if="noLeidos[`estadia:${e.id}`]"> ({{ noLeidos[`estadia:${e.id}`] }} sin leer)</template>
+        </NuxtLink>
         <p v-if="e.notas" class="notas">"{{ e.notas }}"</p>
         <small v-if="e.respuesta" class="nota">Respuesta: {{ e.respuesta }}</small>
         <template v-if="puedeGestionar && ['pedida', 'confirmada'].includes(e.estado)">
@@ -165,6 +170,10 @@ h3 {
 }
 .estadia a {
   color: var(--accion);
+}
+.chat {
+  justify-self: start;
+  font-size: 0.9rem;
 }
 .notas {
   margin: 0;

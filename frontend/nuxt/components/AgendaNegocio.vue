@@ -18,7 +18,13 @@ interface Opcion {
   nombre: string
 }
 
-const props = defineProps<{ prestadorId: string; mascotaInicial?: string | null }>()
+const props = defineProps<{ prestadorId: string; mascotaInicial?: string | null; conMensajes?: boolean }>()
+const noLeidos = ref<Record<string, number>>({})
+async function contarMensajes() {
+  if (!props.conMensajes) return
+  noLeidos.value = await useApi().get<Record<string, number>>(`/prestadores/${props.prestadorId}/chats/no-leidos`).catch(() => ({}))
+}
+onMounted(contarMensajes)
 const emit = defineEmits<{ irAPacientes: [] }>()
 const api = useApi()
 const base = computed(() => `/prestadores/${props.prestadorId}`)
@@ -217,6 +223,12 @@ function sePuedeAtender(inicio: string) {
           <div class="acciones">
             <NuxtLink v-if="t.estado === 'atendido'" class="enlace" :to="`/paciente/${prestadorId}/${t.mascota_id}`">Ver historia</NuxtLink>
             <span class="estado">{{ ESTADOS_TURNO[t.estado] ?? t.estado }}</span>
+            <NuxtLink v-if="conMensajes && ['pedido', 'confirmado', 'atendido'].includes(t.estado)" class="enlace" :to="`/paseo/${t.id}`">
+              Paseo GPS
+            </NuxtLink>
+            <NuxtLink v-if="conMensajes && ['pedido', 'confirmado', 'atendido'].includes(t.estado)" class="enlace" :to="`/chat/turno/${t.id}`">
+              Mensajes<template v-if="noLeidos[`turno:${t.id}`]"> ({{ noLeidos[`turno:${t.id}`] }})</template>
+            </NuxtLink>
             <template v-if="t.estado === 'pedido' || t.estado === 'confirmado'">
               <button v-if="t.estado === 'pedido'" class="enlace" type="button" @click="estado(t, 'confirmado')">Confirmar</button>
               <NuxtLink

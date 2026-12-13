@@ -81,5 +81,18 @@ export function useArchivos() {
     await api.pedir(`/archivos/adjuntos/${id}${q}`, { method: 'DELETE' })
   }
 
-  return { cambiarFoto, adjuntar, borrarAdjunto }
+  async function subirFotoChat(archivo: File, tipo: string, id: string) {
+    if (!archivo.type.startsWith('image/') || !ACEPTADOS.includes(archivo.type)) throw new Error('Solo se pueden mandar fotos (JPG, PNG o WebP)')
+    const blob = await achicar(archivo, 1600)
+    if (blob.size > MAX_BYTES) throw new Error('La foto pesa más de 10 MB')
+    const pedido = await api.post<{ ruta: string; url: string }>(`/chats/${tipo}/${id}/subida`, { mime: blob.type, bytes: blob.size })
+    const cuerpo = new FormData()
+    cuerpo.append('cacheControl', '3600')
+    cuerpo.append('', blob)
+    const res = await fetch(pedido.url, { method: 'PUT', body: cuerpo }).catch(() => null)
+    if (!res || !res.ok) throw new Error('No se pudo subir la foto. Probá de nuevo')
+    return pedido.ruta
+  }
+
+  return { cambiarFoto, adjuntar, borrarAdjunto, subirFotoChat }
 }

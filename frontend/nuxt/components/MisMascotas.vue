@@ -12,13 +12,14 @@ interface MiTurno {
   inicio: string
   estado: string
   mascota: { id: string; nombre: string } | null
-  negocio: { id: string; nombre: string; direccion: string | null } | null
+  negocio: { id: string; nombre: string; direccion: string | null; tipo?: string } | null
   servicio: { nombre: string } | null
 }
 
 const api = useApi()
 const mascotas = ref<MiMascota[] | null>(null)
 const turnos = ref<MiTurno[]>([])
+const noLeidos = ref<Record<string, number>>({})
 const tomas = ref<Toma[]>([])
 
 async function cargarTomas() {
@@ -34,6 +35,9 @@ async function cargar() {
     const [m, t] = await Promise.all([api.get<MiMascota[]>('/mis-mascotas'), api.get<MiTurno[]>('/mis-turnos')])
     mascotas.value = m
     turnos.value = t
+    if (t.some((x) => ['paseador', 'guarderia'].includes(x.negocio?.tipo ?? ''))) {
+      noLeidos.value = await api.get<Record<string, number>>('/mis-chats/no-leidos').catch(() => ({}))
+    }
     await cargarTomas()
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'No se pudieron cargar tus mascotas'
@@ -70,10 +74,18 @@ onMounted(cargar)
 
       <section v-if="turnos.length" class="formulario">
         <h3>Próximos turnos</h3>
-        <NuxtLink v-for="t in turnos" :key="t.id" :to="`/mascota/${t.mascota?.id}?ver=turnos`" class="tarjeta turno">
-          <strong>{{ fechaHora(t.inicio) }}</strong>
-          <span>{{ t.mascota?.nombre }} · {{ t.servicio?.nombre ?? 'Turno' }} · {{ t.negocio?.nombre }}</span>
-        </NuxtLink>
+        <div v-for="t in turnos" :key="t.id" class="con-chat">
+          <NuxtLink :to="`/mascota/${t.mascota?.id}?ver=turnos`" class="tarjeta turno">
+            <strong>{{ fechaHora(t.inicio) }}</strong>
+            <span>{{ t.mascota?.nombre }} · {{ t.servicio?.nombre ?? 'Turno' }} · {{ t.negocio?.nombre }}</span>
+          </NuxtLink>
+          <NuxtLink v-if="['paseador', 'guarderia'].includes(t.negocio?.tipo ?? '')" class="chat" :to="`/paseo/${t.id}`">
+            📍 Ver paseo
+          </NuxtLink>
+          <NuxtLink v-if="['paseador', 'guarderia'].includes(t.negocio?.tipo ?? '')" class="chat" :to="`/chat/turno/${t.id}`">
+            💬 Mensajes<template v-if="noLeidos[`turno:${t.id}`]"> ({{ noLeidos[`turno:${t.id}`] }})</template>
+          </NuxtLink>
+        </div>
       </section>
 
       <NuxtLink v-for="m in mascotas" :key="m.id" :to="`/mascota/${m.id}`" class="tarjeta mascota">
@@ -95,6 +107,15 @@ onMounted(cargar)
 </template>
 
 <style scoped>
+.con-chat {
+  display: grid;
+  gap: 0.25rem;
+}
+.chat {
+  justify-self: end;
+  font-size: 0.9rem;
+  color: var(--accion);
+}
 h3 {
   margin: 0;
   font-size: 0.95rem;

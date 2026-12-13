@@ -235,6 +235,7 @@ onMounted(async () => {
         v-if="pestania === 'agenda'"
         :prestador-id="negocio.id"
         :mascota-inicial="mascotaParaTurno"
+        :con-mensajes="esCuidador"
         @ir-a-pacientes="pestania = 'pacientes'"
       />
 

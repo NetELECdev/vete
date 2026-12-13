@@ -59,6 +59,9 @@ PIES = {
     "estadia_rechazada": "Podés buscar otro lugar en Explorar.",
     "estadia_cancelada": "Si tenés dudas, comunicate con el lugar.",
     "estadia_finalizada": "Si querés, dejá tu opinión sobre el lugar.",
+    "paseo_empezado": "El recorrido se actualiza mientras quien lo pasea tenga Vete abierto en el celular.",
+    "paseo_terminado": "Si algo no te cerró, escribile desde los mensajes del turno.",
+    "chat_mensaje": "Respondé desde Vete con el botón. Si llegan más mensajes seguidos, te avisamos una sola vez cada media hora.",
 }
 
 

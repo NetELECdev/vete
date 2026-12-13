@@ -18,8 +18,10 @@ const lista = ref<Estadia[] | null>(null)
 const error = ref('')
 const cancelando = ref<string | null>(null)
 const hoy = fechaLocal(new Date())
+const noLeidos = ref<Record<string, number>>({})
 
 async function cargar() {
+  noLeidos.value = await api.get<Record<string, number>>('/mis-chats/no-leidos').catch(() => ({}))
   lista.value = await api.get<Estadia[]>('/mis-estadias').catch((e) => {
     error.value = e instanceof Error ? e.message : 'No se pudieron cargar'
     return []
@@ -67,6 +69,9 @@ onMounted(cargar)
           {{ ESTADOS_ESTADIA[e.estado] ?? e.estado }}
         </span>
       </header>
+      <NuxtLink v-if="['pedida', 'confirmada', 'finalizada'].includes(e.estado)" class="chat" :to="`/chat/estadia/${e.id}`">
+        💬 Mensajes<template v-if="noLeidos[`estadia:${e.id}`]"> ({{ noLeidos[`estadia:${e.id}`] }} sin leer)</template>
+      </NuxtLink>
       <small v-if="e.respuesta" class="nota">Mensaje del lugar: "{{ e.respuesta }}"</small>
       <small v-if="e.estado === 'cancelada'" class="nota">Cancelada {{ e.cancelada_por === 'tutor' ? 'por vos' : 'por el lugar' }}.</small>
       <template v-if="sePuedeCancelar(e)">
@@ -97,6 +102,11 @@ onMounted(cargar)
 }
 .estadia header a {
   color: var(--accion);
+}
+.chat {
+  justify-self: start;
+  color: var(--accion);
+  font-size: 0.9rem;
 }
 .nota {
   color: var(--texto-suave);
