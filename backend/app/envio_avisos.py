@@ -61,6 +61,11 @@ PIES = {
     "estadia_finalizada": "Si querés, dejá tu opinión sobre el lugar.",
     "paseo_empezado": "El recorrido se actualiza mientras quien lo pasea tenga Vete abierto en el celular.",
     "paseo_terminado": "Si algo no te cerró, escribile desde los mensajes del turno.",
+    "adopcion_solicitud": "Respondé desde la pestaña Adopciones del panel: podés pasarla a charla o rechazarla.",
+    "adopcion_cancelada_negocio": "No hace falta que hagas nada.",
+    "adopcion_en_charla": "Si ya no te interesa, cancelá la solicitud desde Mi cuenta.",
+    "adopcion_rechazada": "Podés ver otras mascotas en adopción en Vete.",
+    "adopcion_entregada": "Gracias por adoptar.",
     "chat_mensaje": "Respondé desde Vete con el botón. Si llegan más mensajes seguidos, te avisamos una sola vez cada media hora.",
 }
 

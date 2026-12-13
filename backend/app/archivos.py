@@ -60,3 +60,12 @@ def borrar(rutas: list[str]) -> None:
         _bucket().remove(rutas)
     except Exception:
         log.exception("No se pudieron borrar %s", rutas)
+
+
+def copiar(desde: str, hasta: str) -> bool:
+    try:
+        _bucket().copy(desde, hasta)
+        return True
+    except Exception:
+        log.exception("No se pudo copiar %s a %s", desde, hasta)
+        return False

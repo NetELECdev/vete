@@ -46,6 +46,9 @@ const textoRol: Record<string, string> = {
       <h2 id="estadias">Alojamiento y guardería</h2>
       <MisEstadias />
 
+      <h2 id="adopciones">Adopciones</h2>
+      <MisAdopciones />
+
       <h2>Mis puntos</h2>
       <MisPuntos />
 
@@ -67,7 +70,7 @@ const textoRol: Record<string, string> = {
       </template>
 
       <p class="mensaje sumar">
-        ¿Tenés una veterinaria, un pet shop u ofrecés servicios para mascotas?
+        ¿Tenés una veterinaria, un pet shop, un refugio u ofrecés servicios para mascotas?
         <NuxtLink to="/negocio/nuevo">Sumá tu negocio</NuxtLink>
       </p>
 

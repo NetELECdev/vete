@@ -34,3 +34,7 @@ Alimentos Demo Dos). Vencen a los 30 días de correr el SQL.
 en General Alvear (perros y gatos, a domicilio hasta 5 km) con Alojamiento ($15.000 la noche,
 3 lugares), Guardería de día ($9.000 el día, 5 lugares) y Paseo de 1 hora (turno).
 El 20b_borrar también lo borra porque está marcado con es_prueba.
+
+## Refugio de prueba (paso 27)
+
+`backend/sql/27b_refugio_de_prueba.sql` crea "Refugio Demo Cuatro (prueba)", ficticio, con tres animales inventados (Lucero, Mora y Tango, todos con "(prueba)" en el nombre). Se borra junto con los demás con `20b_borrar_comercios_de_prueba.sql`, porque también está marcado como `es_prueba`.

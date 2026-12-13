@@ -126,6 +126,10 @@ function pedirTurno() {
         </span>
       </section>
 
+      <NuxtLink v-if="prestador.tipo === 'refugio'" class="tarjeta adoptar" :to="`/adopciones?refugio=${prestador.id}`">
+        🐾 Ver sus mascotas en adopción
+      </NuxtLink>
+
       <ReservaEstadia
         v-if="mostrarEstadia && serviciosEstadia.length"
         :prestador-id="prestador.id"
@@ -194,6 +198,12 @@ function pedirTurno() {
 </template>
 
 <style scoped>
+.adoptar {
+  display: block;
+  color: var(--accion);
+  font-weight: 600;
+  text-decoration: none;
+}
 .cuidador {
   display: flex;
   flex-wrap: wrap;
