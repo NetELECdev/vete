@@ -1,14 +1,15 @@
+from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from deps import rol_en_prestador, usuario_actual
 from supabase_cliente import sb_servicio
 
 router = APIRouter(prefix="/prestadores/{prestador_id}/servicios", tags=["servicios"])
 
-CAMPOS = "id, nombre, descripcion, categoria, duracion_min, precio, activo"
+CAMPOS = "id, nombre, descripcion, categoria, duracion_min, precio, activo, modalidad, unidad_precio, capacidad"
 
 
 class DatosServicio(BaseModel):
@@ -18,6 +19,22 @@ class DatosServicio(BaseModel):
     duracion_min: int = Field(default=30, ge=5, le=600)
     precio: float | None = Field(default=None, ge=0, le=100_000_000)
     activo: bool = True
+    modalidad: Literal["turno", "estadia"] = "turno"
+    unidad_precio: Literal["servicio", "hora", "noche", "dia"] = "servicio"
+    capacidad: int | None = Field(default=None, ge=1, le=200)
+
+    @model_validator(mode="after")
+    def revisar(self):
+        if self.modalidad == "estadia":
+            if self.unidad_precio not in ("noche", "dia"):
+                raise ValueError("Una estadía se cobra por noche o por día")
+            if not self.capacidad:
+                raise ValueError("Indicá cuántas mascotas podés recibir a la vez")
+        else:
+            self.capacidad = None
+            if self.unidad_precio in ("noche", "dia"):
+                self.unidad_precio = "servicio"
+        return self
 
 
 def _exigir_rol(usuario: dict, prestador_id: str, roles: set[str]) -> None:

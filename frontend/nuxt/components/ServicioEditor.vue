@@ -1,11 +1,14 @@
 <script setup lang="ts">
-defineProps<{
+const props = defineProps<{
   borrador: {
     nombre: string
     descripcion: string | null
     duracion_min: number
     precio: number | null
     activo: boolean
+    modalidad: 'turno' | 'estadia'
+    unidad_precio: 'servicio' | 'hora' | 'noche' | 'dia'
+    capacidad: number | null
   }
   guardando: boolean
   error: string
@@ -13,6 +16,16 @@ defineProps<{
 }>()
 defineEmits<{ guardar: []; cancelar: []; borrar: [] }>()
 const confirmarBorrado = ref(false)
+
+watch(
+  () => props.borrador.modalidad,
+  (m) => {
+    const porTiempo = ['noche', 'dia'].includes(props.borrador.unidad_precio)
+    if (m === 'estadia' && !porTiempo) props.borrador.unidad_precio = 'noche'
+    if (m === 'turno' && porTiempo) props.borrador.unidad_precio = 'servicio'
+    if (m === 'estadia' && !props.borrador.capacidad) props.borrador.capacidad = 1
+  },
+)
 </script>
 
 <template>
@@ -23,10 +36,36 @@ const confirmarBorrado = ref(false)
     </label>
     <div class="fila">
       <label class="campo">
+        Cómo se reserva
+        <select v-model="borrador.modalidad">
+          <option value="turno">Por turno (día y hora)</option>
+          <option value="estadia">Estadía (por noche o día, con cupo)</option>
+        </select>
+      </label>
+      <label class="campo">
+        El precio es
+        <select v-model="borrador.unidad_precio">
+          <template v-if="borrador.modalidad === 'turno'">
+            <option value="servicio">Por servicio</option>
+            <option value="hora">Por hora</option>
+          </template>
+          <template v-else>
+            <option value="noche">Por noche</option>
+            <option value="dia">Por día</option>
+          </template>
+        </select>
+      </label>
+      <label v-if="borrador.modalidad === 'estadia'" class="campo">
+        Lugares a la vez
+        <input v-model.number="borrador.capacidad" type="number" min="1" max="200" required />
+      </label>
+    </div>
+    <div class="fila">
+      <label class="campo">
         Precio ($)
         <input v-model.number="borrador.precio" type="number" min="0" step="1" placeholder="Vacío = a consultar" />
       </label>
-      <label class="campo">
+      <label v-if="borrador.modalidad === 'turno'" class="campo">
         Duración (min)
         <input v-model.number="borrador.duracion_min" type="number" min="5" max="600" step="5" required />
       </label>

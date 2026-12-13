@@ -52,6 +52,13 @@ PIES = {
     "pedido_enviado": "Si tenés dudas sobre tu pedido, comunicate con el comercio.",
     "pedido_entregado": "Si hubo algún problema, comunicate con el comercio.",
     "pedido_cancelado": "Si tenés dudas, comunicate con el comercio.",
+    "estadia_pedida_negocio": "Confirmala o rechazala desde la pestaña Estadías del panel de tu negocio.",
+    "estadia_cancelada_negocio": "No hace falta que hagas nada: el lugar ya quedó libre.",
+    "estadia_pedida": "Mientras no te confirmen, lo podés cancelar desde Mi cuenta.",
+    "estadia_confirmada": "Si no podés llevarla, cancelá la reserva desde Mi cuenta para liberar el lugar.",
+    "estadia_rechazada": "Podés buscar otro lugar en Explorar.",
+    "estadia_cancelada": "Si tenés dudas, comunicate con el lugar.",
+    "estadia_finalizada": "Si querés, dejá tu opinión sobre el lugar.",
 }
 
 

@@ -91,6 +91,7 @@ onMounted(() => buscar())
           Tipo
           <select v-model="tipo">
             <option value="">Todos</option>
+            <option value="cuidadores">Cuidadores (paseos y guarderías)</option>
             <option v-for="(t, clave) in TIPOS_PRESTADOR" :key="clave" :value="clave">{{ t }}</option>
           </select>
         </label>
@@ -119,8 +120,12 @@ onMounted(() => buscar())
               <Estrellas :valor="p.resenas.promedio" /> {{ String(p.resenas.promedio).replace('.', ',') }} ({{ p.resenas.cantidad }})
             </small>
           </div>
-          <span v-if="p.distancia_km !== null && p.distancia_km !== undefined" class="distancia">
-            {{ formatoDistancia(p.distancia_km) }}
+          <span class="lado">
+            <span v-if="p.distancia_km !== null && p.distancia_km !== undefined" class="distancia">
+              {{ formatoDistancia(p.distancia_km) }}
+            </span>
+            <small v-if="p.llega" class="llega">Llega a tu zona</small>
+            <small v-else-if="p.a_domicilio && !ubicacion" class="llega">A domicilio</small>
           </span>
         </NuxtLink>
       </li>
@@ -138,6 +143,18 @@ onMounted(() => buscar())
 </template>
 
 <style scoped>
+.lado {
+  display: grid;
+  justify-items: end;
+  gap: 0.2rem;
+}
+.llega {
+  background: var(--chip-ok-bg);
+  color: var(--chip-ok-texto);
+  border-radius: 999px;
+  padding: 0.05rem 0.5rem;
+  white-space: nowrap;
+}
 .vistas {
   display: inline-flex;
   margin: 0.75rem 0;

@@ -27,3 +27,10 @@ Los pedidos no cobran nada: el cliente paga al comercio al retirar o recibir.
 (10 puntos cada $1.000, cada punto vale $2, canje desde 50) y crea 2 cupones de prueba,
 visibles en la ficha: PRUEBA10 (10%, Pet Shop Demo Uno) y PRUEBA5000 ($5.000 desde $40.000,
 Alimentos Demo Dos). Vencen a los 30 días de correr el SQL.
+
+## Cuidador de prueba (paso 24)
+
+`backend/sql/24b_cuidador_de_prueba.sql` crea "Cuidados Demo Tres (prueba)", guardería ficticia
+en General Alvear (perros y gatos, a domicilio hasta 5 km) con Alojamiento ($15.000 la noche,
+3 lugares), Guardería de día ($9.000 el día, 5 lugares) y Paseo de 1 hora (turno).
+El 20b_borrar también lo borra porque está marcado con es_prueba.

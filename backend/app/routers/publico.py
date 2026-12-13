@@ -18,6 +18,7 @@ TIPOS = Literal[
     "guarderia", "peluqueria", "adiestrador", "refugio", "otro",
 ]
 POR_PAGINA = 20
+TIPOS_CUIDADORES = ["paseador", "guarderia"]
 
 
 def _cache(response: Response, segundos: int = 60) -> None:
@@ -28,7 +29,7 @@ def _cache(response: Response, segundos: int = 60) -> None:
 def buscar(
     response: Response,
     q: str | None = Query(default=None, max_length=60),
-    tipo: TIPOS | None = None,
+    tipo: TIPOS | Literal["cuidadores"] | None = None,
     lat: float | None = Query(default=None, ge=-90, le=90),
     lng: float | None = Query(default=None, ge=-180, le=180),
     radio_km: float | None = Query(default=None, gt=0, le=500),
@@ -43,7 +44,7 @@ def buscar(
             "buscar_prestadores_publicos",
             {
                 "p_texto": texto,
-                "p_tipo": tipo,
+                "p_tipos": TIPOS_CUIDADORES if tipo == "cuidadores" else ([tipo] if tipo else None),
                 "p_lat": lat,
                 "p_lng": lng,
                 "p_radio_km": radio_km,
@@ -67,7 +68,7 @@ def ver(prestador_id: UUID, response: Response):
     res = (
         sb_servicio()
         .table("prestadores_vista")
-        .select("id, tipo, nombre, descripcion, telefono, email, direccion, localidad, provincia, lat, lng, horario, logo_url, turnos_online, dias_maximos, es_prueba, pedidos_online, retiro_en_local, envio_a_domicilio, envio_costo, envio_gratis_desde, envio_zona, pedido_minimo, puntos_activo, puntos_por_mil, valor_punto, puntos_minimo_canje")
+        .select("id, tipo, nombre, descripcion, telefono, email, direccion, localidad, provincia, lat, lng, horario, logo_url, turnos_online, dias_maximos, es_prueba, pedidos_online, retiro_en_local, envio_a_domicilio, envio_costo, envio_gratis_desde, envio_zona, pedido_minimo, puntos_activo, puntos_por_mil, valor_punto, puntos_minimo_canje, especies_aceptadas, tamanos_aceptados, a_domicilio, zona_km")
         .eq("id", str(prestador_id))
         .eq("estado", "aprobado")
         .limit(1)
@@ -78,7 +79,7 @@ def ver(prestador_id: UUID, response: Response):
     servicios = (
         sb_servicio()
         .table("servicios")
-        .select("id, nombre, descripcion, categoria, duracion_min, precio")
+        .select("id, nombre, descripcion, categoria, duracion_min, precio, modalidad, unidad_precio, capacidad")
         .eq("prestador_id", str(prestador_id))
         .eq("activo", True)
         .order("nombre")
@@ -115,7 +116,8 @@ def prestador_para_reservas(prestador_id: str) -> dict:
 def servicio_para_reservas(prestador_id: str, servicio_id: str) -> dict:
     res = (
         sb_servicio().table("servicios").select("id, nombre, duracion_min")
-        .eq("id", servicio_id).eq("prestador_id", prestador_id).eq("activo", True).limit(1).execute().data
+        .eq("id", servicio_id).eq("prestador_id", prestador_id).eq("activo", True).eq("modalidad", "turno")
+        .limit(1).execute().data
     )
     if not res:
         raise HTTPException(404, "Ese servicio no está disponible")

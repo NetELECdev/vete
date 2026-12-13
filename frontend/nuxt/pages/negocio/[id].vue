@@ -21,6 +21,10 @@ interface Negocio extends DatosNegocio {
   puntos_por_mil: number
   valor_punto: number
   puntos_minimo_canje: number
+  especies_aceptadas: string[]
+  tamanos_aceptados: string[]
+  a_domicilio: boolean
+  zona_km: number | null
 }
 
 interface Servicio {
@@ -31,6 +35,9 @@ interface Servicio {
   duracion_min: number
   precio: number | null
   activo: boolean
+  modalidad: 'turno' | 'estadia'
+  unidad_precio: 'servicio' | 'hora' | 'noche' | 'dia'
+  capacidad: number | null
 }
 
 const route = useRoute()
@@ -38,11 +45,14 @@ const api = useApi()
 const negocio = ref<Negocio | null>(null)
 const servicios = ref<Servicio[]>([])
 const error = ref('')
-const pestania = ref<'agenda' | 'pacientes' | 'recetas' | 'servicios' | 'productos' | 'pedidos' | 'promos' | 'caja' | 'resenas' | 'equipo' | 'datos'>(
-  useRoute().query.ver === 'recetas' ? 'recetas' : useRoute().query.ver === 'pedidos' ? 'pedidos' : 'agenda',
+const pestania = ref<'agenda' | 'pacientes' | 'recetas' | 'servicios' | 'productos' | 'pedidos' | 'promos' | 'caja' | 'estadias' | 'resenas' | 'equipo' | 'datos'>(
+  useRoute().query.ver === 'recetas' ? 'recetas' : useRoute().query.ver === 'pedidos' ? 'pedidos' : useRoute().query.ver === 'estadias' ? 'estadias' : 'agenda',
 )
 const pedidosPendientes = ref(0)
 const pedidosNuevos = ref(0)
+const estadiasPedidas = ref(0)
+const esCuidador = computed(() => ['paseador', 'guarderia'].includes(negocio.value?.tipo ?? ''))
+const usaEstadias = computed(() => esCuidador.value || servicios.value.some((s) => s.modalidad === 'estadia'))
 const mascotaParaTurno = ref<string | null>(null)
 
 function darTurno(mascotaId: string) {
@@ -78,6 +88,7 @@ async function cargar() {
     negocio.value = n
     servicios.value = s
     if (n.tipo === 'petshop' && !route.query.ver) pestania.value = 'productos'
+    if (n.tipo === 'guarderia' && !route.query.ver) pestania.value = 'estadias'
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'No se pudo cargar'
   }
@@ -104,6 +115,9 @@ const vacio = (): Omit<Servicio, 'id'> => ({
   duracion_min: 30,
   precio: null,
   activo: true,
+  modalidad: 'turno',
+  unidad_precio: 'servicio',
+  capacidad: null,
 })
 const editando = ref<string | null>(null)
 const borrador = reactive(vacio())
@@ -131,6 +145,9 @@ async function guardarServicio() {
     duracion_min: Number(borrador.duracion_min),
     precio: borrador.precio === null || (borrador.precio as unknown) === '' ? null : Number(borrador.precio),
     activo: borrador.activo,
+    modalidad: borrador.modalidad,
+    unidad_precio: borrador.unidad_precio,
+    capacidad: borrador.modalidad === 'estadia' ? Number(borrador.capacidad) || null : null,
   }
   const base = `/prestadores/${negocio.value.id}/servicios`
   try {
@@ -168,6 +185,10 @@ async function contarPedidos() {
   pedidosPendientes.value = lista.length
   const pedidos = await api.get<Pedido[]>(`/prestadores/${negocio.value.id}/pedidos?vista=activos`).catch(() => [])
   pedidosNuevos.value = pedidos.filter((p) => p.estado === 'nuevo').length
+  if (usaEstadias.value) {
+    const est = await api.get<{ estado: string }[]>(`/prestadores/${negocio.value.id}/estadias?vista=activas`).catch(() => [])
+    estadiasPedidas.value = est.filter((e) => e.estado === 'pedida').length
+  }
 }
 
 onMounted(async () => {
@@ -196,6 +217,9 @@ onMounted(async () => {
           Recetas<span v-if="pedidosPendientes" class="contador">{{ pedidosPendientes }}</span>
         </button>
         <button :class="{ activa: pestania === 'servicios' }" type="button" @click="pestania = 'servicios'">Servicios</button>
+        <button v-if="usaEstadias" :class="{ activa: pestania === 'estadias' }" type="button" @click="pestania = 'estadias'">
+          Estadías<span v-if="estadiasPedidas" class="contador">{{ estadiasPedidas }}</span>
+        </button>
         <button :class="{ activa: pestania === 'productos' }" type="button" @click="pestania = 'productos'">Productos</button>
         <button :class="{ activa: pestania === 'pedidos' }" type="button" @click="pestania = 'pedidos'">
           Pedidos<span v-if="pedidosNuevos" class="contador">{{ pedidosNuevos }}</span>
@@ -224,9 +248,11 @@ onMounted(async () => {
           <button v-if="editando !== s.id" class="tarjeta servicio" type="button" :disabled="!esTitular" @click="abrir(s)">
             <span>
               <strong>{{ s.nombre }}</strong>
-              <small>{{ s.duracion_min }} min{{ s.activo ? '' : ' · pausado' }}</small>
+              <small>
+                {{ s.modalidad === 'estadia' ? `Estadía · ${s.capacidad} lugar${s.capacidad === 1 ? '' : 'es'}` : `${s.duracion_min} min` }}{{ s.activo ? '' : ' · pausado' }}
+              </small>
             </span>
-            <span>{{ formatoPrecio(s.precio) }}</span>
+            <span>{{ formatoPrecio(s.precio) }}{{ s.precio !== null ? POR_UNIDAD[s.unidad_precio] : '' }}</span>
           </button>
           <ServicioEditor
             v-else
@@ -283,6 +309,13 @@ onMounted(async () => {
         @config="(c) => negocio && Object.assign(negocio, c)"
       />
 
+      <EstadiasNegocio
+        v-else-if="pestania === 'estadias'"
+        :prestador-id="negocio.id"
+        :puede-gestionar="esTitular || negocio.mi_rol === 'recepcion'"
+        @pendientes="(n) => (estadiasPedidas = n)"
+      />
+
       <CajaNegocio v-else-if="pestania === 'caja'" :prestador-id="negocio.id" :es-titular="esTitular" />
 
       <ResenasNegocio v-else-if="pestania === 'resenas'" :prestador-id="negocio.id" :soy-titular="esTitular" />
@@ -301,6 +334,10 @@ onMounted(async () => {
           :inicial="negocio"
           @guardado="(n) => (negocio = n)"
         />
+        <template v-if="esTitular && (esCuidador || usaEstadias)">
+          <h3 class="subtitulo">Perfil de cuidador</h3>
+          <PerfilCuidador :prestador-id="negocio.id" :inicial="negocio" @guardado="(p) => negocio && Object.assign(negocio, p)" />
+        </template>
         <h3 v-if="esTitular" class="subtitulo">Datos del negocio</h3>
         <FormNegocio
           v-if="esTitular"

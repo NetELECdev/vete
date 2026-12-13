@@ -11,6 +11,9 @@ export interface PrestadorPublico {
   lng: number | null
   logo_url: string | null
   distancia_km?: number | null
+  a_domicilio?: boolean
+  zona_km?: number | null
+  llega?: boolean | null
   resenas?: { promedio: number; cantidad: number } | null
 }
 
@@ -34,6 +37,21 @@ export interface ServicioPublico {
   categoria: string | null
   duracion_min: number
   precio: number | null
+  modalidad?: 'turno' | 'estadia'
+  unidad_precio?: 'servicio' | 'hora' | 'noche' | 'dia'
+  capacidad?: number | null
+}
+
+export const POR_UNIDAD: Record<string, string> = { servicio: '', hora: ' la hora', noche: ' la noche', dia: ' el día' }
+
+export const TAMANOS: Record<string, string> = { chico: 'Chicos', mediano: 'Medianos', grande: 'Grandes' }
+
+export const ESTADOS_ESTADIA: Record<string, string> = {
+  pedida: 'Esperando respuesta',
+  confirmada: 'Confirmada',
+  rechazada: 'Rechazada',
+  cancelada: 'Cancelada',
+  finalizada: 'Terminada',
 }
 
 export const TIPOS_PRESTADOR: Record<string, string> = {

@@ -17,6 +17,10 @@ const prestador = ref<
       envio_gratis_desde: number | null
       envio_zona: string | null
       pedido_minimo: number
+      especies_aceptadas: string[]
+      tamanos_aceptados: string[]
+      a_domicilio: boolean
+      zona_km: number | null
       puntos_activo: boolean
       puntos_por_mil: number
       valor_punto: number
@@ -49,7 +53,12 @@ const telefonoLink = computed(() => {
   return t ? `tel:${t}` : null
 })
 
-const daTurnos = computed(() => !!prestador.value && (prestador.value.servicios.length > 0 || prestador.value.tipo !== 'petshop'))
+const serviciosTurno = computed(() => (prestador.value?.servicios ?? []).filter((s) => (s.modalidad ?? 'turno') === 'turno'))
+const serviciosEstadia = computed(() => (prestador.value?.servicios ?? []).filter((s) => s.modalidad === 'estadia'))
+const daTurnos = computed(
+  () => !!prestador.value && (serviciosTurno.value.length > 0 || (prestador.value.tipo !== 'petshop' && !serviciosEstadia.value.length)),
+)
+const mostrarEstadia = ref(typeof route.query.estadia === 'string')
 
 const mapaLink = computed(() => {
   const p = prestador.value
@@ -58,7 +67,7 @@ const mapaLink = computed(() => {
 })
 
 function pedirTurno() {
-  if (prestador.value?.turnos_online && prestador.value.servicios.length) {
+  if (prestador.value?.turnos_online && serviciosTurno.value.length) {
     mostrarReserva.value = true
     return
   }
@@ -97,15 +106,39 @@ function pedirTurno() {
           <a v-if="telefonoLink" class="boton secundario" :href="telefonoLink">Llamar</a>
           <a v-if="mapaLink" class="boton secundario" :href="mapaLink" target="_blank" rel="noopener noreferrer">Cómo llegar</a>
           <button v-if="daTurnos" class="boton" type="button" @click="pedirTurno">Pedir turno</button>
+          <button v-if="serviciosEstadia.length" class="boton" type="button" @click="mostrarEstadia = true">Reservar estadía</button>
         </div>
         <p v-if="aviso" class="mensaje">{{ aviso }}</p>
       </section>
 
-      <ReservaTurno
-        v-if="mostrarReserva && prestador.turnos_online && prestador.servicios.length"
+      <section
+        v-if="prestador.especies_aceptadas.length || prestador.tamanos_aceptados.length || prestador.a_domicilio"
+        class="cuidador"
+      >
+        <span v-if="prestador.especies_aceptadas.length" class="chip">
+          Recibe: {{ prestador.especies_aceptadas.map((e) => ESPECIES[e] ?? e).join(', ').toLowerCase() }}
+        </span>
+        <span v-if="prestador.tamanos_aceptados.length" class="chip">
+          Tamaños: {{ prestador.tamanos_aceptados.map((t) => TAMANOS[t] ?? t).join(', ').toLowerCase() }}
+        </span>
+        <span v-if="prestador.a_domicilio" class="chip">
+          A domicilio{{ prestador.zona_km ? ` hasta ${numeroAR(prestador.zona_km)} km` : '' }}
+        </span>
+      </section>
+
+      <ReservaEstadia
+        v-if="mostrarEstadia && serviciosEstadia.length"
         :prestador-id="prestador.id"
         :nombre-negocio="prestador.nombre"
-        :servicios="prestador.servicios"
+        :servicios="serviciosEstadia"
+        :especies="prestador.especies_aceptadas"
+      />
+
+      <ReservaTurno
+        v-if="mostrarReserva && prestador.turnos_online && serviciosTurno.length"
+        :prestador-id="prestador.id"
+        :nombre-negocio="prestador.nombre"
+        :servicios="serviciosTurno"
         :dias-maximos="prestador.dias_maximos"
       />
 
@@ -117,7 +150,9 @@ function pedirTurno() {
               <strong>{{ s.nombre }}</strong>
               <small v-if="s.descripcion">{{ s.descripcion }}</small>
             </div>
-            <span>{{ formatoPrecio(s.precio) }}</span>
+            <span>
+              {{ formatoPrecio(s.precio) }}{{ s.precio !== null ? POR_UNIDAD[s.unidad_precio ?? 'servicio'] : '' }}
+            </span>
           </li>
         </ul>
       </section>
@@ -159,6 +194,19 @@ function pedirTurno() {
 </template>
 
 <style scoped>
+.cuidador {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+}
+.chip {
+  background: var(--chip-ok-bg);
+  color: var(--chip-ok-texto);
+  border-radius: 999px;
+  padding: 0.15rem 0.7rem;
+  font-size: 0.85rem;
+}
 .promos {
   display: grid;
   gap: 0.35rem;
