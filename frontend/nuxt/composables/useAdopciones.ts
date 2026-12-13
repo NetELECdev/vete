@@ -40,6 +40,8 @@ export interface SolicitudAdopcion {
   estado: 'enviada' | 'en_charla' | 'aprobada' | 'rechazada' | 'cancelada'
   respuesta: string | null
   creado_en: string
+  comparte_antecedentes?: boolean
+  antecedentes?: Antecedentes | null
   persona?: { nombre: string | null; email: string | null; telefono: string | null } | null
 }
 
@@ -93,4 +95,20 @@ export function estadoSolicitudEtiqueta(e: string) {
   if (e === 'rechazada' || e === 'cancelada') return 'rechazado'
   if (e === 'enviada') return 'pendiente'
   return 'aprobado'
+}
+
+export interface Antecedentes {
+  miembro_desde: string | null
+  mascotas: number
+  mascotas_al_dia: number
+  mascotas_con_vencidos: number
+  mascotas_sin_registros: number
+  turnos_atendidos: number
+  turnos_ausentes: number
+  estadias_finalizadas: number
+  estadias_canceladas: number
+  adopciones_previas: number
+  calificaciones: number
+  promedio: number | null
+  comentarios: { puntaje: number; comentario: string; negocio: string; tipo: string; fecha: string }[]
 }

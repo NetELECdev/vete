@@ -10,7 +10,7 @@ const abierto = ref(false)
 const enviando = ref(false)
 const errorForm = ref('')
 const enviada = ref(false)
-const f = reactive({ mensaje: '', vivienda: 'casa', patio: false, chicos: false, otras_mascotas: '', telefono: '' })
+const f = reactive({ mensaje: '', vivienda: 'casa', patio: false, chicos: false, otras_mascotas: '', telefono: '', comparte_antecedentes: false })
 
 useHead(() => ({ title: a.value ? `${a.value.nombre} en adopción · Vete` : 'Adopción · Vete' }))
 
@@ -139,6 +139,15 @@ onMounted(() => {
             Otras mascotas en casa (opcional)
             <input v-model="f.otras_mascotas" maxlength="300" placeholder="Ej.: una perra de 5 años, castrada" />
           </label>
+          <label class="check">
+            <input v-model="f.comparte_antecedentes" type="checkbox" />
+            Compartir mis antecedentes en Vete con el refugio
+          </label>
+          <small class="ayuda">
+            Las calificaciones que te dieron veterinarias y cuidadores, cuántas mascotas tenés y si tienen las vacunas al día, y los turnos
+            cumplidos. No incluye la historia clínica. El refugio lo ve solo mientras tu solicitud esté abierta. Podés ver qué se muestra en
+            <NuxtLink to="/inicio#antecedentes">Mi cuenta</NuxtLink>.
+          </small>
           <p class="mensaje">El refugio va a ver tu nombre, tu email y lo que pongas acá.</p>
           <p v-if="errorForm" class="mensaje error">{{ errorForm }}</p>
           <div class="fila">
@@ -221,6 +230,12 @@ h2 {
 .refugio a {
   color: var(--accion);
   font-weight: 600;
+}
+.ayuda {
+  color: var(--texto-suave);
+}
+.ayuda a {
+  color: var(--accion);
 }
 .check {
   display: flex;

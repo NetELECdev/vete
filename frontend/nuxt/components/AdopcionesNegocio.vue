@@ -264,6 +264,8 @@ onMounted(cargar)
           <small>
             Contacto: {{ s.persona?.email }}<template v-if="s.telefono || s.persona?.telefono"> · {{ s.telefono || s.persona?.telefono }}</template>
           </small>
+          <AntecedentesTutor v-if="s.antecedentes" :a="s.antecedentes" />
+          <small v-else-if="['enviada', 'en_charla'].includes(s.estado) && !s.comparte_antecedentes">No eligió compartir sus antecedentes en Vete.</small>
           <small v-if="s.respuesta">Respuesta: "{{ s.respuesta }}"</small>
           <template v-if="puedeGestionar && a.estado !== 'adoptada' && ['enviada', 'en_charla'].includes(s.estado)">
             <input v-model="respuesta" class="respuesta" maxlength="500" placeholder="Mensaje para la persona (opcional)" />

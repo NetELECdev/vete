@@ -105,6 +105,9 @@ onMounted(cargar)
         </NuxtLink>
         <p v-if="e.notas" class="notas">"{{ e.notas }}"</p>
         <small v-if="e.respuesta" class="nota">Respuesta: {{ e.respuesta }}</small>
+        <span v-if="e.estado === 'finalizada'" class="calificacion">
+          <CalificarTutor :prestador-id="prestadorId" tipo="estadia" :ref-id="e.id" />
+        </span>
         <template v-if="puedeGestionar && ['pedida', 'confirmada'].includes(e.estado)">
           <input v-model="respuestas[e.id]" maxlength="500" placeholder="Mensaje para el tutor (opcional)" aria-label="Mensaje" />
           <div class="acciones">
@@ -126,6 +129,11 @@ onMounted(cargar)
 </template>
 
 <style scoped>
+.calificacion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
 h3 {
   font-size: 0.95rem;
   color: var(--accion);

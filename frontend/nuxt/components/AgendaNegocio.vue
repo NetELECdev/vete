@@ -223,6 +223,7 @@ function sePuedeAtender(inicio: string) {
           <div class="acciones">
             <NuxtLink v-if="t.estado === 'atendido'" class="enlace" :to="`/paciente/${prestadorId}/${t.mascota_id}`">Ver historia</NuxtLink>
             <span class="estado">{{ ESTADOS_TURNO[t.estado] ?? t.estado }}</span>
+            <CalificarTutor v-if="['atendido', 'ausente'].includes(t.estado)" :prestador-id="prestadorId" tipo="turno" :ref-id="t.id" />
             <NuxtLink v-if="conMensajes && ['pedido', 'confirmado', 'atendido'].includes(t.estado)" class="enlace" :to="`/paseo/${t.id}`">
               Paseo GPS
             </NuxtLink>

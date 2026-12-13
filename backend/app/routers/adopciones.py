@@ -11,6 +11,7 @@ from archivos import MAX_BYTES, borrar, copiar, info, link_de_subida, links_firm
 from avisos import avisar_miembros, avisar_usuario
 from config import config
 from deps import TODOS_LOS_ROLES, Limitador, exigir_rol, limitar_publico, rol_en_prestador, usuario_actual
+from routers.calificaciones import antecedentes
 from routers.pedidos import _error_vete
 from supabase_cliente import sb_servicio
 
@@ -101,6 +102,7 @@ class Solicitud(BaseModel):
     chicos: bool = False
     otras_mascotas: str | None = Field(default=None, max_length=300)
     telefono: str | None = Field(default=None, max_length=30)
+    comparte_antecedentes: bool = False
 
     @model_validator(mode="after")
     def limpiar(self):
@@ -367,12 +369,16 @@ def solicitudes(prestador_id: UUID, adopcion_id: UUID, usuario: dict = Depends(u
     pid, aid = str(prestador_id), str(adopcion_id)
     exigir_rol(usuario, pid, TODOS_LOS_ROLES)
     _adopcion(aid, pid)
-    return (
+    filas = (
         sb_servicio().table("adopcion_solicitudes")
-        .select("id, mensaje, vivienda, patio, chicos, otras_mascotas, telefono, estado, respuesta, creado_en, "
-                "persona:usuarios(nombre, email, telefono)")
+        .select("id, usuario_id, mensaje, vivienda, patio, chicos, otras_mascotas, telefono, estado, respuesta, creado_en, "
+                "comparte_antecedentes, persona:usuarios(nombre, email, telefono)")
         .eq("adopcion_id", aid).order("creado_en", desc=True).limit(100).execute().data
     )
+    for f in filas:
+        uid = f.pop("usuario_id", None)
+        f["antecedentes"] = antecedentes(uid) if uid and f["comparte_antecedentes"] and f["estado"] in ("enviada", "en_charla") else None
+    return filas
 
 
 class Respuesta(BaseModel):

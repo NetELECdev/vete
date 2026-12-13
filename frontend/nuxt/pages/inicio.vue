@@ -49,6 +49,9 @@ const textoRol: Record<string, string> = {
       <h2 id="adopciones">Adopciones</h2>
       <MisAdopciones />
 
+      <h2 id="antecedentes">Mis antecedentes</h2>
+      <MisAntecedentes />
+
       <h2>Mis puntos</h2>
       <MisPuntos />
 
