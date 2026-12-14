@@ -1,9 +1,20 @@
 <script setup lang="ts">
 const sesion = useSesion()
 const route = useRoute()
+const { oscuro, modo, iniciar: iniciarTema } = useTema()
+const menuTema = ref(false)
+const cajaTema = ref<HTMLElement | null>(null)
+
+function cerrarMenuTema(e: Event) {
+  if (menuTema.value && cajaTema.value && !cajaTema.value.contains(e.target as Node)) menuTema.value = false
+}
+watch(modo, () => (menuTema.value = false))
+onBeforeUnmount(() => document.removeEventListener('click', cerrarMenuTema))
 const conSesion = ref(false)
 
 onMounted(() => {
+  iniciarTema()
+  document.addEventListener('click', cerrarMenuTema)
   conSesion.value = !!sesion.leer()
   if (conSesion.value && !sesion.yo.value) useApi().cargarYo().catch(() => {})
 })
@@ -21,6 +32,7 @@ watch(
         <img src="/icono.svg" alt="" width="28" height="28" />
         Vete
       </NuxtLink>
+      <div class="derecha">
       <nav class="arriba">
         <NuxtLink to="/explorar">Explorar</NuxtLink>
         <NuxtLink to="/perdidas">Perdidas</NuxtLink>
@@ -31,6 +43,25 @@ watch(
         <NuxtLink v-if="conSesion" to="/inicio">Mi cuenta</NuxtLink>
         <NuxtLink v-else to="/ingresar">Ingresar</NuxtLink>
       </nav>
+      <div ref="cajaTema" class="caja-tema">
+        <button
+          class="tema"
+          type="button"
+          :aria-expanded="menuTema"
+          aria-haspopup="true"
+          aria-label="Elegir modo claro u oscuro"
+          title="Modo claro u oscuro"
+          @click="menuTema = !menuTema"
+        >
+          <span aria-hidden="true">{{ modo === 'auto' ? '🌓' : oscuro ? '🌙' : '☀️' }}</span>
+          <span class="tema-texto">{{ modo === 'auto' ? 'Auto' : oscuro ? 'Oscuro' : 'Claro' }}</span>
+        </button>
+        <div v-if="menuTema" class="menu-tema tarjeta">
+          <strong>Modo de color</strong>
+          <SelectorTema />
+        </div>
+      </div>
+      </div>
     </header>
     <slot />
     <nav class="abajo" aria-label="Navegación principal">
@@ -53,15 +84,16 @@ watch(
   justify-content: space-between;
   align-items: center;
   padding: 0.6rem 1rem;
-  background: var(--accion);
-  border-bottom: 3px solid var(--acento);
+  background: var(--barra-bg);
+  border-bottom: 1px solid var(--barra-borde);
 }
 .marca {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-weight: 700;
-  color: var(--accion-texto);
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: var(--marca);
   text-decoration: none;
 }
 .arriba {
@@ -72,17 +104,53 @@ watch(
   margin-left: 1rem;
 }
 .arriba a {
-  color: var(--accion-texto);
-  opacity: 0.8;
+  color: var(--barra-texto);
+  opacity: 0.75;
   text-decoration: none;
 }
 .arriba a.router-link-active {
   opacity: 1;
-  font-weight: 600;
+  font-weight: 700;
+  color: var(--marca);
   text-decoration: underline;
   text-decoration-color: var(--destacado);
-  text-decoration-thickness: 2px;
+  text-decoration-thickness: 3px;
   text-underline-offset: 6px;
+}
+.derecha {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.caja-tema {
+  position: relative;
+  flex-shrink: 0;
+}
+.tema {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  height: 34px;
+  padding: 0 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--borde-control);
+  background: var(--superficie);
+  color: var(--texto);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.menu-tema {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: 30;
+  display: grid;
+  gap: 0.6rem;
+  width: min(270px, 90vw);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
 }
 .abajo {
   display: none;
@@ -98,9 +166,9 @@ watch(
     display: grid;
     grid-template-columns: repeat(5, 1fr);
     padding: 0.35rem 0 calc(0.35rem + env(safe-area-inset-bottom));
-    background: var(--superficie);
-    border-top: 1px solid var(--borde);
-    box-shadow: 0 -2px 8px rgb(0 0 0 / 0.06);
+    background: var(--barra-bg);
+    border-top: 1px solid var(--barra-borde);
+    box-shadow: var(--sombra);
   }
   .abajo a {
     display: grid;
@@ -116,8 +184,8 @@ watch(
   }
   .abajo a.router-link-active:not([href='/']),
   .abajo a.activa {
-    color: var(--accion);
-    font-weight: 600;
+    color: var(--marca);
+    font-weight: 700;
   }
   .abajo a.router-link-active:not([href='/']) span,
   .abajo a.activa span {

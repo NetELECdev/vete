@@ -44,7 +44,7 @@ const meses = computed(() => {
   display: grid;
   gap: 0.3rem;
   padding: 0.6rem;
-  border-radius: 8px;
+  border-radius: var(--radio-control);
   background: var(--bg);
   font-size: 0.9rem;
 }

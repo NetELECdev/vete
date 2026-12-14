@@ -188,7 +188,7 @@ onMounted(() => {
   display: flex;
   margin-left: auto;
   border: 1px solid var(--borde);
-  border-radius: 8px;
+  border-radius: var(--radio-control);
   overflow: hidden;
 }
 .vista button {

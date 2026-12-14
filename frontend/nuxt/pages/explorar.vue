@@ -190,6 +190,17 @@ onMounted(() => {
   color: var(--bg);
   font-weight: 600;
 }
+.formulario {
+  grid-template-columns: minmax(0, 1fr);
+}
+.fila {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.campo input,
+.campo select {
+  min-width: 0;
+  width: 100%;
+}
 .cerca {
   align-self: end;
 }

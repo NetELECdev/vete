@@ -378,7 +378,7 @@ section h3 {
   width: 80px;
   height: 80px;
   object-fit: cover;
-  border-radius: 8px;
+  border-radius: var(--radio-control);
 }
 .subir {
   width: 80px;

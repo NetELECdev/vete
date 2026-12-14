@@ -161,7 +161,7 @@ h3 {
   padding: 0.4rem 0.6rem;
   background: var(--superficie);
   border: 1px solid var(--borde);
-  border-radius: 8px;
+  border-radius: var(--radio-control);
 }
 .lista a {
   color: var(--accion);

@@ -573,7 +573,7 @@ onMounted(cargar)
 .proximas {
   display: grid;
   gap: 0.25rem;
-  border-left: 4px solid var(--dorado);
+  border-left: 4px solid var(--destacado);
 }
 .proximas p {
   margin: 0;
@@ -603,7 +603,7 @@ onMounted(cargar)
   padding: 0.5rem 0.75rem;
   list-style: none;
   background: var(--bg);
-  border-radius: 8px;
+  border-radius: var(--radio-control);
   font-size: 0.9rem;
 }
 .tabla {
@@ -642,7 +642,7 @@ onMounted(cargar)
   font-size: 0.9rem;
 }
 .turno.proximo {
-  border-left: 4px solid var(--dorado);
+  border-left: 4px solid var(--destacado);
 }
 .acciones {
   display: flex;

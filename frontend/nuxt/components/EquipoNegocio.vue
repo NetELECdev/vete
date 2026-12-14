@@ -198,7 +198,7 @@ h3 {
   font-size: 0.85rem;
   padding: 0.5rem;
   border: 1px solid var(--borde);
-  border-radius: 8px;
+  border-radius: var(--radio-control);
   background: var(--bg);
   color: var(--texto);
 }

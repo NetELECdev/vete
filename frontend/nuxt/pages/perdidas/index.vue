@@ -179,7 +179,7 @@ onMounted(() => {
   display: flex;
   margin-left: auto;
   border: 1px solid var(--borde);
-  border-radius: 8px;
+  border-radius: var(--radio-control);
   overflow: hidden;
 }
 .vista button {
@@ -206,7 +206,7 @@ onMounted(() => {
 .icono {
   width: 80px;
   height: 80px;
-  border-radius: 8px;
+  border-radius: var(--radio-control);
   object-fit: cover;
 }
 .icono {

@@ -66,7 +66,7 @@ const atrasada = (t: Toma) => !t.registro && new Date(t.programado_para).getTime
   align-items: center;
   gap: 0.6rem;
   padding: 0.5rem 0.75rem;
-  border-radius: 8px;
+  border-radius: var(--radio-control);
   background: var(--superficie);
   border: 1px solid var(--borde);
 }
@@ -78,7 +78,7 @@ const atrasada = (t: Toma) => !t.registro && new Date(t.programado_para).getTime
   opacity: 0.7;
 }
 .toma[data-estado='atrasada'] {
-  border-left: 4px solid var(--dorado);
+  border-left: 4px solid var(--destacado);
 }
 .hora {
   font-weight: 700;

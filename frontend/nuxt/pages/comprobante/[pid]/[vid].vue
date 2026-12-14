@@ -113,7 +113,7 @@ const fecha = computed(() =>
 .botones button {
   font: inherit;
   padding: 0.4rem 1rem;
-  border-radius: 8px;
+  border-radius: var(--radio-control);
   border: none;
   background: #274e13;
   color: #f4f9ef;

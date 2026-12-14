@@ -336,7 +336,7 @@ onMounted(cargar)
   width: 64px;
   height: 64px;
   object-fit: cover;
-  border-radius: 8px;
+  border-radius: var(--radio-control);
   background: var(--acento-suave);
 }
 .sin-foto {
@@ -387,7 +387,7 @@ onMounted(cargar)
   width: 90px;
   height: 90px;
   object-fit: cover;
-  border-radius: 8px;
+  border-radius: var(--radio-control);
 }
 .subir {
   display: grid;
@@ -395,7 +395,7 @@ onMounted(cargar)
   width: 90px;
   height: 90px;
   border: 2px dashed var(--borde);
-  border-radius: 8px;
+  border-radius: var(--radio-control);
   color: var(--accion);
   cursor: pointer;
 }
@@ -408,7 +408,7 @@ h3 {
   gap: 0.25rem;
   padding: 0.6rem;
   border: 1px solid var(--borde);
-  border-radius: 8px;
+  border-radius: var(--radio-control);
 }
 .solicitud header {
   display: flex;
@@ -425,7 +425,7 @@ h3 {
 .respuesta {
   padding: 0.4rem 0.6rem;
   border: 1px solid var(--borde);
-  border-radius: 8px;
+  border-radius: var(--radio-control);
   font: inherit;
 }
 .peligro {

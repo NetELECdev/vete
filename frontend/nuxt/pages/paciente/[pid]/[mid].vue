@@ -439,7 +439,7 @@ onMounted(cargar)
   padding: 0.5rem 0.75rem;
   list-style: none;
   background: var(--bg);
-  border-radius: 8px;
+  border-radius: var(--radio-control);
   font-size: 0.9rem;
 }
 .tabla {

@@ -94,7 +94,7 @@ async function guardar() {
 .caja input {
   padding: 0.4rem 0.6rem;
   border: 1px solid var(--borde);
-  border-radius: 8px;
+  border-radius: var(--radio-control);
   font: inherit;
 }
 </style>

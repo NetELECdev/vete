@@ -143,7 +143,7 @@ const guias: Guia[] = [
 .aviso {
   margin: 0 0 0.75rem;
   padding: 0.75rem;
-  border-radius: 8px;
+  border-radius: var(--radio-control);
   background: var(--chip-pendiente-bg);
   color: var(--chip-pendiente-texto);
 }

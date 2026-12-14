@@ -168,7 +168,7 @@ h3 {
 .turno {
   display: grid;
   gap: 0.15rem;
-  border-left: 4px solid var(--dorado);
+  border-left: 4px solid var(--destacado);
 }
 .turno span {
   font-size: 0.9rem;

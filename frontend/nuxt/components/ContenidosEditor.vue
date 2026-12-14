@@ -251,7 +251,7 @@ onMounted(cargar)
 }
 .lecciones {
   border: 1px solid var(--borde);
-  border-radius: 8px;
+  border-radius: var(--radio-control);
   display: grid;
   gap: 0.75rem;
 }
@@ -268,7 +268,7 @@ onMounted(cargar)
 .leccion textarea {
   padding: 0.4rem 0.6rem;
   border: 1px solid var(--borde);
-  border-radius: 8px;
+  border-radius: var(--radio-control);
   font: inherit;
   flex: 1;
 }
@@ -288,7 +288,7 @@ onMounted(cargar)
   width: 120px;
   height: 80px;
   object-fit: cover;
-  border-radius: 8px;
+  border-radius: var(--radio-control);
 }
 .foto .enlace {
   color: var(--accion);

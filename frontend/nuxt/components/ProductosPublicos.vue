@@ -105,7 +105,7 @@ h2 {
   font: inherit;
   padding: 0.45rem 0.6rem;
   border: 1px solid var(--borde);
-  border-radius: 8px;
+  border-radius: var(--radio-control);
   background: var(--superficie);
   color: var(--texto);
 }

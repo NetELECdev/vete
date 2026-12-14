@@ -300,7 +300,7 @@ h3 {
 }
 .dinero {
   border: 1px solid var(--borde);
-  border-radius: 8px;
+  border-radius: var(--radio-control);
   display: grid;
   gap: 0.5rem;
 }
@@ -327,7 +327,7 @@ h3 {
   width: 56px;
   height: 56px;
   object-fit: cover;
-  border-radius: 8px;
+  border-radius: var(--radio-control);
   background: var(--acento-suave);
 }
 .icono {

@@ -63,6 +63,13 @@ const GRUPOS: { titulo: string; accesos: Acceso[] }[] = [
   },
 ]
 
+const DESTACADOS = [
+  { icono: '🩺', titulo: 'Pedir turno', texto: 'Veterinarias cerca', a: '/explorar?tipo=veterinaria' },
+  { icono: '🦮', titulo: 'Paseos y guarderías', texto: 'Cuidadores de confianza', a: '/explorar?tipo=cuidadores' },
+  { icono: '🔍', titulo: 'Perdidas', texto: 'Y encontradas', a: '/perdidas' },
+  { icono: '🏡', titulo: 'Adoptar', texto: 'Refugios y rescatistas', a: '/adopciones' },
+]
+
 const api = useApi()
 const sesion = useSesion()
 const conSesion = ref(false)
@@ -95,15 +102,22 @@ onMounted(async () => {
 <template>
   <main class="pagina inicio">
     <section class="hero">
-      <h1>
-        {{ sesion.yo.value?.usuario.nombre ? `Hola, ${sesion.yo.value.usuario.nombre}` : 'Todo para tu mascota' }}
-      </h1>
+      <p v-if="sesion.yo.value?.usuario.nombre" class="saludo">Hola, {{ sesion.yo.value.usuario.nombre }} 👋</p>
+      <h1>¿Qué necesita hoy tu mascota?</h1>
       <form class="pregunta" role="search" @submit.prevent="preguntar">
         <span aria-hidden="true">💬</span>
         <input v-model="pregunta" type="text" maxlength="300" placeholder="Preguntale algo al asistente de Vete" aria-label="Pregunta para el asistente" />
-        <button class="boton destacado" type="submit">Preguntar</button>
+        <button class="boton" type="submit">Preguntar</button>
       </form>
     </section>
+
+    <nav class="destacados" aria-label="Lo más usado">
+      <NuxtLink v-for="(d, i) in DESTACADOS" :key="d.a" :to="d.a" :class="['tile', `tile-${i + 1}`]">
+        <span class="tile-icono" aria-hidden="true">{{ d.icono }}</span>
+        <strong>{{ d.titulo }}</strong>
+        <small>{{ d.texto }}</small>
+      </NuxtLink>
+    </nav>
 
     <section v-if="conSesion && mascotas" class="mascotas">
       <NuxtLink v-if="!mascotas.length" to="/inicio" class="tarjeta primera">
@@ -154,16 +168,69 @@ onMounted(async () => {
   grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
 }
-.hero {
-  margin: -1.5rem -1rem 0;
-  padding: 1.5rem 1rem 1.25rem;
-  background: var(--accion);
-  color: var(--accion-texto);
-  border-radius: 0 0 var(--radio) var(--radio);
-}
 .hero h1 {
   margin: 0 0 0.85rem;
-  font-size: 1.4rem;
+  font-size: 1.6rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--marca);
+}
+.saludo {
+  margin: 0 0 0.2rem;
+  color: var(--texto-suave);
+}
+.destacados {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.tile {
+  display: grid;
+  align-content: start;
+  gap: 0.2rem;
+  min-height: 118px;
+  padding: 0.95rem;
+  border-radius: var(--radio);
+  border: 1px solid var(--borde);
+  box-shadow: var(--sombra);
+  text-decoration: none;
+  transition: transform 0.15s;
+}
+.tile:hover {
+  transform: translateY(-2px);
+}
+.tile strong {
+  font-size: 1.05rem;
+}
+.tile small {
+  opacity: 0.85;
+}
+.tile-icono {
+  font-size: 1.9rem;
+  margin-bottom: 0.35rem;
+}
+.tile-1 {
+  background: var(--tile-1-bg);
+  color: var(--tile-1-texto);
+  border-color: transparent;
+}
+.tile-2 {
+  background: var(--tile-2-bg);
+  color: var(--tile-2-texto);
+  border-color: transparent;
+}
+.tile-3 {
+  background: var(--tile-3-bg);
+  color: var(--tile-3-texto);
+}
+.tile-4 {
+  background: var(--tile-4-bg);
+  color: var(--tile-4-texto);
+}
+@media (min-width: 721px) {
+  .destacados {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 .pregunta {
   display: flex;
@@ -171,6 +238,7 @@ onMounted(async () => {
   gap: 0.5rem;
   padding: 0.3rem 0.3rem 0.3rem 0.75rem;
   background: var(--superficie);
+  border: 2px solid var(--destacado);
   border-radius: 999px;
 }
 .pregunta input {
@@ -187,7 +255,8 @@ onMounted(async () => {
   padding: 0.5rem 0.9rem;
 }
 .pregunta:focus-within {
-  outline: 2px solid var(--destacado);
+  outline: 2px solid var(--marca);
+  outline-offset: 2px;
 }
 h2 {
   margin: 0 0 0.6rem;
@@ -266,7 +335,7 @@ h2 {
   place-items: center;
   width: 56px;
   height: 56px;
-  border-radius: 50%;
+  border-radius: var(--radio-icono);
   font-size: 1.6rem;
   background: var(--superficie);
   border: 1px solid var(--borde);

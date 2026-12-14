@@ -77,7 +77,7 @@ onMounted(cargar)
   width: 56px;
   height: 56px;
   object-fit: cover;
-  border-radius: 8px;
+  border-radius: var(--radio-control);
   background: var(--acento-suave);
 }
 .sin-foto {

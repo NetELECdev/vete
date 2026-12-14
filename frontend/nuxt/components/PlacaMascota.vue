@@ -206,7 +206,7 @@ onMounted(async () => {
   align-items: center;
 }
 .qr img {
-  border-radius: 8px;
+  border-radius: var(--radio-control);
   border: 1px solid var(--borde);
 }
 .qr-datos {

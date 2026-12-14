@@ -75,7 +75,7 @@ async function guardar() {
 <style scoped>
 fieldset {
   border: 1px solid var(--borde);
-  border-radius: 8px;
+  border-radius: var(--radio-control);
   padding: 0.5rem 0.75rem;
   display: flex;
   flex-wrap: wrap;

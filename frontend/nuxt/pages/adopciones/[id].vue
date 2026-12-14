@@ -194,7 +194,7 @@ onMounted(() => {
 .miniaturas button {
   padding: 0;
   border: 2px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--radio-control);
   background: none;
   cursor: pointer;
 }

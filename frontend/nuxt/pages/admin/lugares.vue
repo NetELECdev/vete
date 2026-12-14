@@ -128,7 +128,7 @@ onMounted(cargar)
 .arriba select {
   font: inherit;
   padding: 0.5rem;
-  border-radius: 8px;
+  border-radius: var(--radio-control);
   border: 1px solid var(--borde);
   background: var(--bg);
   color: var(--texto);

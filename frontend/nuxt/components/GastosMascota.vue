@@ -259,7 +259,7 @@ h3 {
   align-items: baseline;
   gap: 0.75rem;
   flex-wrap: wrap;
-  border-left: 4px solid var(--dorado);
+  border-left: 4px solid var(--destacado);
 }
 .total strong {
   font-size: 1.4rem;

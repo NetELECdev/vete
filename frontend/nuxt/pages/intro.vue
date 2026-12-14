@@ -79,7 +79,7 @@ onMounted(() => {
           @click="paso = i"
         />
       </div>
-      <button class="boton destacado" type="button" @click="siguiente">{{ ultimo ? 'Empezar' : 'Siguiente' }}</button>
+      <button class="boton" type="button" @click="siguiente">{{ ultimo ? 'Empezar' : 'Siguiente' }}</button>
       <button v-if="ultimo" class="enlace claro" type="button" @click="terminar('/ingresar?modo=registro')">Crear mi cuenta</button>
       <button v-if="ultimo" class="enlace claro" type="button" @click="terminar('/ingresar')">Ya tengo cuenta</button>
     </footer>
@@ -94,11 +94,11 @@ onMounted(() => {
   max-width: 480px;
   margin: 0 auto;
   padding: 1rem 1.25rem 2rem;
-  background: var(--accion);
-  color: var(--accion-texto);
+  background: var(--bg);
+  color: var(--texto);
 }
 :global(body:has(.intro)) {
-  background: var(--accion);
+  background: var(--bg);
 }
 header {
   display: flex;
@@ -109,14 +109,14 @@ header {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-weight: 700;
+  font-weight: 800;
+  color: var(--marca);
 }
 .saltar {
   background: none;
   border: none;
   font: inherit;
-  color: var(--accion-texto);
-  opacity: 0.8;
+  color: var(--texto-suave);
   cursor: pointer;
 }
 .contenido {
@@ -133,8 +133,9 @@ header {
   height: 160px;
   border-radius: 50%;
   font-size: 5rem;
-  background: var(--acento-suave);
+  background: var(--tile-1-bg);
   border: 4px solid var(--destacado);
+  box-shadow: var(--sombra);
 }
 h1 {
   margin: 0.75rem 0 0;
@@ -143,7 +144,7 @@ h1 {
 p {
   margin: 0;
   max-width: 34ch;
-  opacity: 0.9;
+  color: var(--texto-suave);
   line-height: 1.5;
 }
 footer {
@@ -165,17 +166,15 @@ footer .boton {
   padding: 0;
   border: none;
   border-radius: 999px;
-  background: var(--accion-texto);
-  opacity: 0.4;
+  background: var(--borde-control);
   cursor: pointer;
   transition: width 0.2s;
 }
 .puntos button.activo {
   width: 26px;
-  opacity: 1;
-  background: var(--destacado);
+  background: var(--marca);
 }
 .enlace.claro {
-  color: var(--accion-texto);
+  color: var(--marca);
 }
 </style>

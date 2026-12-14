@@ -160,7 +160,7 @@ defineExpose({ cargar })
   display: grid;
   gap: 0.5rem;
   padding: 0.75rem;
-  border-radius: 8px;
+  border-radius: var(--radio-control);
   background: var(--chip-ok-bg);
   color: var(--chip-ok-texto);
   font-size: 0.9rem;
@@ -181,7 +181,7 @@ defineExpose({ cargar })
   font: inherit;
   padding: 0.6rem 0.7rem;
   border: 1px solid var(--borde);
-  border-radius: 8px;
+  border-radius: var(--radio-control);
   background: var(--superficie);
   color: var(--texto);
 }

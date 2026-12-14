@@ -104,7 +104,7 @@ onMounted(buscar)
   width: 96px;
   height: 96px;
   object-fit: cover;
-  border-radius: 8px;
+  border-radius: var(--radio-control);
   background: var(--acento-suave);
 }
 .icono {

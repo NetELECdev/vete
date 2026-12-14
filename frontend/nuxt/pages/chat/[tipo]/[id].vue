@@ -219,7 +219,7 @@ onBeforeUnmount(() => clearInterval(reloj))
   display: block;
   max-width: 100%;
   max-height: 260px;
-  border-radius: 8px;
+  border-radius: var(--radio-control);
   margin-bottom: 0.25rem;
 }
 .burbuja small {
@@ -242,7 +242,7 @@ onBeforeUnmount(() => clearInterval(reloj))
   max-height: 8rem;
   padding: 0.5rem 0.6rem;
   border: 1px solid var(--borde);
-  border-radius: 8px;
+  border-radius: var(--radio-control);
   background: var(--superficie);
   color: var(--texto);
 }
@@ -250,7 +250,7 @@ onBeforeUnmount(() => clearInterval(reloj))
   font-size: 1.3rem;
   background: none;
   border: 1px solid var(--borde);
-  border-radius: 8px;
+  border-radius: var(--radio-control);
   padding: 0.3rem 0.5rem;
   cursor: pointer;
 }

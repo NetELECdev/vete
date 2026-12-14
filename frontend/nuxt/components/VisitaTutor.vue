@@ -96,7 +96,7 @@ input {
   font: inherit;
   padding: 0.45rem;
   border: 1px solid var(--borde);
-  border-radius: 8px;
+  border-radius: var(--radio-control);
   background: var(--superficie);
   color: var(--texto);
 }

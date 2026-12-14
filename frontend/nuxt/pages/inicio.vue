@@ -71,6 +71,9 @@ const textoRol: Record<string, string> = {
       <h2>Calendario del celular</h2>
       <CalendarioCelular />
 
+      <h2 id="apariencia">Apariencia</h2>
+      <div class="tarjeta"><SelectorTema /></div>
+
       <h2>Mis datos</h2>
       <MisDatos />
 

@@ -490,7 +490,7 @@ h3 {
   width: 100%;
   padding: 0.45rem 0.6rem;
   border: 1px solid var(--borde);
-  border-radius: 8px;
+  border-radius: var(--radio-control);
   background: var(--superficie);
   color: var(--texto);
   box-sizing: border-box;
@@ -500,7 +500,7 @@ h3 {
   margin: 0.25rem 0 0;
   padding: 0.25rem;
   border: 1px solid var(--borde);
-  border-radius: 8px;
+  border-radius: var(--radio-control);
   background: var(--superficie);
   display: grid;
 }

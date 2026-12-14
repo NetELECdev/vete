@@ -5,7 +5,8 @@
 }
 .pagina h1 {
   margin: 0 0 1rem;
-  font-size: 1.5rem;
+  font-size: 1.6rem;
+  letter-spacing: -0.01em;
 }
 .tarjeta {
   background: var(--superficie);
@@ -29,9 +30,9 @@
 .campo textarea {
   font: inherit;
   color: var(--texto);
-  background: var(--bg);
-  border: 1px solid var(--borde);
-  border-radius: 8px;
+  background: var(--superficie);
+  border: 1px solid var(--borde-control);
+  border-radius: var(--radio-control);
   padding: 0.6rem 0.7rem;
 }
 .campo input:focus,
@@ -50,7 +51,7 @@
   font: inherit;
   font-weight: 600;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--radio-control);
   padding: 0.65rem 1rem;
   cursor: pointer;
   background: var(--accion);
@@ -63,9 +64,9 @@
   cursor: default;
 }
 .boton.secundario {
-  background: transparent;
+  background: var(--superficie);
   color: var(--texto);
-  border-color: var(--borde);
+  border-color: var(--borde-control);
 }
 .enlace {
   background: none;
