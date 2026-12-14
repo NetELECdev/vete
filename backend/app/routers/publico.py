@@ -3,6 +3,8 @@ from zoneinfo import ZoneInfo
 from typing import Literal
 from uuid import UUID
 
+import logging
+
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
 from deps import limitar_publico
@@ -18,7 +20,19 @@ TIPOS = Literal[
     "guarderia", "peluqueria", "adiestrador", "refugio", "otro",
 ]
 POR_PAGINA = 20
+log = logging.getLogger("vete.publico")
 TIPOS_CUIDADORES = ["paseador", "guarderia"]
+
+
+def tiempos_respuesta(ids: list[str]) -> dict[str, int]:
+    if not ids:
+        return {}
+    try:
+        filas = sb_servicio().rpc("tiempos_respuesta", {"p_ids": ids}).execute().data or []
+    except Exception:
+        log.exception("No se pudo calcular el tiempo de respuesta")
+        return {}
+    return {f["prestador_id"]: f["minutos"] for f in filas}
 
 
 def _cache(response: Response, segundos: int = 60) -> None:
@@ -58,8 +72,10 @@ def buscar(
     _cache(response, 30 if lat is not None else 120)
     items = filas[:POR_PAGINA]
     notas = promedios([f["id"] for f in items])
+    demoras = tiempos_respuesta([f["id"] for f in items])
     for f in items:
         f["resenas"] = notas.get(f["id"])
+        f["responde_min"] = demoras.get(f["id"])
     return {"items": items, "pagina": pagina, "hay_mas": len(filas) > POR_PAGINA}
 
 
@@ -99,7 +115,7 @@ def ver(prestador_id: UUID, response: Response):
         if (not c["desde"] or c["desde"] <= hoy) and (not c["hasta"] or c["hasta"] >= hoy)
     ][:5]
     _cache(response, 300)
-    return {**res.data[0], "servicios": servicios, "cantidad_productos": productos or 0, "cupones": cupones, "resenas": promedios([str(prestador_id)]).get(str(prestador_id))}
+    return {**res.data[0], "servicios": servicios, "cantidad_productos": productos or 0, "cupones": cupones, "resenas": promedios([str(prestador_id)]).get(str(prestador_id)), "responde_min": tiempos_respuesta([str(prestador_id)]).get(str(prestador_id))}
 
 
 def prestador_para_reservas(prestador_id: str) -> dict:

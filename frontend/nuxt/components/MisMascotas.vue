@@ -18,6 +18,7 @@ interface MiTurno {
 
 const api = useApi()
 const mascotas = ref<MiMascota[] | null>(null)
+const enMemoria = ref<(MiMascota & { fallecida_en: string })[]>([])
 const turnos = ref<MiTurno[]>([])
 const noLeidos = ref<Record<string, number>>({})
 const tomas = ref<Toma[]>([])
@@ -33,6 +34,7 @@ const errorForm = ref('')
 async function cargar() {
   try {
     const [m, t] = await Promise.all([api.get<MiMascota[]>('/mis-mascotas'), api.get<MiTurno[]>('/mis-turnos')])
+    api.get<(MiMascota & { fallecida_en: string })[]>('/mis-mascotas-en-memoria').then((r) => (enMemoria.value = r)).catch(() => {})
     mascotas.value = m
     turnos.value = t
     if (t.some((x) => ['paseador', 'guarderia'].includes(x.negocio?.tipo ?? ''))) {
@@ -96,6 +98,17 @@ onMounted(cargar)
           <small>{{ ESPECIES[m.especie] }}{{ m.raza ? ` · ${m.raza}` : '' }}{{ m.mi_rol !== 'titular' ? ' · compartida' : '' }}</small>
         </div>
       </NuxtLink>
+      <details v-if="enMemoria.length" class="memoria">
+        <summary>🕯️ En memoria ({{ enMemoria.length }})</summary>
+        <NuxtLink v-for="m in enMemoria" :key="m.id" :to="`/mascota/${m.id}?ver=memorial`" class="tarjeta mascota recordada">
+          <img v-if="m.foto" class="miniatura" :src="m.foto" alt="" />
+          <span v-else class="icono" aria-hidden="true">{{ icono[m.especie] ?? '🐾' }}</span>
+          <div>
+            <strong>{{ m.nombre }}</strong>
+            <small>{{ fechaCorta(m.fallecida_en) }}</small>
+          </div>
+        </NuxtLink>
+      </details>
       <p v-if="!mascotas.length && !agregando" class="mensaje">
         Cargá a tu mascota para tener su libreta de vacunas, su peso y sus turnos en un solo lugar.
       </p>
@@ -107,6 +120,15 @@ onMounted(cargar)
 </template>
 
 <style scoped>
+.memoria summary {
+  cursor: pointer;
+  color: var(--texto-suave);
+  margin: 0.25rem 0 0.5rem;
+}
+.recordada {
+  opacity: 0.8;
+  margin-bottom: 0.5rem;
+}
 .con-chat {
   display: grid;
   gap: 0.25rem;

@@ -48,6 +48,7 @@ const GRUPOS: { titulo: string; accesos: Acceso[] }[] = [
       { icono: '🏡', texto: 'Adoptar', a: '/adopciones' },
       { icono: '🤝', texto: 'Campañas', a: '/campanas' },
       { icono: '🐾', texto: 'Refugios', a: '/explorar?tipo=refugio' },
+      { icono: '🕯️', texto: 'Memorial', a: '/memorial' },
     ],
   },
   {

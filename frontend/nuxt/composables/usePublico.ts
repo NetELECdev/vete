@@ -15,6 +15,7 @@ export interface PrestadorPublico {
   zona_km?: number | null
   llega?: boolean | null
   resenas?: { promedio: number; cantidad: number } | null
+  responde_min?: number | null
 }
 
 export interface DatosNegocio {
@@ -269,4 +270,14 @@ export function leerNumero(v: unknown): number | null {
   else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '')
   const n = Number(t)
   return Number.isFinite(n) ? n : NaN
+}
+
+export function textoRespuesta(min: number | null | undefined) {
+  if (min === null || min === undefined) return ''
+  if (min <= 20) return 'Responde en minutos'
+  if (min < 60) return `Responde en ~${Math.round(min / 10) * 10} min`
+  if (min < 90) return 'Responde en ~1 hora'
+  if (min < 24 * 60) return `Responde en ~${Math.round(min / 60)} horas`
+  const d = Math.round(min / 1440)
+  return `Responde en ~${d} día${d === 1 ? '' : 's'}`
 }

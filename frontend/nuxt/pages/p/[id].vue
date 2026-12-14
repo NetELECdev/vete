@@ -96,6 +96,9 @@ function pedirTurno() {
           <Estrellas :valor="prestador.resenas.promedio" /> {{ String(prestador.resenas.promedio).replace('.', ',') }} ({{ prestador.resenas.cantidad }})
         </a>
       </p>
+      <p v-if="prestador.responde_min != null" class="mensaje responde" title="Calculado con los mensajes, reservas, pedidos y solicitudes de los últimos 90 días">
+        ⏱️ {{ textoRespuesta(prestador.responde_min) }}
+      </p>
 
       <section class="tarjeta datos">
         <p v-if="prestador.descripcion">{{ prestador.descripcion }}</p>
@@ -203,6 +206,10 @@ function pedirTurno() {
 </template>
 
 <style scoped>
+.responde {
+  margin: -0.5rem 0 1rem;
+  color: var(--texto-suave);
+}
 .adoptar {
   display: block;
   color: var(--accion);

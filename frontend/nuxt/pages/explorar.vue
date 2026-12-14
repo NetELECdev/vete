@@ -130,6 +130,7 @@ onMounted(() => {
             <small v-if="p.resenas" class="estrellas-item">
               <Estrellas :valor="p.resenas.promedio" /> {{ String(p.resenas.promedio).replace('.', ',') }} ({{ p.resenas.cantidad }})
             </small>
+            <small v-if="p.responde_min != null" class="responde">⏱️ {{ textoRespuesta(p.responde_min) }}</small>
           </div>
           <span class="lado">
             <span v-if="p.distancia_km !== null && p.distancia_km !== undefined" class="distancia">
@@ -154,6 +155,9 @@ onMounted(() => {
 </template>
 
 <style scoped>
+.responde {
+  color: var(--texto-suave);
+}
 .lado {
   display: grid;
   justify-items: end;
