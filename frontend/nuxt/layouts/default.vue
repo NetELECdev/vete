@@ -25,7 +25,7 @@ watch(
         <NuxtLink to="/adopciones">Adoptar</NuxtLink>
         <NuxtLink to="/campanas">Campañas</NuxtLink>
         <NuxtLink to="/alimentos">Alimentos</NuxtLink>
-        <NuxtLink to="/guias">Primeros auxilios</NuxtLink>
+        <NuxtLink to="/aprender">Aprender</NuxtLink>
         <NuxtLink v-if="conSesion" to="/inicio">Mi cuenta</NuxtLink>
         <NuxtLink v-else to="/ingresar">Ingresar</NuxtLink>
       </nav>

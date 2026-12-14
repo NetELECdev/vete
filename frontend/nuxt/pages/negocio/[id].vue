@@ -45,7 +45,7 @@ const api = useApi()
 const negocio = ref<Negocio | null>(null)
 const servicios = ref<Servicio[]>([])
 const error = ref('')
-const pestania = ref<'agenda' | 'pacientes' | 'recetas' | 'servicios' | 'productos' | 'pedidos' | 'promos' | 'caja' | 'estadias' | 'adopciones' | 'campanas' | 'resenas' | 'equipo' | 'datos'>(
+const pestania = ref<'agenda' | 'pacientes' | 'recetas' | 'servicios' | 'productos' | 'pedidos' | 'promos' | 'caja' | 'estadias' | 'adopciones' | 'campanas' | 'contenidos' | 'resenas' | 'equipo' | 'datos'>(
   useRoute().query.ver === 'recetas' ? 'recetas' : useRoute().query.ver === 'pedidos' ? 'pedidos' : useRoute().query.ver === 'estadias' ? 'estadias' : useRoute().query.ver === 'adopciones' ? 'adopciones' : useRoute().query.ver === 'campanas' ? 'campanas' : 'agenda',
 )
 const pedidosPendientes = ref(0)
@@ -236,6 +236,7 @@ onMounted(async () => {
         </button>
         <button :class="{ activa: pestania === 'promos' }" type="button" @click="pestania = 'promos'">Cupones y puntos</button>
         <button v-if="esTitular || negocio.mi_rol === 'recepcion'" :class="{ activa: pestania === 'caja' }" type="button" @click="pestania = 'caja'">Caja</button>
+        <button :class="{ activa: pestania === 'contenidos' }" type="button" @click="pestania = 'contenidos'">Contenidos</button>
         <button :class="{ activa: pestania === 'resenas' }" type="button" @click="pestania = 'resenas'">Reseñas</button>
         <button :class="{ activa: pestania === 'equipo' }" type="button" @click="pestania = 'equipo'">Equipo</button>
         <button :class="{ activa: pestania === 'datos' }" type="button" @click="pestania = 'datos'">Datos</button>
@@ -344,6 +345,13 @@ onMounted(async () => {
       />
 
       <CajaNegocio v-else-if="pestania === 'caja'" :prestador-id="negocio.id" :es-titular="esTitular" />
+
+      <ContenidosEditor
+        v-else-if="pestania === 'contenidos'"
+        :base="`/prestadores/${negocio.id}/contenidos`"
+        :puede-escribir="esTitular || negocio.mi_rol === 'profesional'"
+        :puede-borrar="esTitular"
+      />
 
       <ResenasNegocio v-else-if="pestania === 'resenas'" :prestador-id="negocio.id" :soy-titular="esTitular" />
 

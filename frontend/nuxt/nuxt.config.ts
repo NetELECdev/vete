@@ -15,7 +15,7 @@ export default defineNuxtConfig({
 
   nitro: {
     preset: 'static',
-    prerender: { crawlLinks: false, routes: ['/intro', '/explorar', '/guias', '/alimentos', '/adopciones', '/campanas', '/200.html'] },
+    prerender: { crawlLinks: false, routes: ['/intro', '/explorar', '/guias', '/alimentos', '/adopciones', '/campanas', '/aprender', '/200.html'] },
   },
 
   app: {

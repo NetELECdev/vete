@@ -38,3 +38,7 @@ El 20b_borrar también lo borra porque está marcado con es_prueba.
 ## Refugio de prueba (paso 27)
 
 `backend/sql/27b_refugio_de_prueba.sql` crea "Refugio Demo Cuatro (prueba)", ficticio, con tres animales inventados (Lucero, Mora y Tango, todos con "(prueba)" en el nombre). Se borra junto con los demás con `20b_borrar_comercios_de_prueba.sql`, porque también está marcado como `es_prueba`.
+
+## Contenidos de prueba (paso 30)
+
+`backend/sql/30b_contenidos_de_prueba.sql` crea un consejo, una noticia y un programa de 4 lecciones firmados por Vete, marcados con `es_prueba`. Antes del lanzamiento, borralos con `30c_borrar_contenidos_de_prueba.sql`, o hacé que un veterinario o adiestrador los revise y reescriba. Los contenidos de los negocios de prueba se borran solos al borrar esos negocios.

@@ -176,6 +176,8 @@ function pedirTurno() {
         </p>
       </section>
 
+      <ContenidosPublicos :prestador-id="prestador.id" />
+
       <ProductosPublicos
         v-if="prestador.cantidad_productos"
         :prestador-id="prestador.id"
