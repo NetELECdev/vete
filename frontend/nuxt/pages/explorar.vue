@@ -2,6 +2,7 @@
 useHead({ title: 'Explorar · Vete' })
 
 const api = useApi()
+const route = useRoute()
 const q = ref('')
 const tipo = ref('')
 const ubicacion = ref<{ lat: number; lng: number } | null>(null)
@@ -75,7 +76,17 @@ watch(q, () => {
 })
 watch(tipo, () => buscar())
 
-onMounted(() => buscar())
+function tipoDeRuta() {
+  const t = route.query.tipo
+  return typeof t === 'string' && (t in TIPOS_PRESTADOR || t === 'cuidadores') ? t : ''
+}
+
+watch(() => route.query.tipo, () => (tipo.value = tipoDeRuta()))
+onMounted(() => {
+  const t = tipoDeRuta()
+  if (t) tipo.value = t
+  else buscar()
+})
 </script>
 
 <template>

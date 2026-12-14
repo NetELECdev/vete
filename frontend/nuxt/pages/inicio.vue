@@ -12,7 +12,7 @@ onMounted(() => {
 
 function salir() {
   sesion.cerrar()
-  navigateTo('/explorar', { replace: true })
+  navigateTo('/', { replace: true })
 }
 
 const textoEstado: Record<string, string> = {

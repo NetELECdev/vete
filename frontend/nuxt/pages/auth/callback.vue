@@ -22,9 +22,9 @@ onMounted(async () => {
   history.replaceState(null, '', window.location.pathname)
   try {
     await api.cargarYo()
-    const volver = localStorage.getItem('vete_volver') || '/explorar'
+    const volver = localStorage.getItem('vete_volver') || '/'
     localStorage.removeItem('vete_volver')
-    await navigateTo(/^\/(?!\/)/.test(volver) ? volver : '/explorar', { replace: true })
+    await navigateTo(/^\/(?!\/)/.test(volver) ? volver : '/', { replace: true })
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'No se pudo completar el ingreso'
   }

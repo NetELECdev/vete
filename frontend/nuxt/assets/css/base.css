@@ -128,3 +128,12 @@
   flex: 1;
   border-top: 1px solid var(--borde);
 }
+
+@media (max-width: 720px) {
+  :root {
+    --alto-barra-inferior: calc(3.6rem + env(safe-area-inset-bottom));
+  }
+  body:has(.abajo) {
+    padding-bottom: var(--alto-barra-inferior);
+  }
+}

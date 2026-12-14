@@ -90,6 +90,7 @@ watch(mascotaId, () => {
 
 onMounted(async () => {
   conSesion.value = !!sesion.leer()
+  if (typeof route.query.q === 'string') pregunta.value = route.query.q.slice(0, 1500)
   if (!conSesion.value) return
   try {
     const guardado = JSON.parse(sessionStorage.getItem(CLAVE) ?? 'null')
@@ -248,7 +249,7 @@ onMounted(async () => {
   gap: 0.5rem;
   align-items: flex-end;
   position: sticky;
-  bottom: 0.5rem;
+  bottom: calc(var(--alto-barra-inferior, 0px) + 0.5rem);
 }
 .entrada textarea {
   flex: 1;

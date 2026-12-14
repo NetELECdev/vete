@@ -13,7 +13,7 @@ const aviso = ref('')
 
 const volver = computed(() => {
   const v = route.query.volver
-  return typeof v === 'string' && /^\/(?!\/)/.test(v) ? v : '/explorar'
+  return typeof v === 'string' && /^\/(?!\/)/.test(v) ? v : '/'
 })
 
 onMounted(() => {
