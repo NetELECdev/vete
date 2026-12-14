@@ -46,7 +46,7 @@ interface Ficha {
   condiciones: { id: string; tipo: string; descripcion: string }[]
   turnos: Turno[]
 }
-type Pestania = 'libreta' | 'cuidados' | 'historia' | 'peso' | 'turnos' | 'gastos' | 'archivos' | 'compartir' | 'chapita' | 'datos'
+type Pestania = 'libreta' | 'cuidados' | 'historia' | 'peso' | 'turnos' | 'gastos' | 'archivos' | 'compartir' | 'chapita' | 'carnet' | 'datos'
 
 const route = useRoute()
 const api = useApi()
@@ -58,7 +58,7 @@ const error = ref('')
 const errorAccion = ref('')
 const guardando = ref(false)
 const inicial = String(route.query.ver ?? '')
-const pestania = ref<Pestania>(['libreta', 'cuidados', 'historia', 'peso', 'turnos', 'gastos', 'archivos', 'compartir', 'chapita', 'datos'].includes(inicial) ? (inicial as Pestania) : 'libreta')
+const pestania = ref<Pestania>(['libreta', 'cuidados', 'historia', 'peso', 'turnos', 'gastos', 'archivos', 'compartir', 'chapita', 'carnet', 'datos'].includes(inicial) ? (inicial as Pestania) : 'libreta')
 const hoy = fechaLocal(new Date())
 const prev = reactive({ tipo: 'vacuna', producto: '', aplicada_en: hoy, proxima_en: '' })
 const mostrarPrev = ref(false)
@@ -263,6 +263,7 @@ onMounted(cargar)
         <button :class="{ activa: pestania === 'gastos' }" type="button" @click="pestania = 'gastos'">Gastos</button>
         <button :class="{ activa: pestania === 'archivos' }" type="button" @click="pestania = 'archivos'">Archivos</button>
         <button :class="{ activa: pestania === 'compartir' }" type="button" @click="pestania = 'compartir'">Compartir</button>
+        <button :class="{ activa: pestania === 'carnet' }" type="button" @click="pestania = 'carnet'">Carnet</button>
         <button :class="{ activa: pestania === 'chapita' }" type="button" @click="pestania = 'chapita'">Chapita QR</button>
         <button v-if="f.mi_rol === 'titular'" :class="{ activa: pestania === 'datos' }" type="button" @click="pestania = 'datos'">
           Datos
@@ -463,6 +464,8 @@ onMounted(cargar)
         :soy-titular="f.mi_rol === 'titular'"
         @transferida="cargar"
       />
+
+      <CarnetMascota v-else-if="pestania === 'carnet'" :mascota-id="id" :nombre-mascota="f.mascota.nombre" :mi-rol="f.mi_rol" />
 
       <PlacaMascota
         v-else-if="pestania === 'chapita'"

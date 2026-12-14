@@ -137,3 +137,36 @@
     padding-bottom: var(--alto-barra-inferior);
   }
 }
+
+@media print {
+  html:has(.carnet-imprimible),
+  body:has(.carnet-imprimible) {
+    background: #fff;
+    padding: 0;
+  }
+  body:has(.carnet-imprimible) * {
+    visibility: hidden;
+  }
+  body:has(.carnet-imprimible) .carnet-imprimible,
+  body:has(.carnet-imprimible) .carnet-imprimible * {
+    visibility: visible;
+  }
+  body:has(.carnet-imprimible) .carnet-imprimible {
+    --texto: #1d2a17;
+    --texto-suave: #4a5a43;
+    --borde: #d3e6c9;
+    --superficie: #fff;
+    --accion: #274e13;
+    --accion-texto: #f4f9ef;
+    --acento-suave: #b6d7a8;
+    position: absolute;
+    inset: 0 0 auto 0;
+    margin: 0;
+    box-shadow: none;
+    border: none;
+  }
+  body:has(.carnet-imprimible) .barra,
+  body:has(.carnet-imprimible) .abajo {
+    display: none;
+  }
+}
