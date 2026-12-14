@@ -124,3 +124,47 @@ def mis_antecedentes(usuario: dict = Depends(usuario_actual)):
         .eq("usuario_id", usuario["id"]).order("creado_en", desc=True).limit(50).execute().data
     )
     return {"resumen": antecedentes(usuario["id"]), "calificaciones": recibidas}
+
+
+@router.get("/prestadores/{prestador_id}/calificaciones/pendientes")
+def pendientes(prestador_id: UUID, usuario: dict = Depends(usuario_actual)):
+    pid = str(prestador_id)
+    exigir_rol(usuario, pid, TODOS_LOS_ROLES)
+    sb = sb_servicio()
+    ahora = datetime.now(timezone.utc)
+    desde = (ahora - timedelta(days=DIAS_PARA_CALIFICAR)).isoformat()
+    turnos = (
+        sb.table("turnos").select("id, inicio, estado, mascota_id, mascota:mascotas(nombre), servicio:servicios(nombre)")
+        .eq("prestador_id", pid).in_("estado", ["atendido", "ausente"]).gte("inicio", desde).lte("inicio", ahora.isoformat())
+        .order("inicio", desc=True).limit(200).execute().data
+    )
+    estadias = (
+        sb.table("estadias").select("id, desde, hasta, usuario_id, mascota:mascotas(nombre), servicio:servicios(nombre), tutor:usuarios(nombre)")
+        .eq("prestador_id", pid).eq("estado", "finalizada").gte("hasta", desde[:10])
+        .order("hasta", desc=True).limit(200).execute().data
+    )
+    hechas_t, hechas_e = set(), set()
+    if turnos:
+        hechas_t = {c["turno_id"] for c in sb.table("tutor_calificaciones").select("turno_id").in_("turno_id", [t["id"] for t in turnos]).execute().data}
+    if estadias:
+        hechas_e = {c["estadia_id"] for c in sb.table("tutor_calificaciones").select("estadia_id").in_("estadia_id", [e["id"] for e in estadias]).execute().data}
+    turnos = [t for t in turnos if t["id"] not in hechas_t]
+    tutores: dict[str, str | None] = {}
+    if turnos:
+        for v in (
+            sb.table("mascota_tutores").select("mascota_id, usuario:usuarios(nombre, email)")
+            .in_("mascota_id", list({t["mascota_id"] for t in turnos})).eq("rol", "titular").eq("estado", "activo")
+            .not_.is_("usuario_id", "null").execute().data
+        ):
+            u = v.get("usuario") or {}
+            tutores[v["mascota_id"]] = u.get("nombre") or u.get("email")
+    lista = [
+        {"tipo": "turno", "id": t["id"], "fecha": t["inicio"], "estado": t["estado"], "mascota": (t.get("mascota") or {}).get("nombre"),
+         "servicio": (t.get("servicio") or {}).get("nombre"), "tutor": tutores[t["mascota_id"]]}
+        for t in turnos if t["mascota_id"] in tutores
+    ] + [
+        {"tipo": "estadia", "id": e["id"], "fecha": e["hasta"], "estado": "finalizada", "mascota": (e.get("mascota") or {}).get("nombre"),
+         "servicio": (e.get("servicio") or {}).get("nombre"), "tutor": (e.get("tutor") or {}).get("nombre")}
+        for e in estadias if e["id"] not in hechas_e and e.get("usuario_id")
+    ]
+    return sorted(lista, key=lambda x: str(x["fecha"]), reverse=True)

@@ -122,11 +122,14 @@ async function guardar() {
   }
 }
 
+const cambios = ref(0)
+
 async function estado(t: Turno, nuevo: string) {
   error.value = ''
   try {
     const r = await api.post<Turno>(`${base.value}/turnos/${t.id}/estado`, { estado: nuevo })
     turnos.value = turnos.value.map((x) => (x.id === r.id ? r : x))
+    cambios.value++
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'No se pudo cambiar el estado'
   }
@@ -141,6 +144,10 @@ watch(
   () => props.mascotaInicial,
   (m) => m && abrir(undefined, m),
 )
+
+function yaEmpezo(inicio: string) {
+  return new Date(inicio).getTime() <= Date.now()
+}
 
 function sePuedeAtender(inicio: string) {
   return new Date(inicio).getTime() <= Date.now() + 12 * 3600 * 1000
@@ -202,6 +209,7 @@ function sePuedeAtender(inicio: string) {
     </form>
 
     <template v-else>
+      <TutoresParaCalificar :key="cambios" :prestador-id="prestadorId" />
       <div class="navegacion">
         <button class="boton secundario" type="button" aria-label="Día anterior" @click="mover(-1)">‹</button>
         <div class="dia">
@@ -232,8 +240,11 @@ function sePuedeAtender(inicio: string) {
             </NuxtLink>
             <template v-if="t.estado === 'pedido' || t.estado === 'confirmado'">
               <button v-if="t.estado === 'pedido'" class="enlace" type="button" @click="estado(t, 'confirmado')">Confirmar</button>
+              <button v-if="conMensajes && yaEmpezo(t.inicio)" class="enlace" type="button" @click="estado(t, 'atendido')">
+                Hecho
+              </button>
               <NuxtLink
-                v-if="sePuedeAtender(t.inicio)"
+                v-else-if="!conMensajes && sePuedeAtender(t.inicio)"
                 class="enlace"
                 :to="{ path: `/paciente/${prestadorId}/${t.mascota_id}`, query: { turno: t.id, motivo: t.motivo || t.servicio?.nombre || '' } }"
               >

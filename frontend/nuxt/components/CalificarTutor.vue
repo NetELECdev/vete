@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const props = defineProps<{ prestadorId: string; tipo: 'turno' | 'estadia'; refId: string }>()
+const emit = defineEmits<{ guardada: [] }>()
 
 interface Estado {
   se_puede: boolean
@@ -43,6 +44,7 @@ async function guardar() {
     })
     if (info.value) info.value.calificacion = c
     abierto.value = false
+    emit('guardada')
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'No se pudo guardar'
   } finally {

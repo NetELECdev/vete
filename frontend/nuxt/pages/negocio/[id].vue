@@ -45,13 +45,14 @@ const api = useApi()
 const negocio = ref<Negocio | null>(null)
 const servicios = ref<Servicio[]>([])
 const error = ref('')
-const pestania = ref<'agenda' | 'pacientes' | 'recetas' | 'servicios' | 'productos' | 'pedidos' | 'promos' | 'caja' | 'estadias' | 'adopciones' | 'resenas' | 'equipo' | 'datos'>(
-  useRoute().query.ver === 'recetas' ? 'recetas' : useRoute().query.ver === 'pedidos' ? 'pedidos' : useRoute().query.ver === 'estadias' ? 'estadias' : useRoute().query.ver === 'adopciones' ? 'adopciones' : 'agenda',
+const pestania = ref<'agenda' | 'pacientes' | 'recetas' | 'servicios' | 'productos' | 'pedidos' | 'promos' | 'caja' | 'estadias' | 'adopciones' | 'campanas' | 'resenas' | 'equipo' | 'datos'>(
+  useRoute().query.ver === 'recetas' ? 'recetas' : useRoute().query.ver === 'pedidos' ? 'pedidos' : useRoute().query.ver === 'estadias' ? 'estadias' : useRoute().query.ver === 'adopciones' ? 'adopciones' : useRoute().query.ver === 'campanas' ? 'campanas' : 'agenda',
 )
 const pedidosPendientes = ref(0)
 const pedidosNuevos = ref(0)
 const estadiasPedidas = ref(0)
 const solicitudesAdopcion = ref(0)
+const aportesPorConfirmar = ref(0)
 const daEnAdopcion = computed(() => ['refugio', 'veterinaria'].includes(negocio.value?.tipo ?? ''))
 const esCuidador = computed(() => ['paseador', 'guarderia'].includes(negocio.value?.tipo ?? ''))
 const usaEstadias = computed(() => esCuidador.value || servicios.value.some((s) => s.modalidad === 'estadia'))
@@ -226,6 +227,9 @@ onMounted(async () => {
         <button v-if="daEnAdopcion" :class="{ activa: pestania === 'adopciones' }" type="button" @click="pestania = 'adopciones'">
           Adopciones<span v-if="solicitudesAdopcion" class="contador">{{ solicitudesAdopcion }}</span>
         </button>
+        <button v-if="daEnAdopcion" :class="{ activa: pestania === 'campanas' }" type="button" @click="pestania = 'campanas'">
+          Campañas<span v-if="aportesPorConfirmar" class="contador">{{ aportesPorConfirmar }}</span>
+        </button>
         <button :class="{ activa: pestania === 'productos' }" type="button" @click="pestania = 'productos'">Productos</button>
         <button :class="{ activa: pestania === 'pedidos' }" type="button" @click="pestania = 'pedidos'">
           Pedidos<span v-if="pedidosNuevos" class="contador">{{ pedidosNuevos }}</span>
@@ -329,6 +333,14 @@ onMounted(async () => {
         :puede-gestionar="esTitular || negocio.mi_rol === 'recepcion'"
         :puede-borrar="esTitular"
         @pendientes="(n) => (solicitudesAdopcion = n)"
+      />
+
+      <CampanasNegocio
+        v-else-if="pestania === 'campanas'"
+        :prestador-id="negocio.id"
+        :puede-gestionar="esTitular || negocio.mi_rol === 'recepcion'"
+        :puede-borrar="esTitular"
+        @pendientes="(n) => (aportesPorConfirmar = n)"
       />
 
       <CajaNegocio v-else-if="pestania === 'caja'" :prestador-id="negocio.id" :es-titular="esTitular" />

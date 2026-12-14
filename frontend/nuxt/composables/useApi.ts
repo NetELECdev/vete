@@ -8,7 +8,10 @@ export class ErrorApi extends Error {
 
 function mensajeDe(cuerpo: any, estado: number): string {
   if (typeof cuerpo?.detail === 'string') return cuerpo.detail
-  if (Array.isArray(cuerpo?.detail)) return 'Revisá los datos ingresados'
+  if (Array.isArray(cuerpo?.detail)) {
+    const msg = cuerpo.detail.find((d: any) => typeof d?.msg === 'string' && d.msg.startsWith('Value error, '))?.msg
+    return msg ? msg.replace('Value error, ', '') : 'Revisá los datos ingresados'
+  }
   return `Error ${estado}`
 }
 

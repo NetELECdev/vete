@@ -2,7 +2,7 @@ from fastapi import APIRouter
 
 router = APIRouter(tags=["salud"])
 
-VERSION = "0.26.0"
+VERSION = "0.27.0"
 
 
 @router.get("/salud")

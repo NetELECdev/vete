@@ -23,6 +23,7 @@ watch(
       <nav>
         <NuxtLink to="/explorar">Explorar</NuxtLink>
         <NuxtLink to="/adopciones">Adoptar</NuxtLink>
+        <NuxtLink to="/campanas">Campañas</NuxtLink>
         <NuxtLink to="/alimentos">Alimentos</NuxtLink>
         <NuxtLink to="/guias">Primeros auxilios</NuxtLink>
         <NuxtLink v-if="conSesion" to="/inicio">Mi cuenta</NuxtLink>
@@ -56,6 +57,9 @@ watch(
 nav {
   display: flex;
   gap: 1rem;
+  overflow-x: auto;
+  white-space: nowrap;
+  margin-left: 1rem;
 }
 nav a {
   color: var(--accion-texto);

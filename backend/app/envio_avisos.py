@@ -66,6 +66,8 @@ PIES = {
     "adopcion_en_charla": "Si ya no te interesa, cancelá la solicitud desde Mi cuenta.",
     "adopcion_rechazada": "Podés ver otras mascotas en adopción en Vete.",
     "adopcion_entregada": "Gracias por adoptar.",
+    "campana_aporte": "Cuando lo recibas, confirmalo desde la pestaña Campañas del panel: a la persona le llega un agradecimiento.",
+    "campana_gracias": "Podés ver otras campañas en Vete.",
     "chat_mensaje": "Respondé desde Vete con el botón. Si llegan más mensajes seguidos, te avisamos una sola vez cada media hora.",
 }
 

@@ -64,6 +64,7 @@ onMounted(cargar)
 
 <template>
   <section class="formulario">
+    <TutoresParaCalificar :prestador-id="prestadorId" />
     <div class="vistas">
       <button :class="{ activa: vista === 'activas' }" type="button" @click="vista = 'activas'">Activas</button>
       <button :class="{ activa: vista === 'historial' }" type="button" @click="vista = 'historial'">Historial</button>
