@@ -47,6 +47,9 @@ const textoRol: Record<string, string> = {
       <h2 id="estadias">Alojamiento y guardería</h2>
       <MisEstadias />
 
+      <h2 id="perdidas">Mis avisos de perdidas y encontradas</h2>
+      <MisPerdidas />
+
       <h2 id="adopciones">Adopciones</h2>
       <MisAdopciones />
 

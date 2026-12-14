@@ -42,3 +42,7 @@ El 20b_borrar también lo borra porque está marcado con es_prueba.
 ## Contenidos de prueba (paso 30)
 
 `backend/sql/30b_contenidos_de_prueba.sql` crea un consejo, una noticia y un programa de 4 lecciones firmados por Vete, marcados con `es_prueba`. Antes del lanzamiento, borralos con `30c_borrar_contenidos_de_prueba.sql`, o hacé que un veterinario o adiestrador los revise y reescriba. Los contenidos de los negocios de prueba se borran solos al borrar esos negocios.
+
+## Avisos de perdidas y encontradas de prueba (paso 33)
+
+`backend/sql/33b_perdidas_de_prueba.sql` crea dos avisos ficticios en General Alvear (un perro perdido, "Firulete (prueba)", y una gata encontrada), publicados por la cuenta admin, sin teléfono y marcados con `es_prueba`. Antes del lanzamiento, borralos con `33c_borrar_perdidas_de_prueba.sql`.

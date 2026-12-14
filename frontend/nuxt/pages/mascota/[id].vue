@@ -46,7 +46,7 @@ interface Ficha {
   condiciones: { id: string; tipo: string; descripcion: string }[]
   turnos: Turno[]
 }
-type Pestania = 'libreta' | 'cuidados' | 'historia' | 'peso' | 'turnos' | 'gastos' | 'archivos' | 'compartir' | 'datos'
+type Pestania = 'libreta' | 'cuidados' | 'historia' | 'peso' | 'turnos' | 'gastos' | 'archivos' | 'compartir' | 'chapita' | 'datos'
 
 const route = useRoute()
 const api = useApi()
@@ -58,7 +58,7 @@ const error = ref('')
 const errorAccion = ref('')
 const guardando = ref(false)
 const inicial = String(route.query.ver ?? '')
-const pestania = ref<Pestania>(['libreta', 'cuidados', 'historia', 'peso', 'turnos', 'gastos', 'archivos', 'compartir', 'datos'].includes(inicial) ? (inicial as Pestania) : 'libreta')
+const pestania = ref<Pestania>(['libreta', 'cuidados', 'historia', 'peso', 'turnos', 'gastos', 'archivos', 'compartir', 'chapita', 'datos'].includes(inicial) ? (inicial as Pestania) : 'libreta')
 const hoy = fechaLocal(new Date())
 const prev = reactive({ tipo: 'vacuna', producto: '', aplicada_en: hoy, proxima_en: '' })
 const mostrarPrev = ref(false)
@@ -240,7 +240,10 @@ onMounted(cargar)
             f.mascota.fecha_nacimiento ? ` · ${edad(f.mascota.fecha_nacimiento)}` : ''
           }}{{ f.mascota.castrada ? ' · castrado/a' : '' }}{{ f.mascota.microchip ? ` · chip ${f.mascota.microchip}` : '' }}
         </p>
-        <NuxtLink class="boton secundario" :to="{ path: '/asistente', query: { mascota: id } }">💬 Preguntar al asistente</NuxtLink>
+        <div class="accesos">
+          <NuxtLink class="boton secundario" :to="{ path: '/asistente', query: { mascota: id } }">💬 Preguntar al asistente</NuxtLink>
+          <NuxtLink class="boton secundario" :to="{ path: '/perdidas/publicar', query: { tipo: 'perdida', mascota: id } }">🔍 Se perdió</NuxtLink>
+        </div>
       </header>
 
       <section v-if="f.condiciones.length" class="alertas">
@@ -260,6 +263,7 @@ onMounted(cargar)
         <button :class="{ activa: pestania === 'gastos' }" type="button" @click="pestania = 'gastos'">Gastos</button>
         <button :class="{ activa: pestania === 'archivos' }" type="button" @click="pestania = 'archivos'">Archivos</button>
         <button :class="{ activa: pestania === 'compartir' }" type="button" @click="pestania = 'compartir'">Compartir</button>
+        <button :class="{ activa: pestania === 'chapita' }" type="button" @click="pestania = 'chapita'">Chapita QR</button>
         <button v-if="f.mi_rol === 'titular'" :class="{ activa: pestania === 'datos' }" type="button" @click="pestania = 'datos'">
           Datos
         </button>
@@ -460,6 +464,13 @@ onMounted(cargar)
         @transferida="cargar"
       />
 
+      <PlacaMascota
+        v-else-if="pestania === 'chapita'"
+        :mascota-id="id"
+        :nombre-mascota="f.mascota.nombre"
+        :soy-titular="f.mi_rol === 'titular'"
+      />
+
       <section v-else class="formulario">
         <MascotaForm :inicial="f.mascota" :guardando="guardando" error="" @guardar="guardarDatos" @cancelar="pestania = 'libreta'" />
       </section>
@@ -468,6 +479,12 @@ onMounted(cargar)
 </template>
 
 <style scoped>
+.accesos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+}
 .pedido {
   margin-left: 0.5rem;
   font-size: 0.8rem;

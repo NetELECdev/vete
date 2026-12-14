@@ -23,6 +23,7 @@ watch(
       </NuxtLink>
       <nav class="arriba">
         <NuxtLink to="/explorar">Explorar</NuxtLink>
+        <NuxtLink to="/perdidas">Perdidas</NuxtLink>
         <NuxtLink to="/adopciones">Adoptar</NuxtLink>
         <NuxtLink to="/campanas">Campañas</NuxtLink>
         <NuxtLink to="/alimentos">Alimentos</NuxtLink>

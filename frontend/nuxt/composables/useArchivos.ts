@@ -135,5 +135,18 @@ export function useArchivos() {
     return api.post<Contenido>(`${base}/foto`, { ruta: pedido.ruta })
   }
 
-  return { cambiarFoto, adjuntar, borrarAdjunto, subirFotoChat, subirFotoAdopcion, subirFotoCampana, subirFotoContenido }
+  async function subirFotoPerdida(archivo: File, perdidaId: string) {
+    if (!archivo.type.startsWith('image/') || !ACEPTADOS.includes(archivo.type)) throw new Error('Solo se pueden subir fotos (JPG, PNG o WebP)')
+    const blob = await achicar(archivo, 1400)
+    if (blob.size > MAX_BYTES) throw new Error('La foto pesa más de 10 MB')
+    const base = `/perdidas/${perdidaId}/fotos`
+    const pedido = await api.post<{ ruta: string; url: string }>(`${base}/subida`, { mime: blob.type, bytes: blob.size })
+    const cuerpo = new FormData()
+    cuerpo.append('cacheControl', '3600')
+    cuerpo.append('', blob)
+    const res = await fetch(pedido.url, { method: 'PUT', body: cuerpo }).catch(() => null)
+    if (!res || !res.ok) throw new Error('No se pudo subir la foto. Probá de nuevo')
+    return api.post<AvisoPerdida>(base, { ruta: pedido.ruta })
+  }
+  return { cambiarFoto, adjuntar, borrarAdjunto, subirFotoChat, subirFotoAdopcion, subirFotoCampana, subirFotoContenido, subirFotoPerdida }
 }

@@ -68,6 +68,9 @@ PIES = {
     "adopcion_entregada": "Gracias por adoptar.",
     "campana_aporte": "Cuando lo recibas, confirmalo desde la pestaña Campañas del panel: a la persona le llega un agradecimiento.",
     "campana_gracias": "Podés ver otras campañas en Vete.",
+    "perdida_contacto": "Tu email no se le muestra a quien te escribió: respondele vos con los datos que dejó. Si ya apareció, marcá el aviso como resuelto desde Mi cuenta.",
+    "perdida_reportada": "Podés ocultarlo o mantenerlo desde la página del aviso.",
+    "placa_hallazgo": "Respondé cuanto antes. Si ya la tenés con vos, no hace falta que hagas nada más.",
     "chat_mensaje": "Respondé desde Vete con el botón. Si llegan más mensajes seguidos, te avisamos una sola vez cada media hora.",
 }
 
