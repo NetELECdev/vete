@@ -32,7 +32,7 @@ def _referencia(pid: str, tipo: str, ref_id: str) -> dict:
             raise HTTPException(409, "Se califica cuando el turno ya fue atendido o la persona no vino")
         cuando = _fecha(t["inicio"])
         tutor = (
-            sb.table("mascota_tutores").select("usuario_id, usuario:usuarios(nombre)")
+            sb.table("mascota_tutores").select("usuario_id, usuario:usuarios!mascota_tutores_usuario_id_fkey(nombre)")
             .eq("mascota_id", t["mascota_id"]).eq("rol", "titular").eq("estado", "activo").limit(1).execute().data
         )
         if not tutor or not tutor[0].get("usuario_id"):
@@ -152,7 +152,7 @@ def pendientes(prestador_id: UUID, usuario: dict = Depends(usuario_actual)):
     tutores: dict[str, str | None] = {}
     if turnos:
         for v in (
-            sb.table("mascota_tutores").select("mascota_id, usuario:usuarios(nombre, email)")
+            sb.table("mascota_tutores").select("mascota_id, usuario:usuarios!mascota_tutores_usuario_id_fkey(nombre, email)")
             .in_("mascota_id", list({t["mascota_id"] for t in turnos})).eq("rol", "titular").eq("estado", "activo")
             .not_.is_("usuario_id", "null").execute().data
         ):
