@@ -150,12 +150,12 @@ onMounted(cargar)
 
     <template v-else>
       <p v-if="nuevo && mio" class="tarjeta ok">Publicaste el aviso. Sumá fotos y compartilo en tus grupos para que lo vea más gente.</p>
-      <p v-if="visible.estado === 'resuelta'" class="tarjeta resuelta">✅ Este aviso está resuelto.</p>
+      <p v-if="visible.estado === 'resuelta'" class="tarjeta resuelta"><Icono nombre="circle-check" /> Este aviso está resuelto.</p>
       <p v-if="visible.estado === 'oculta'" class="tarjeta oculta">Este aviso está oculto por moderación{{ visible.oculta_motivo ? `: ${visible.oculta_motivo}` : '' }}.</p>
 
       <div class="galeria">
         <img v-if="visible.fotos.length" :src="visible.fotos[fotoGrande] ?? visible.fotos[0]" alt="Foto de la mascota" class="grande" />
-        <div v-else class="sin-foto" aria-hidden="true">{{ ICONO_ESPECIE[visible.especie] ?? '🐾' }}</div>
+        <div v-else class="sin-foto" aria-hidden="true"><Icono :nombre="ICONO_ESPECIE[visible.especie] ?? 'paw'" /></div>
         <div v-if="visible.fotos.length > 1" class="miniaturas">
           <button v-for="(u, i) in visible.fotos" :key="u" type="button" :class="{ activa: i === fotoGrande }" @click="fotoGrande = i">
             <img :src="u" alt="" />
@@ -171,7 +171,7 @@ onMounted(cargar)
         <template v-if="visible.tamano"> · {{ TAMANOS_AVISO[visible.tamano] }}</template>
         <template v-if="visible.color"> · {{ visible.color }}</template>
       </p>
-      <p class="datos">📍 {{ visible.zona }} · {{ visible.tipo === 'perdida' ? 'Se perdió el' : 'Encontrada el' }} {{ fechaAviso(visible.ocurrido_el) }}</p>
+      <p class="datos"><Icono nombre="map-pin" /> {{ visible.zona }} · {{ visible.tipo === 'perdida' ? 'Se perdió el' : 'Encontrada el' }} {{ fechaAviso(visible.ocurrido_el) }}</p>
       <p class="descripcion">{{ visible.descripcion }}</p>
       <p v-if="visible.es_prueba" class="mensaje nota">Aviso de prueba: no es una mascota real.</p>
 

@@ -97,7 +97,7 @@ function pedirTurno() {
         </a>
       </p>
       <p v-if="prestador.responde_min != null" class="mensaje responde" title="Calculado con los mensajes, reservas, pedidos y solicitudes de los últimos 90 días">
-        ⏱️ {{ textoRespuesta(prestador.responde_min) }}
+        <Icono nombre="clock" /> {{ textoRespuesta(prestador.responde_min) }}
       </p>
 
       <section class="tarjeta datos">
@@ -130,10 +130,10 @@ function pedirTurno() {
       </section>
 
       <NuxtLink v-if="prestador.tipo === 'refugio'" class="tarjeta adoptar" :to="`/adopciones?refugio=${prestador.id}`">
-        🐾 Ver sus mascotas en adopción
+        <Icono nombre="paw" /> Ver sus mascotas en adopción
       </NuxtLink>
       <NuxtLink v-if="prestador.tipo === 'refugio'" class="tarjeta adoptar" :to="`/campanas?de=${prestador.id}`">
-        📣 Ver sus campañas
+        <Icono nombre="speakerphone" /> Ver sus campañas
       </NuxtLink>
 
       <ReservaEstadia
@@ -169,10 +169,10 @@ function pedirTurno() {
 
       <section v-if="prestador.pedidos_online && (prestador.puntos_activo || prestador.cupones.length)" class="tarjeta promos">
         <p v-if="prestador.puntos_activo">
-          ⭐ Sumás {{ prestador.puntos_por_mil }} puntos cada $1.000 de compra. Cada punto vale {{ formatoPrecio(prestador.valor_punto) }} en tus próximos pedidos.
+          <Icono nombre="star" /> Sumás {{ prestador.puntos_por_mil }} puntos cada $1.000 de compra. Cada punto vale {{ formatoPrecio(prestador.valor_punto) }} en tus próximos pedidos.
         </p>
         <p v-for="c in prestador.cupones" :key="c.codigo">
-          🏷️ Cupón <strong>{{ c.codigo }}</strong>:
+          <Icono nombre="tag" /> Cupón <strong>{{ c.codigo }}</strong>:
           {{ c.descripcion || (c.tipo === 'porcentaje' ? `${c.valor}% de descuento` : `${formatoPrecio(c.valor)} de descuento`) }}
           <template v-if="c.minimo_compra > 0"> · desde {{ formatoPrecio(c.minimo_compra) }}</template>
           <template v-if="c.hasta"> · hasta el {{ fechaCorta(c.hasta) }}</template>

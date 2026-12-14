@@ -38,7 +38,7 @@ export const TEMAS: Record<string, string> = {
   otro: 'Otro',
 }
 
-export const ICONO_CONTENIDO: Record<string, string> = { consejo: '💡', noticia: '📰', programa: '🎯' }
+export const ICONO_CONTENIDO: Record<string, string> = { consejo: 'bulb', noticia: 'news', programa: 'target' }
 
 export function autorContenido(c: Contenido) {
   return c.autor?.nombre ?? 'Vete'

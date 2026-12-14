@@ -71,13 +71,13 @@ export const SEXOS: Record<string, string> = { macho: 'Macho', hembra: 'Hembra',
 export const TAMANO_UNO: Record<string, string> = { chico: 'Chico', mediano: 'Mediano', grande: 'Grande' }
 
 export const ICONO_ESPECIE: Record<string, string> = {
-  perro: '🐶',
-  gato: '🐱',
-  ave: '🐦',
-  conejo: '🐰',
-  roedor: '🐹',
-  reptil: '🦎',
-  otro: '🐾',
+  perro: 'dog',
+  gato: 'cat',
+  ave: 'feather',
+  conejo: 'carrot',
+  roedor: 'cheese',
+  reptil: 'dragon',
+  otro: 'paw',
 }
 
 export function resumenAdopcion(a: Adopcion) {

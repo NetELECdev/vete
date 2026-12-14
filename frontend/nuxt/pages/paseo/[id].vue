@@ -212,7 +212,7 @@ onBeforeUnmount(() => {
         <p v-else-if="!paseo.recorrido" class="nota">El paseo se puede empezar desde 30 minutos antes del turno.</p>
       </template>
 
-      <NuxtLink class="enlace volver" :to="`/chat/turno/${paseo.turno_id}`">💬 Mensajes del turno</NuxtLink>
+      <NuxtLink class="enlace volver" :to="`/chat/turno/${paseo.turno_id}`"><Icono nombre="message-circle" /> Mensajes del turno</NuxtLink>
     </template>
   </main>
 </template>

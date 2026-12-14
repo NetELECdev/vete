@@ -73,7 +73,7 @@ onMounted(async () => {
     <template v-else>
       <header class="cabecera">
         <img v-if="datos.mascota.foto" :src="datos.mascota.foto" alt="" class="foto" />
-        <span v-else class="foto sin" aria-hidden="true">{{ ICONO_ESPECIE[datos.mascota.especie] ?? '🐾' }}</span>
+        <span v-else class="foto sin" aria-hidden="true"><Icono :nombre="ICONO_ESPECIE[datos.mascota.especie] ?? 'paw'" /></span>
         <h1>¡Hola! Soy {{ datos.mascota.nombre }}</h1>
         <p class="mensaje suave">
           {{ ESPECIES[datos.mascota.especie] }}{{ datos.mascota.raza ? ` · ${datos.mascota.raza}` : '' }}{{
@@ -83,7 +83,7 @@ onMounted(async () => {
       </header>
 
       <p v-if="datos.perdida_id" class="tarjeta alerta">
-        🔍 Mi familia me está buscando. <NuxtLink :to="`/perdidas/${datos.perdida_id}`">Ver el aviso</NuxtLink>
+        <Icono nombre="search" /> Mi familia me está buscando. <NuxtLink :to="`/perdidas/${datos.perdida_id}`">Ver el aviso</NuxtLink>
       </p>
       <p v-if="datos.mensaje" class="tarjeta mensaje-tutor">“{{ datos.mensaje }}”</p>
       <div v-if="datos.salud.length" class="tarjeta salud">
@@ -94,7 +94,7 @@ onMounted(async () => {
       </div>
 
       <div v-if="datos.telefono" class="botones">
-        <a class="boton" :href="`tel:${datos.telefono}`">📞 Llamar a mi familia</a>
+        <a class="boton" :href="`tel:${datos.telefono}`"><Icono nombre="phone" /> Llamar a mi familia</a>
         <a class="boton secundario" :href="linkWhatsapp(datos.telefono, `Hola, encontré a ${datos.mascota.nombre} (escaneé su chapita de Vete).`)" target="_blank" rel="noopener">
           WhatsApp
         </a>
@@ -119,7 +119,7 @@ onMounted(async () => {
             </label>
           </div>
           <button class="boton secundario" type="button" :disabled="ubicando" @click="compartirUbicacion">
-            {{ ubicando ? 'Ubicando…' : ubicacion ? '✓ Ubicación lista (tocá para quitarla)' : '📍 Compartir dónde estoy' }}
+            <Icono nombre="map-pin" /> {{ ubicando ? 'Ubicando…' : ubicacion ? '✓ Ubicación lista (tocá para quitarla)' : 'Compartir dónde estoy' }}
           </button>
           <p v-if="errorEnvio" class="mensaje error">{{ errorEnvio }}</p>
           <button class="boton" type="submit" :disabled="enviando">{{ enviando ? 'Enviando…' : 'Enviar aviso' }}</button>

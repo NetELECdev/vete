@@ -28,7 +28,7 @@ onMounted(cargar)
 <template>
   <div v-if="lista.length" class="tarjeta pendientes">
     <button class="cabecera" type="button" @click="abierto = !abierto">
-      <span>⭐ Tutores para calificar <span class="contador">{{ lista.length }}</span></span>
+      <span><Icono nombre="star" /> Tutores para calificar <span class="contador">{{ lista.length }}</span></span>
       <span aria-hidden="true">{{ abierto ? '▲' : '▼' }}</span>
     </button>
     <template v-if="abierto">

@@ -20,7 +20,7 @@ function pintar() {
     if (l.lat == null || l.lng == null) continue
     const p: [number, number] = [l.lat, l.lng]
     puntos.push(p)
-    const icono = L.divIcon({ html: `<span>${ICONO_LUGAR[l.categoria] ?? '📍'}</span>`, className: 'pin-lugar', iconSize: [32, 32], iconAnchor: [16, 16] })
+    const icono = L.divIcon({ html: `<span>${svgIcono(ICONO_LUGAR[l.categoria] ?? 'map-pin', 18)}</span>`, className: 'pin-lugar', iconSize: [32, 32], iconAnchor: [16, 16] })
     L.marker(p, { icon: icono, title: l.nombre })
       .bindPopup(
         `<strong>${esc(l.nombre)}</strong><br><small>${esc(CATEGORIAS_LUGAR[l.categoria] ?? '')}</small>` +
@@ -74,7 +74,10 @@ onBeforeUnmount(() => {
   background: #fff;
   border: 2px solid #274e13;
   border-radius: 50%;
-  font-size: 1rem;
+  color: #274e13;
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.3);
+}
+:global(.pin-lugar span) {
+  display: flex;
 }
 </style>

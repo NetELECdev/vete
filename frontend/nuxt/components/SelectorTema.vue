@@ -13,7 +13,7 @@ const { modo, elegir } = useTema()
       :class="{ activa: modo === o.valor }"
       @click="elegir(o.valor)"
     >
-      <span aria-hidden="true">{{ o.icono }}</span>
+      <Icono :nombre="o.icono" tam="20" />
       {{ o.texto }}
     </button>
   </div>

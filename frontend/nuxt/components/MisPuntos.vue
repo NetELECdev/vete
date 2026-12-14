@@ -27,7 +27,7 @@ onMounted(async () => {
           </small>
           <small v-else>El comercio pausó su programa de puntos.</small>
         </span>
-        <strong class="numero">⭐ {{ s.saldo }}</strong>
+        <strong class="numero"><Icono nombre="star" /> {{ s.saldo }}</strong>
       </header>
       <button class="enlace" type="button" @click="abierto = abierto === s.negocio.id ? null : s.negocio.id">
         {{ abierto === s.negocio.id ? 'Ocultar movimientos' : 'Ver movimientos' }}

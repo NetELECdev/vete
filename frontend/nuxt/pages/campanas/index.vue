@@ -38,7 +38,7 @@ onMounted(buscar)
     <div class="tipos">
       <button type="button" :class="{ activa: !tipo }" @click="tipo = ''">Todas</button>
       <button v-for="(t, k) in TIPOS_CAMPANA" :key="k" type="button" :class="{ activa: tipo === k }" @click="tipo = k">
-        {{ ICONO_CAMPANA[k] }} {{ t }}
+        <Icono :nombre="ICONO_CAMPANA[k]" /> {{ t }}
       </button>
     </div>
     <p v-if="organiza" class="mensaje">Mostrando un solo organizador. <NuxtLink to="/campanas">Ver todas</NuxtLink></p>
@@ -49,7 +49,7 @@ onMounted(buscar)
 
     <NuxtLink v-for="c in lista ?? []" :key="c.id" :to="`/campanas/${c.id}`" class="tarjeta campana">
       <img v-if="c.foto" :src="c.foto" alt="" loading="lazy" />
-      <span v-else class="icono" aria-hidden="true">{{ ICONO_CAMPANA[c.tipo] }}</span>
+      <span v-else class="icono" aria-hidden="true"><Icono :nombre="ICONO_CAMPANA[c.tipo]" /></span>
       <span class="texto">
         <strong>{{ c.titulo }}</strong>
         <small>

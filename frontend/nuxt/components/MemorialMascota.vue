@@ -61,7 +61,7 @@ onMounted(async () => {
 
     <template v-if="estado?.fallecida_en">
       <div class="tarjeta recuerdo">
-        <span class="vela" aria-hidden="true">🕯️</span>
+        <span class="vela"><Icono nombre="candle" tam="40" :grosor="1.5" /></span>
         <strong>En memoria de {{ nombreMascota }}</strong>
         <small>Nos dejó el {{ fechaCorta(estado.fallecida_en) }}</small>
         <p v-if="estado.memorial?.mensaje">{{ estado.memorial.mensaje }}</p>

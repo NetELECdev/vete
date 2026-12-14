@@ -241,8 +241,8 @@ onMounted(cargar)
           }}{{ f.mascota.castrada ? ' · castrado/a' : '' }}{{ f.mascota.microchip ? ` · chip ${f.mascota.microchip}` : '' }}
         </p>
         <div class="accesos">
-          <NuxtLink class="boton secundario" :to="{ path: '/asistente', query: { mascota: id } }">💬 Preguntar al asistente</NuxtLink>
-          <NuxtLink class="boton secundario" :to="{ path: '/perdidas/publicar', query: { tipo: 'perdida', mascota: id } }">🔍 Se perdió</NuxtLink>
+          <NuxtLink class="boton secundario" :to="{ path: '/asistente', query: { mascota: id } }"><Icono nombre="message-circle" /> Preguntar al asistente</NuxtLink>
+          <NuxtLink class="boton secundario" :to="{ path: '/perdidas/publicar', query: { tipo: 'perdida', mascota: id } }"><Icono nombre="search" /> Se perdió</NuxtLink>
         </div>
       </header>
 
@@ -369,7 +369,7 @@ onMounted(cargar)
           </ul>
           <p v-if="a.proximo_control" class="mensaje"><b>Próximo control:</b> {{ fechaCorta(a.proximo_control) }}</p>
           <p v-for="x in f.adjuntos.filter((x) => x.atencion_id === a.id)" :key="x.id" class="adjunto">
-            📎 <a v-if="x.url" :href="x.url" target="_blank" rel="noopener noreferrer">{{ x.nombre }}</a><span v-else>{{ x.nombre }}</span>
+            <Icono nombre="paperclip" /> <a v-if="x.url" :href="x.url" target="_blank" rel="noopener noreferrer">{{ x.nombre }}</a><span v-else>{{ x.nombre }}</span>
           </p>
           <VisitaTutor
             :key="`${a.id}-${a.nota_tutor ?? ''}-${JSON.stringify(a.pagado ?? {})}`"

@@ -67,12 +67,12 @@ onMounted(() => {
     <div class="grilla">
       <article v-for="r in items ?? []" :key="r.id" class="tarjeta recuerdo">
         <img v-if="r.foto" :src="r.foto" alt="" loading="lazy" />
-        <span v-else class="sin" aria-hidden="true">{{ ICONO_ESPECIE[r.especie] ?? '🐾' }}</span>
+        <span v-else class="sin" aria-hidden="true"><Icono :nombre="ICONO_ESPECIE[r.especie] ?? 'paw'" /></span>
         <strong>{{ r.nombre }}</strong>
         <small>{{ r.nacio ? `${r.nacio} – ` : '' }}{{ r.fallecida_en.slice(0, 4) }}{{ r.raza ? ` · ${r.raza}` : '' }}</small>
         <p v-if="r.mensaje">{{ r.mensaje }}</p>
         <button class="boton secundario vela" type="button" :disabled="encendidas.has(r.id)" @click="vela(r)">
-          🕯️ {{ r.velas }}{{ encendidas.has(r.id) ? ' · encendiste una' : '' }}
+          <Icono nombre="candle" /> {{ r.velas }}{{ encendidas.has(r.id) ? ' · encendiste una' : '' }}
         </button>
       </article>
     </div>

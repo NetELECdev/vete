@@ -77,7 +77,7 @@ onMounted(() => {
     <template v-else>
       <p v-if="c.organiza?.es_prueba" class="tarjeta aviso-prueba">Campaña de prueba: es ficticia, no hace falta donar ni llevar nada.</p>
       <img v-if="c.foto" :src="c.foto" alt="" class="portada" />
-      <h1>{{ ICONO_CAMPANA[c.tipo] }} {{ c.titulo }}</h1>
+      <h1><Icono :nombre="ICONO_CAMPANA[c.tipo]" /> {{ c.titulo }}</h1>
       <p class="resumen">
         {{ TIPOS_CAMPANA[c.tipo] }} · organiza <NuxtLink :to="`/p/${c.organiza?.id}`">{{ c.organiza?.nombre }}</NuxtLink>
         <template v-if="c.hasta"> · hasta el {{ fechaCorta(c.hasta) }}</template>

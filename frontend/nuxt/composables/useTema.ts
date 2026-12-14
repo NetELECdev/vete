@@ -46,7 +46,7 @@ export function useTema() {
 }
 
 export const OPCIONES_TEMA: { valor: ModoTema; icono: string; texto: string }[] = [
-  { valor: 'auto', icono: '🌓', texto: 'Automático (como el celular)' },
-  { valor: 'claro', icono: '☀️', texto: 'Claro' },
-  { valor: 'oscuro', icono: '🌙', texto: 'Oscuro' },
+  { valor: 'auto', icono: 'sun-moon', texto: 'Automático (como el celular)' },
+  { valor: 'claro', icono: 'sun', texto: 'Claro' },
+  { valor: 'oscuro', icono: 'moon', texto: 'Oscuro' },
 ]

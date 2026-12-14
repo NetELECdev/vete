@@ -4,7 +4,7 @@ const emit = defineEmits<{ cambiada: [] }>()
 const { cambiarFoto } = useArchivos()
 const subiendo = ref(false)
 const error = ref('')
-const icono: Record<string, string> = { perro: '🐶', gato: '🐱', ave: '🐦', conejo: '🐰', roedor: '🐹', reptil: '🦎', otro: '🐾' }
+const icono: Record<string, string> = { perro: 'dog', gato: 'cat', ave: 'feather', conejo: 'carrot', roedor: 'cheese', reptil: 'dragon', otro: 'paw' }
 
 async function elegir(e: Event) {
   const input = e.target as HTMLInputElement
@@ -28,7 +28,7 @@ async function elegir(e: Event) {
   <div class="foto-mascota">
     <label :class="['marco', { editable }]">
       <img v-if="foto" :src="foto" alt="" />
-      <span v-else aria-hidden="true">{{ icono[especie] ?? '🐾' }}</span>
+      <span v-else aria-hidden="true"><Icono :nombre="icono[especie] ?? 'paw'" /></span>
       <input v-if="editable" type="file" accept="image/jpeg,image/png,image/webp" :disabled="subiendo" @change="elegir" />
       <small v-if="editable" class="cambiar">{{ subiendo ? 'Subiendo…' : foto ? 'Cambiar' : 'Agregar foto' }}</small>
     </label>

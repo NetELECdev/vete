@@ -62,7 +62,7 @@ function enviar() {
     <label class="campo">
       Tipo de lugar
       <select v-model="f.categoria">
-        <option v-for="(t, k) in CATEGORIAS_LUGAR" :key="k" :value="k">{{ ICONO_LUGAR[k] }} {{ t }}</option>
+        <option v-for="(t, k) in CATEGORIAS_LUGAR" :key="k" :value="k">{{ t }}</option>
       </select>
     </label>
     <fieldset class="campo especies">
@@ -98,7 +98,7 @@ function enviar() {
         <MapaPerdidas elegir :punto="punto" alto="260px" @elegir="punto = $event" />
       </ClientOnly>
       <div class="botones">
-        <button class="boton secundario" type="button" :disabled="ubicando" @click="miUbicacion">{{ ubicando ? 'Ubicando…' : '📍 Estoy ahí' }}</button>
+        <button class="boton secundario" type="button" :disabled="ubicando" @click="miUbicacion"><Icono nombre="map-pin" /> {{ ubicando ? 'Ubicando…' : 'Estoy ahí' }}</button>
         <button v-if="punto" class="enlace" type="button" @click="punto = null">Quitar el punto</button>
       </div>
     </div>

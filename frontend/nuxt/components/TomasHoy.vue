@@ -40,7 +40,7 @@ const atrasada = (t: Toma) => !t.registro && new Date(t.programado_para).getTime
     <div v-for="t in props.tomas" :key="t.cuidado_id + t.programado_para" class="toma" :data-estado="t.registro ? (t.registro.omitido ? 'omitida' : 'hecha') : atrasada(t) ? 'atrasada' : 'pendiente'">
       <span class="hora">{{ t.hora }}</span>
       <span class="que">
-        {{ ICONO_CUIDADO[t.tipo] }} <strong>{{ t.nombre }}</strong>{{ t.detalle ? ` · ${t.detalle}` : '' }}
+        <Icono :nombre="ICONO_CUIDADO[t.tipo]" /> <strong>{{ t.nombre }}</strong>{{ t.detalle ? ` · ${t.detalle}` : '' }}
         <small v-if="conMascota && t.mascota">{{ t.mascota }}</small>
       </span>
       <template v-if="t.registro">

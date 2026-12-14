@@ -25,49 +25,49 @@ const GRUPOS: { titulo: string; accesos: Acceso[] }[] = [
   {
     titulo: 'Salud',
     accesos: [
-      { icono: '🩺', texto: 'Veterinarias', a: '/explorar?tipo=veterinaria' },
-      { icono: '📋', texto: 'Historia y vacunas', a: '/inicio' },
-      { icono: '🔬', texto: 'Especialistas', a: '/explorar?tipo=especialista' },
-      { icono: '🚑', texto: 'Primeros auxilios', a: '/guias' },
+      { icono: 'stethoscope', texto: 'Veterinarias', a: '/explorar?tipo=veterinaria' },
+      { icono: 'clipboard-heart', texto: 'Historia y vacunas', a: '/inicio' },
+      { icono: 'microscope', texto: 'Especialistas', a: '/explorar?tipo=especialista' },
+      { icono: 'first-aid-kit', texto: 'Primeros auxilios', a: '/guias' },
     ],
   },
   {
     titulo: 'Cuidado',
     accesos: [
-      { icono: '🦮', texto: 'Paseos y guarderías', a: '/explorar?tipo=cuidadores' },
-      { icono: '✂️', texto: 'Peluquería', a: '/explorar?tipo=peluqueria' },
-      { icono: '🎓', texto: 'Adiestradores', a: '/explorar?tipo=adiestrador' },
-      { icono: '🛒', texto: 'Pet shops', a: '/explorar?tipo=petshop' },
-      { icono: '🥣', texto: 'Comparar alimentos', a: '/alimentos' },
+      { icono: 'dog', texto: 'Paseos y guarderías', a: '/explorar?tipo=cuidadores' },
+      { icono: 'scissors', texto: 'Peluquería', a: '/explorar?tipo=peluqueria' },
+      { icono: 'school', texto: 'Adiestradores', a: '/explorar?tipo=adiestrador' },
+      { icono: 'shopping-cart', texto: 'Pet shops', a: '/explorar?tipo=petshop' },
+      { icono: 'bowl', texto: 'Comparar alimentos', a: '/alimentos' },
     ],
   },
   {
     titulo: 'Comunidad',
     accesos: [
-      { icono: '🔍', texto: 'Perdidas y encontradas', a: '/perdidas' },
-      { icono: '🏡', texto: 'Adoptar', a: '/adopciones' },
-      { icono: '🤝', texto: 'Campañas', a: '/campanas' },
-      { icono: '🐾', texto: 'Refugios', a: '/explorar?tipo=refugio' },
-      { icono: '🕯️', texto: 'Memorial', a: '/memorial' },
+      { icono: 'search', texto: 'Perdidas y encontradas', a: '/perdidas' },
+      { icono: 'home-heart', texto: 'Adoptar', a: '/adopciones' },
+      { icono: 'heart-handshake', texto: 'Campañas', a: '/campanas' },
+      { icono: 'paw', texto: 'Refugios', a: '/explorar?tipo=refugio' },
+      { icono: 'candle', texto: 'Memorial', a: '/memorial' },
     ],
   },
   {
     titulo: 'Descubrí',
     accesos: [
-      { icono: '🌳', texto: 'Lugares pet friendly', a: '/lugares' },
-      { icono: '💬', texto: 'Asistente', a: '/asistente' },
-      { icono: '📚', texto: 'Consejos', a: '/aprender?tipo=consejo' },
-      { icono: '🏅', texto: 'Programas', a: '/aprender?tipo=programa' },
-      { icono: '🏪', texto: 'Sumá tu negocio', a: '/negocio/nuevo' },
+      { icono: 'trees', texto: 'Lugares pet friendly', a: '/lugares' },
+      { icono: 'message-circle', texto: 'Asistente', a: '/asistente' },
+      { icono: 'book', texto: 'Consejos', a: '/aprender?tipo=consejo' },
+      { icono: 'medal', texto: 'Programas', a: '/aprender?tipo=programa' },
+      { icono: 'building-store', texto: 'Sumá tu negocio', a: '/negocio/nuevo' },
     ],
   },
 ]
 
 const DESTACADOS = [
-  { icono: '🩺', titulo: 'Pedir turno', texto: 'Veterinarias cerca', a: '/explorar?tipo=veterinaria' },
-  { icono: '🦮', titulo: 'Paseos y guarderías', texto: 'Cuidadores de confianza', a: '/explorar?tipo=cuidadores' },
-  { icono: '🔍', titulo: 'Perdidas', texto: 'Y encontradas', a: '/perdidas' },
-  { icono: '🏡', titulo: 'Adoptar', texto: 'Refugios y rescatistas', a: '/adopciones' },
+  { icono: 'stethoscope', titulo: 'Pedir turno', texto: 'Veterinarias cerca', a: '/explorar?tipo=veterinaria' },
+  { icono: 'dog', titulo: 'Paseos y guarderías', texto: 'Cuidadores de confianza', a: '/explorar?tipo=cuidadores' },
+  { icono: 'search', titulo: 'Perdidas', texto: 'Y encontradas', a: '/perdidas' },
+  { icono: 'home-heart', titulo: 'Adoptar', texto: 'Refugios y rescatistas', a: '/adopciones' },
 ]
 
 const api = useApi()
@@ -102,10 +102,10 @@ onMounted(async () => {
 <template>
   <main class="pagina inicio">
     <section class="hero">
-      <p v-if="sesion.yo.value?.usuario.nombre" class="saludo">Hola, {{ sesion.yo.value.usuario.nombre }} 👋</p>
+      <p v-if="sesion.yo.value?.usuario.nombre" class="saludo">Hola, {{ sesion.yo.value.usuario.nombre }}</p>
       <h1>¿Qué necesita hoy tu mascota?</h1>
       <form class="pregunta" role="search" @submit.prevent="preguntar">
-        <span aria-hidden="true">💬</span>
+        <Icono nombre="message-circle" tam="20" class="pregunta-icono" />
         <input v-model="pregunta" type="text" maxlength="300" placeholder="Preguntale algo al asistente de Vete" aria-label="Pregunta para el asistente" />
         <button class="boton" type="submit">Preguntar</button>
       </form>
@@ -113,7 +113,7 @@ onMounted(async () => {
 
     <nav class="destacados" aria-label="Lo más usado">
       <NuxtLink v-for="(d, i) in DESTACADOS" :key="d.a" :to="d.a" :class="['tile', `tile-${i + 1}`]">
-        <span class="tile-icono" aria-hidden="true">{{ d.icono }}</span>
+        <span class="tile-icono"><Icono :nombre="d.icono" tam="26" /></span>
         <strong>{{ d.titulo }}</strong>
         <small>{{ d.texto }}</small>
       </NuxtLink>
@@ -121,7 +121,7 @@ onMounted(async () => {
 
     <section v-if="conSesion && mascotas" class="mascotas">
       <NuxtLink v-if="!mascotas.length" to="/inicio" class="tarjeta primera">
-        <span class="grande" aria-hidden="true">🐶</span>
+        <span class="grande"><Icono nombre="dog" tam="30" /></span>
         <span>
           <strong>Sumá a tu primera mascota</strong>
           <small>Guardá sus vacunas, pesos y turnos en un solo lugar.</small>
@@ -132,7 +132,7 @@ onMounted(async () => {
         <div class="carrusel">
           <NuxtLink v-for="m in mascotas" :key="m.id" :to="`/mascota/${m.id}`" class="mascota">
             <img v-if="m.foto" :src="m.foto" alt="" />
-            <span v-else class="avatar" aria-hidden="true">{{ ICONO_ESPECIE[m.especie] ?? '🐾' }}</span>
+            <span v-else class="avatar" aria-hidden="true"><Icono :nombre="ICONO_ESPECIE[m.especie] ?? 'paw'" /></span>
             {{ m.nombre }}
           </NuxtLink>
           <NuxtLink to="/inicio" class="mascota">
@@ -143,7 +143,7 @@ onMounted(async () => {
       </template>
     </section>
     <NuxtLink v-else-if="montado && !conSesion" to="/ingresar?modo=registro" class="tarjeta primera">
-      <span class="grande" aria-hidden="true">🐾</span>
+      <span class="grande"><Icono nombre="paw" tam="30" /></span>
       <span>
         <strong>Creá tu cuenta gratis</strong>
         <small>Para pedir turnos, guardar la libreta sanitaria y recibir recordatorios.</small>
@@ -154,7 +154,7 @@ onMounted(async () => {
       <h2>{{ g.titulo }}</h2>
       <div class="grilla">
         <NuxtLink v-for="a in g.accesos" :key="a.a" :to="a.a" class="acceso">
-          <span class="icono" aria-hidden="true">{{ a.icono }}</span>
+          <span class="icono"><Icono :nombre="a.icono" tam="26" /></span>
           {{ a.texto }}
         </NuxtLink>
       </div>
@@ -206,8 +206,21 @@ onMounted(async () => {
   opacity: 0.85;
 }
 .tile-icono {
-  font-size: 1.9rem;
-  margin-bottom: 0.35rem;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 0.4rem;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.14);
+}
+.tile-2 .tile-icono {
+  background: rgb(0 0 0 / 0.07);
+}
+.tile-3 .tile-icono,
+.tile-4 .tile-icono {
+  background: var(--bg);
+  color: var(--marca);
 }
 .tile-1 {
   background: var(--tile-1-bg);
@@ -249,6 +262,9 @@ onMounted(async () => {
   background: transparent;
   border: none;
   outline: none;
+}
+.pregunta-icono {
+  color: var(--marca);
 }
 .pregunta .boton {
   border-radius: 999px;
@@ -336,7 +352,7 @@ h2 {
   width: 56px;
   height: 56px;
   border-radius: var(--radio-icono);
-  font-size: 1.6rem;
+  color: var(--marca);
   background: var(--superficie);
   border: 1px solid var(--borde);
   box-shadow: var(--sombra);

@@ -42,13 +42,13 @@ export const CATEGORIAS_LUGAR: Record<string, string> = {
 }
 
 export const ICONO_LUGAR: Record<string, string> = {
-  gastronomia: '☕',
-  alojamiento: '🛏️',
-  plaza_parque: '🌳',
-  playa_rio: '🏖️',
-  comercio: '🛍️',
-  transporte: '🚌',
-  otro: '📍',
+  gastronomia: 'coffee',
+  alojamiento: 'bed',
+  plaza_parque: 'trees',
+  playa_rio: 'beach',
+  comercio: 'shopping-bag',
+  transporte: 'bus',
+  otro: 'map-pin',
 }
 
 export const ESPECIES_LUGAR: Record<string, string> = { perro: 'Perros', gato: 'Gatos', otro: 'Otras mascotas' }

@@ -185,7 +185,7 @@ onMounted(cargar)
         <h3>Plan</h3>
         <article v-for="c in datos.cuidados" :key="c.id" class="tarjeta plan">
           <div>
-            <strong>{{ ICONO_CUIDADO[c.tipo] }} {{ c.nombre }}</strong>{{ c.detalle ? ` · ${c.detalle}` : '' }}
+            <strong><Icono :nombre="ICONO_CUIDADO[c.tipo]" /> {{ c.nombre }}</strong>{{ c.detalle ? ` · ${c.detalle}` : '' }}
             <small>{{ frecuencia(c) }}{{ c.avisar ? '' : ' · sin avisos' }}</small>
           </div>
           <button v-if="!soloLectura" class="enlace" type="button" @click="abrir(c)">Editar</button>

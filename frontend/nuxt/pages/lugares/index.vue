@@ -79,7 +79,7 @@ onMounted(() => {
     <div class="chips" role="tablist">
       <button type="button" :class="{ activa: !categoria }" @click="categoria = ''">Todos</button>
       <button v-for="(t, k) in CATEGORIAS_LUGAR" :key="k" type="button" :class="{ activa: categoria === k }" @click="categoria = k">
-        {{ ICONO_LUGAR[k] }} {{ t }}
+        <Icono :nombre="ICONO_LUGAR[k]" /> {{ t }}
       </button>
     </div>
 
@@ -105,7 +105,7 @@ onMounted(() => {
         </select>
       </label>
       <button class="boton secundario" type="button" :disabled="ubicando" @click="cercaMio">
-        {{ ubicando ? 'Ubicando…' : ubicacion ? 'Quitar ubicación' : '📍 Cerca mío' }}
+        <Icono nombre="map-pin" /> {{ ubicando ? 'Ubicando…' : ubicacion ? 'Quitar ubicación' : 'Cerca mío' }}
       </button>
       <div class="vista">
         <button type="button" :class="{ activa: vista === 'lista' }" @click="vista = 'lista'">Lista</button>
@@ -122,7 +122,7 @@ onMounted(() => {
     </ClientOnly>
     <template v-else>
       <NuxtLink v-for="l in lista ?? []" :key="l.id" :to="`/lugares/${l.id}`" class="tarjeta item">
-        <span class="icono" aria-hidden="true">{{ ICONO_LUGAR[l.categoria] ?? '📍' }}</span>
+        <span class="icono" aria-hidden="true"><Icono :nombre="ICONO_LUGAR[l.categoria] ?? 'map-pin'" /></span>
         <span class="texto">
           <strong>{{ l.nombre }}</strong>
           <small>
@@ -131,8 +131,8 @@ onMounted(() => {
           <small v-if="l.condiciones" class="suave">{{ l.condiciones }}</small>
           <small class="suave">
             {{ l.especies.map((e) => ESPECIES_LUGAR[e]).join(', ') }}
-            <template v-if="l.confirman"> · 👍 {{ l.confirman }} lo confirma{{ l.confirman === 1 ? '' : 'n' }}</template>
-            <template v-if="l.niegan"> · ⚠️ {{ l.niegan }} dice{{ l.niegan === 1 ? '' : 'n' }} que ya no</template>
+            <template v-if="l.confirman"> · <Icono nombre="thumb-up" /> {{ l.confirman }} lo confirma{{ l.confirman === 1 ? '' : 'n' }}</template>
+            <template v-if="l.niegan"> · <Icono nombre="alert-triangle" /> {{ l.niegan }} dice{{ l.niegan === 1 ? '' : 'n' }} que ya no</template>
           </small>
           <small v-if="l.es_prueba" class="suave">Lugar de prueba</small>
         </span>

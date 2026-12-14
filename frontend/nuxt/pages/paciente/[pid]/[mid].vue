@@ -235,7 +235,7 @@ onMounted(cargar)
           </ul>
           <p v-if="a.proximo_control" class="mensaje"><b>Próximo control:</b> {{ fecha(a.proximo_control) }}</p>
           <p v-for="x in h.adjuntos.filter((x) => x.atencion_id === a.id)" :key="x.id" class="adjunto">
-            📎 <a v-if="x.url" :href="x.url" target="_blank" rel="noopener noreferrer">{{ x.nombre }}</a><span v-else>{{ x.nombre }}</span>
+            <Icono nombre="paperclip" /> <a v-if="x.url" :href="x.url" target="_blank" rel="noopener noreferrer">{{ x.nombre }}</a><span v-else>{{ x.nombre }}</span>
           </p>
         </article>
       </section>

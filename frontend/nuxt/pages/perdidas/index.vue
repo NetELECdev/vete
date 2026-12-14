@@ -99,7 +99,7 @@ onMounted(() => {
         </select>
       </label>
       <button class="boton secundario" type="button" :disabled="ubicando" @click="cercaMio">
-        {{ ubicando ? 'Ubicando…' : ubicacion ? 'Quitar ubicación' : '📍 Cerca mío' }}
+        <Icono nombre="map-pin" /> {{ ubicando ? 'Ubicando…' : ubicacion ? 'Quitar ubicación' : 'Cerca mío' }}
       </button>
       <div class="vista">
         <button type="button" :class="{ activa: vista === 'lista' }" @click="vista = 'lista'">Lista</button>
@@ -118,7 +118,7 @@ onMounted(() => {
     <template v-else>
       <NuxtLink v-for="a in lista ?? []" :key="a.id" :to="`/perdidas/${a.id}`" class="tarjeta item">
         <img v-if="a.fotos[0]" :src="a.fotos[0]" alt="" loading="lazy" />
-        <span v-else class="icono" aria-hidden="true">{{ ICONO_ESPECIE[a.especie] ?? '🐾' }}</span>
+        <span v-else class="icono" aria-hidden="true"><Icono :nombre="ICONO_ESPECIE[a.especie] ?? 'paw'" /></span>
         <span class="texto">
           <span class="etiqueta" :data-tipo="a.tipo">{{ TIPOS_AVISO[a.tipo] }}</span>
           <strong>{{ tituloAviso(a) }}</strong>

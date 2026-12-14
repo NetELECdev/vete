@@ -42,10 +42,10 @@ onMounted(() => {
     <p class="mensaje subtitulo">Consejos, novedades y programas de adiestramiento paso a paso. No reemplazan la consulta veterinaria.</p>
 
     <NuxtLink to="/guias" class="tarjeta urgencia">
-      🚑 <span><strong>Primeros auxilios</strong><small>Qué hacer ante una urgencia mientras llegás a la veterinaria.</small></span>
+      <Icono nombre="first-aid-kit" tam="28" /> <span><strong>Primeros auxilios</strong><small>Qué hacer ante una urgencia mientras llegás a la veterinaria.</small></span>
     </NuxtLink>
     <NuxtLink to="/asistente" class="tarjeta urgencia asistente">
-      💬 <span><strong>Asistente de cuidados</strong><small>Preguntá sobre alimentación, paseos, comportamiento y cuidados del día a día.</small></span>
+      <Icono nombre="message-circle" tam="28" /> <span><strong>Asistente de cuidados</strong><small>Preguntá sobre alimentación, paseos, comportamiento y cuidados del día a día.</small></span>
     </NuxtLink>
 
     <div class="tarjeta fila filtros">
@@ -79,7 +79,7 @@ onMounted(() => {
 
     <NuxtLink v-for="c in lista ?? []" :key="c.id" :to="`/aprender/${c.id}`" class="tarjeta item">
       <img v-if="c.foto" :src="c.foto" alt="" loading="lazy" />
-      <span v-else class="icono" aria-hidden="true">{{ ICONO_CONTENIDO[c.tipo] }}</span>
+      <span v-else class="icono" aria-hidden="true"><Icono :nombre="ICONO_CONTENIDO[c.tipo]" /></span>
       <span class="texto">
         <strong>{{ c.titulo }}</strong>
         <small>

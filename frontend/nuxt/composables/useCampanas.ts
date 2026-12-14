@@ -50,12 +50,12 @@ export const TIPOS_CAMPANA: Record<string, string> = {
 }
 
 export const ICONO_CAMPANA: Record<string, string> = {
-  dinero: '💛',
-  insumos: '📦',
-  voluntariado: '🙋',
-  castracion: '✂️',
-  vacunacion: '💉',
-  otro: '📣',
+  dinero: 'heart',
+  insumos: 'package',
+  voluntariado: 'hand-stop',
+  castracion: 'scissors',
+  vacunacion: 'vaccine',
+  otro: 'speakerphone',
 }
 
 export const ESTADOS_APORTE: Record<string, string> = {

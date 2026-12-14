@@ -191,7 +191,7 @@ export const TIPOS_CUIDADO: Record<string, string> = {
   otro: 'Otro',
 }
 
-export const ICONO_CUIDADO: Record<string, string> = { medicacion: '💊', comida: '🍽️', higiene: '🛁', otro: '📌' }
+export const ICONO_CUIDADO: Record<string, string> = { medicacion: 'pill', comida: 'tools-kitchen-2', higiene: 'bath', otro: 'pin' }
 
 export interface Toma {
   cuidado_id: string

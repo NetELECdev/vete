@@ -30,8 +30,8 @@ onMounted(async () => {
     </p>
     <div v-for="l in lista ?? []" :key="l.id" class="tarjeta lugar">
       <span>
-        <NuxtLink v-if="l.estado === 'aprobado'" :to="`/lugares/${l.id}`"><strong>{{ ICONO_LUGAR[l.categoria] }} {{ l.nombre }}</strong></NuxtLink>
-        <strong v-else>{{ ICONO_LUGAR[l.categoria] }} {{ l.nombre }}</strong>
+        <NuxtLink v-if="l.estado === 'aprobado'" :to="`/lugares/${l.id}`"><strong><Icono :nombre="ICONO_LUGAR[l.categoria]" /> {{ l.nombre }}</strong></NuxtLink>
+        <strong v-else><Icono :nombre="ICONO_LUGAR[l.categoria]" /> {{ l.nombre }}</strong>
         <small>{{ l.localidad }} · {{ fechaCorta(l.creado_en) }}{{ l.motivo ? ` · ${l.motivo}` : '' }}</small>
       </span>
       <span class="etiqueta" :data-estado="ESTADOS[l.estado]?.[1]">{{ ESTADOS[l.estado]?.[0] }}</span>

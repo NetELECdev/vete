@@ -107,7 +107,7 @@ onMounted(() => {
           </select>
         </label>
         <button class="boton secundario cerca" type="button" :disabled="ubicando" @click="cercaMio">
-          {{ ubicando ? 'Buscando…' : ubicacion ? 'Quitar cercanía' : 'Cerca mío' }}
+          <Icono nombre="map-pin" /> {{ ubicando ? 'Buscando…' : ubicacion ? 'Quitar cercanía' : 'Cerca mío' }}
         </button>
       </div>
     </div>
@@ -130,7 +130,7 @@ onMounted(() => {
             <small v-if="p.resenas" class="estrellas-item">
               <Estrellas :valor="p.resenas.promedio" /> {{ String(p.resenas.promedio).replace('.', ',') }} ({{ p.resenas.cantidad }})
             </small>
-            <small v-if="p.responde_min != null" class="responde">⏱️ {{ textoRespuesta(p.responde_min) }}</small>
+            <small v-if="p.responde_min != null" class="responde"><Icono nombre="clock" /> {{ textoRespuesta(p.responde_min) }}</small>
           </div>
           <span class="lado">
             <span v-if="p.distancia_km !== null && p.distancia_km !== undefined" class="distancia">

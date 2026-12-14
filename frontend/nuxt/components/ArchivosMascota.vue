@@ -88,7 +88,7 @@ const tam = (b: number | null) => (!b ? '' : b < 1024 * 1024 ? `${Math.ceil(b / 
     <p v-if="!adjuntos.length" class="mensaje">Todavía no hay archivos.</p>
     <ul v-else class="lista">
       <li v-for="a in adjuntos" :key="a.id" class="tarjeta">
-        <span class="icono" aria-hidden="true">{{ a.mime === 'application/pdf' ? '📄' : '🖼️' }}</span>
+        <span class="icono"><Icono :nombre="a.mime === 'application/pdf' ? 'file-text' : 'photo'" /></span>
         <div>
           <a v-if="a.url" :href="a.url" target="_blank" rel="noopener noreferrer">{{ a.nombre }}</a>
           <span v-else>{{ a.nombre }}</span>

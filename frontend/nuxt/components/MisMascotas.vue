@@ -59,7 +59,7 @@ async function guardar(cuerpo: Record<string, unknown>) {
   }
 }
 
-const icono: Record<string, string> = { perro: '🐶', gato: '🐱', ave: '🐦', conejo: '🐰', roedor: '🐹', reptil: '🦎', otro: '🐾' }
+const icono: Record<string, string> = { perro: 'dog', gato: 'cat', ave: 'feather', conejo: 'carrot', roedor: 'cheese', reptil: 'dragon', otro: 'paw' }
 
 onMounted(cargar)
 </script>
@@ -82,27 +82,27 @@ onMounted(cargar)
             <span>{{ t.mascota?.nombre }} · {{ t.servicio?.nombre ?? 'Turno' }} · {{ t.negocio?.nombre }}</span>
           </NuxtLink>
           <NuxtLink v-if="['paseador', 'guarderia'].includes(t.negocio?.tipo ?? '')" class="chat" :to="`/paseo/${t.id}`">
-            📍 Ver paseo
+            <Icono nombre="map-pin" /> Ver paseo
           </NuxtLink>
           <NuxtLink v-if="['paseador', 'guarderia'].includes(t.negocio?.tipo ?? '')" class="chat" :to="`/chat/turno/${t.id}`">
-            💬 Mensajes<template v-if="noLeidos[`turno:${t.id}`]"> ({{ noLeidos[`turno:${t.id}`] }})</template>
+            <Icono nombre="message-circle" /> Mensajes<template v-if="noLeidos[`turno:${t.id}`]"> ({{ noLeidos[`turno:${t.id}`] }})</template>
           </NuxtLink>
         </div>
       </section>
 
       <NuxtLink v-for="m in mascotas" :key="m.id" :to="`/mascota/${m.id}`" class="tarjeta mascota">
         <img v-if="m.foto" class="miniatura" :src="m.foto" alt="" />
-        <span v-else class="icono" aria-hidden="true">{{ icono[m.especie] ?? '🐾' }}</span>
+        <span v-else class="icono" aria-hidden="true"><Icono :nombre="icono[m.especie] ?? 'paw'" /></span>
         <div>
           <strong>{{ m.nombre }}</strong>
           <small>{{ ESPECIES[m.especie] }}{{ m.raza ? ` · ${m.raza}` : '' }}{{ m.mi_rol !== 'titular' ? ' · compartida' : '' }}</small>
         </div>
       </NuxtLink>
       <details v-if="enMemoria.length" class="memoria">
-        <summary>🕯️ En memoria ({{ enMemoria.length }})</summary>
+        <summary><Icono nombre="candle" /> En memoria ({{ enMemoria.length }})</summary>
         <NuxtLink v-for="m in enMemoria" :key="m.id" :to="`/mascota/${m.id}?ver=memorial`" class="tarjeta mascota recordada">
           <img v-if="m.foto" class="miniatura" :src="m.foto" alt="" />
-          <span v-else class="icono" aria-hidden="true">{{ icono[m.especie] ?? '🐾' }}</span>
+          <span v-else class="icono" aria-hidden="true"><Icono :nombre="icono[m.especie] ?? 'paw'" /></span>
           <div>
             <strong>{{ m.nombre }}</strong>
             <small>{{ fechaCorta(m.fallecida_en) }}</small>

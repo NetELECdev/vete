@@ -51,7 +51,7 @@ onMounted(cargar)
         <li v-if="p.envio_costo > 0">Envío <span>{{ formatoPrecio(p.envio_costo) }}</span></li>
         <li class="total">Total <span>{{ formatoPrecio(p.total) }}</span></li>
       </ul>
-      <small v-if="p.puntos_ganados > 0" class="nota">⭐ Sumaste {{ p.puntos_ganados }} puntos con este pedido.</small>
+      <small v-if="p.puntos_ganados > 0" class="nota"><Icono nombre="star" /> Sumaste {{ p.puntos_ganados }} puntos con este pedido.</small>
       <small v-if="p.estado === 'cancelado' && p.puntos_usados > 0" class="nota">Te devolvimos los {{ p.puntos_usados }} puntos.</small>
       <small v-if="p.estado === 'cancelado'" class="nota">
         Cancelado {{ p.cancelado_por === 'cliente' ? 'por vos' : 'por el comercio' }}{{ p.motivo_cancelacion ? `: ${p.motivo_cancelacion}` : '' }}

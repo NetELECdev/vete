@@ -102,7 +102,7 @@ onMounted(cargar)
           Tutor: {{ e.tutor?.nombre || e.tutor?.email }}{{ e.tutor?.telefono ? ` · ${e.tutor.telefono}` : '' }}
         </small>
         <NuxtLink v-if="['pedida', 'confirmada', 'finalizada'].includes(e.estado)" class="chat" :to="`/chat/estadia/${e.id}`">
-          💬 Mensajes<template v-if="noLeidos[`estadia:${e.id}`]"> ({{ noLeidos[`estadia:${e.id}`] }} sin leer)</template>
+          <Icono nombre="message-circle" /> Mensajes<template v-if="noLeidos[`estadia:${e.id}`]"> ({{ noLeidos[`estadia:${e.id}`] }} sin leer)</template>
         </NuxtLink>
         <p v-if="e.notas" class="notas">"{{ e.notas }}"</p>
         <small v-if="e.respuesta" class="nota">Respuesta: {{ e.respuesta }}</small>

@@ -65,7 +65,7 @@ onMounted(async () => {
 
     <template v-else>
       <header class="cabecera">
-        <span class="icono" aria-hidden="true">{{ ICONO_LUGAR[lugar.categoria] ?? '📍' }}</span>
+        <span class="icono" aria-hidden="true"><Icono :nombre="ICONO_LUGAR[lugar.categoria] ?? 'map-pin'" /></span>
         <div>
           <h1>{{ lugar.nombre }}</h1>
           <p class="mensaje suave">{{ CATEGORIAS_LUGAR[lugar.categoria] }} · {{ [lugar.direccion, lugar.localidad, lugar.provincia].filter(Boolean).join(', ') }}</p>
@@ -79,8 +79,8 @@ onMounted(async () => {
         <p v-if="lugar.descripcion" class="descripcion">{{ lugar.descripcion }}</p>
         <p class="confirmaciones">
           <template v-if="lugar.confirman || lugar.niegan">
-            <span v-if="lugar.confirman">👍 {{ lugar.confirman }} {{ lugar.confirman === 1 ? 'persona confirmó' : 'personas confirmaron' }} que acepta mascotas</span>
-            <span v-if="lugar.niegan" class="alerta">⚠️ {{ lugar.niegan }} {{ lugar.niegan === 1 ? 'dice' : 'dicen' }} que ya no</span>
+            <span v-if="lugar.confirman"><Icono nombre="thumb-up" /> {{ lugar.confirman }} {{ lugar.confirman === 1 ? 'persona confirmó' : 'personas confirmaron' }} que acepta mascotas</span>
+            <span v-if="lugar.niegan" class="alerta"><Icono nombre="alert-triangle" /> {{ lugar.niegan }} {{ lugar.niegan === 1 ? 'dice' : 'dicen' }} que ya no</span>
             <small v-if="lugar.ultima_opinion">Última opinión: {{ fechaCorta(lugar.ultima_opinion) }}</small>
           </template>
           <small v-else>Todavía nadie lo confirmó. Antes de ir, consultá con el lugar.</small>
@@ -105,7 +105,7 @@ onMounted(async () => {
           <p class="mensaje"><NuxtLink :to="{ path: '/ingresar', query: { volver: `/lugares/${id}` } }">Ingresá</NuxtLink> para contar si sigue aceptando mascotas.</p>
         </template>
         <template v-else-if="mia && !editando">
-          <p class="mensaje">Dijiste que {{ mia.sigue ? 'sí acepta mascotas 👍' : 'ya no acepta mascotas ⚠️' }}{{ mia.comentario ? `: "${mia.comentario}"` : '.' }}</p>
+          <p class="mensaje">Dijiste que {{ mia.sigue ? 'sí acepta mascotas' : 'ya no acepta mascotas' }}{{ mia.comentario ? `: "${mia.comentario}"` : '.' }}</p>
           <button class="enlace" type="button" @click="editando = true">Cambiar mi opinión</button>
         </template>
         <template v-else>
@@ -114,8 +114,8 @@ onMounted(async () => {
             <input v-model="opinion.comentario" maxlength="300" placeholder="Ej.: nos dieron agua y un lugar a la sombra" />
           </label>
           <div class="botones">
-            <button class="boton" type="button" :disabled="guardando" @click="guardarOpinion(true)">👍 Sí, acepta mascotas</button>
-            <button class="boton secundario" type="button" :disabled="guardando" @click="guardarOpinion(false)">⚠️ Ya no las acepta</button>
+            <button class="boton" type="button" :disabled="guardando" @click="guardarOpinion(true)"><Icono nombre="thumb-up" /> Sí, acepta mascotas</button>
+            <button class="boton secundario" type="button" :disabled="guardando" @click="guardarOpinion(false)"><Icono nombre="alert-triangle" /> Ya no las acepta</button>
           </div>
         </template>
         <p v-if="error" class="mensaje error">{{ error }}</p>
@@ -124,7 +124,7 @@ onMounted(async () => {
       <section v-if="lugar.opiniones?.length" class="opiniones">
         <h2>Lo que cuenta la comunidad</h2>
         <article v-for="(o, i) in lugar.opiniones" :key="i" class="opinion">
-          <strong>{{ o.sigue ? '👍' : '⚠️' }} {{ o.autor }}</strong>
+          <strong><Icono :nombre="o.sigue ? 'thumb-up' : 'alert-triangle'" /> {{ o.autor }}</strong>
           <small>{{ fechaCorta(o.fecha) }}</small>
           <p v-if="o.comentario">{{ o.comentario }}</p>
         </article>

@@ -241,7 +241,7 @@ onMounted(cargar)
     <article v-for="c in lista ?? []" :key="c.id" class="tarjeta campana">
       <button class="resumen" type="button" @click="abrir(c)">
         <img v-if="c.foto" :src="c.foto" alt="" />
-        <span v-else class="icono" aria-hidden="true">{{ ICONO_CAMPANA[c.tipo] }}</span>
+        <span v-else class="icono" aria-hidden="true"><Icono :nombre="ICONO_CAMPANA[c.tipo]" /></span>
         <span class="texto">
           <strong>{{ c.titulo }}</strong>
           <small>

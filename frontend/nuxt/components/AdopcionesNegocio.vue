@@ -207,7 +207,7 @@ onMounted(cargar)
     <article v-for="a in lista ?? []" :key="a.id" class="tarjeta publicacion">
       <button class="resumen" type="button" @click="abrir(a.id)">
         <img v-if="a.fotos[0]" :src="a.fotos[0]" alt="" />
-        <span v-else class="sin-foto" aria-hidden="true">{{ ICONO_ESPECIE[a.especie] ?? '🐾' }}</span>
+        <span v-else class="sin-foto" aria-hidden="true"><Icono :nombre="ICONO_ESPECIE[a.especie] ?? 'paw'" /></span>
         <span class="texto">
           <strong>{{ a.nombre }}</strong>
           <small>{{ resumenAdopcion(a) }}</small>

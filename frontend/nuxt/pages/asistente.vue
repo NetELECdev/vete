@@ -126,7 +126,7 @@ onMounted(async () => {
     </p>
 
     <NuxtLink to="/guias" class="tarjeta urgencia">
-      🚑 <span><strong>¿Es una urgencia?</strong><small>Andá ya a una guardia veterinaria. Mirá los primeros auxilios mientras llegás.</small></span>
+      <Icono nombre="first-aid-kit" tam="28" /> <span><strong>¿Es una urgencia?</strong><small>Andá ya a una guardia veterinaria. Mirá los primeros auxilios mientras llegás.</small></span>
     </NuxtLink>
 
     <section v-if="!conSesion" class="tarjeta formulario">

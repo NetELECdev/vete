@@ -54,7 +54,7 @@ watch(vista, (v) => v === 'negocios' && cargar())
       <p v-else-if="!lista.length" class="mensaje">Los negocios todavía no escribieron contenidos.</p>
       <div v-for="c in lista ?? []" :key="c.id" class="tarjeta item">
         <span>
-          <strong>{{ ICONO_CONTENIDO[c.tipo] }} {{ c.titulo }}</strong>
+          <strong><Icono :nombre="ICONO_CONTENIDO[c.tipo]" /> {{ c.titulo }}</strong>
           <small>{{ c.autor?.nombre }} · {{ TIPOS_CONTENIDO[c.tipo] }} · {{ c.estado }}</small>
           <small v-if="c.oculto_motivo">Motivo: {{ c.oculto_motivo }}</small>
         </span>

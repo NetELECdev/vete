@@ -53,7 +53,7 @@ watch(
           title="Modo claro u oscuro"
           @click="menuTema = !menuTema"
         >
-          <span aria-hidden="true">{{ modo === 'auto' ? '🌓' : oscuro ? '🌙' : '☀️' }}</span>
+          <Icono :nombre="modo === 'auto' ? 'sun-moon' : oscuro ? 'moon' : 'sun'" tam="17" />
           <span class="tema-texto">{{ modo === 'auto' ? 'Auto' : oscuro ? 'Oscuro' : 'Claro' }}</span>
         </button>
         <div v-if="menuTema" class="menu-tema tarjeta">
@@ -65,12 +65,12 @@ watch(
     </header>
     <slot />
     <nav class="abajo" aria-label="Navegación principal">
-      <NuxtLink to="/" :class="{ activa: route.path === '/' }"><span aria-hidden="true">🏠</span>Inicio</NuxtLink>
-      <NuxtLink to="/explorar"><span aria-hidden="true">🔎</span>Explorar</NuxtLink>
-      <NuxtLink to="/adopciones"><span aria-hidden="true">🏡</span>Adoptar</NuxtLink>
-      <NuxtLink to="/aprender"><span aria-hidden="true">📚</span>Aprender</NuxtLink>
-      <NuxtLink v-if="conSesion" to="/inicio"><span aria-hidden="true">👤</span>Mi cuenta</NuxtLink>
-      <NuxtLink v-else to="/ingresar"><span aria-hidden="true">👤</span>Ingresar</NuxtLink>
+      <NuxtLink to="/" :class="{ activa: route.path === '/' }"><Icono nombre="home" tam="23" />Inicio</NuxtLink>
+      <NuxtLink to="/explorar"><Icono nombre="compass" tam="23" />Explorar</NuxtLink>
+      <NuxtLink to="/adopciones"><Icono nombre="home-heart" tam="23" />Adoptar</NuxtLink>
+      <NuxtLink to="/aprender"><Icono nombre="book" tam="23" />Aprender</NuxtLink>
+      <NuxtLink v-if="conSesion" to="/inicio"><Icono nombre="user" tam="23" />Mi cuenta</NuxtLink>
+      <NuxtLink v-else to="/ingresar"><Icono nombre="user" tam="23" />Ingresar</NuxtLink>
     </nav>
   </div>
 </template>
@@ -173,23 +173,16 @@ watch(
   .abajo a {
     display: grid;
     justify-items: center;
-    gap: 0.1rem;
+    gap: 0.15rem;
     font-size: 0.7rem;
     color: var(--texto-suave);
     text-decoration: none;
   }
-  .abajo a span {
-    font-size: 1.25rem;
-    filter: grayscale(0.6);
-  }
+
   .abajo a.router-link-active:not([href='/']),
   .abajo a.activa {
     color: var(--marca);
     font-weight: 700;
-  }
-  .abajo a.router-link-active:not([href='/']) span,
-  .abajo a.activa span {
-    filter: none;
   }
 }
 </style>

@@ -28,7 +28,7 @@ onMounted(async () => {
     <template v-else>
       <div class="arriba">
         <small v-if="carnet.vence_en">Este link vence el {{ fechaCorta(carnet.vence_en) }}.</small>
-        <button class="boton secundario" type="button" @click="imprimir">🖨️ Imprimir o PDF</button>
+        <button class="boton secundario" type="button" @click="imprimir"><Icono nombre="printer" /> Imprimir o PDF</button>
       </div>
       <CarnetVista :carnet="carnet" />
       <p class="mensaje nota">

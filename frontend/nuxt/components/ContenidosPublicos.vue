@@ -10,7 +10,7 @@ onMounted(async () => {
   <section v-if="lista.length">
     <h2>Escribió en Vete</h2>
     <NuxtLink v-for="c in lista.slice(0, 3)" :key="c.id" :to="`/aprender/${c.id}`" class="tarjeta item">
-      {{ ICONO_CONTENIDO[c.tipo] }} <strong>{{ c.titulo }}</strong>
+      <Icono :nombre="ICONO_CONTENIDO[c.tipo]" /> <strong>{{ c.titulo }}</strong>
     </NuxtLink>
     <NuxtLink v-if="lista.length > 3" :to="`/aprender?de=${prestadorId}`" class="mas">Ver los {{ lista.length }}</NuxtLink>
   </section>

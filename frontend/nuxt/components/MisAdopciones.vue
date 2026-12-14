@@ -44,7 +44,7 @@ onMounted(cargar)
     </p>
     <article v-for="s in lista ?? []" :key="s.id" class="tarjeta solicitud">
       <img v-if="s.adopcion?.fotos[0]" :src="s.adopcion.fotos[0]" alt="" />
-      <span v-else class="sin-foto" aria-hidden="true">{{ ICONO_ESPECIE[s.adopcion?.especie ?? ''] ?? '🐾' }}</span>
+      <span v-else class="sin-foto" aria-hidden="true"><Icono :nombre="ICONO_ESPECIE[s.adopcion?.especie ?? ''] ?? 'paw'" /></span>
       <div class="texto">
         <header>
           <NuxtLink :to="`/adopciones/${s.adopcion?.id}`"><strong>{{ s.adopcion?.nombre }}</strong></NuxtLink>

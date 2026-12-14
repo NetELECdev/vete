@@ -88,13 +88,13 @@ onMounted(cargar)
         <LugarForm :inicial="l" :guardando="guardando" :error="error" texto-boton="Guardar" @guardar="(d) => guardarEdicion(l.id, d)" @cancelar="editando = null" />
       </template>
       <template v-else>
-        <strong>{{ ICONO_LUGAR[l.categoria] }} {{ l.nombre }}</strong>
+        <strong><Icono :nombre="ICONO_LUGAR[l.categoria]" /> {{ l.nombre }}</strong>
         <small>{{ CATEGORIAS_LUGAR[l.categoria] }} · {{ [l.direccion, l.localidad, l.provincia].filter(Boolean).join(', ') }}</small>
         <small>Aceptan: {{ l.especies.map((e) => ESPECIES_LUGAR[e]).join(', ') }}{{ l.condiciones ? ` · ${l.condiciones}` : '' }}</small>
         <p v-if="l.descripcion">{{ l.descripcion }}</p>
         <small>
           Propuso: {{ l.autor?.nombre ?? '—' }}{{ l.autor?.email ? ` (${l.autor.email})` : '' }} · {{ fechaCorta(l.creado_en) }}
-          · {{ l.lat != null ? 'con ubicación' : 'sin ubicación' }} · 👍 {{ l.confirman }} ⚠️ {{ l.niegan }}
+          · {{ l.lat != null ? 'con ubicación' : 'sin ubicación' }} · <Icono nombre="thumb-up" /> {{ l.confirman }} <Icono nombre="alert-triangle" /> {{ l.niegan }}
         </small>
         <small v-if="l.motivo">Motivo: {{ l.motivo }}</small>
         <label v-if="estado !== 'rechazado' && estado !== 'oculto'" class="campo">

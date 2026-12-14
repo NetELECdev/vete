@@ -72,7 +72,7 @@ onMounted(buscar)
     <div class="grilla">
       <NuxtLink v-for="a in lista ?? []" :key="a.id" :to="`/adopciones/${a.id}`" class="tarjeta ficha">
         <img v-if="a.fotos[0]" :src="a.fotos[0]" :alt="a.nombre" loading="lazy" />
-        <span v-else class="sin-foto" aria-hidden="true">{{ ICONO_ESPECIE[a.especie] ?? '🐾' }}</span>
+        <span v-else class="sin-foto" aria-hidden="true"><Icono :nombre="ICONO_ESPECIE[a.especie] ?? 'paw'" /></span>
         <span class="texto">
           <strong>{{ a.nombre }}</strong>
           <small>{{ resumenAdopcion(a) }}</small>

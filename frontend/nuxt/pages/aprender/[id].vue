@@ -62,7 +62,7 @@ onMounted(() => {
       <p v-if="c.es_prueba" class="tarjeta aviso-prueba">Contenido de prueba: falta que lo revise un profesional antes de publicarse de verdad.</p>
       <img v-if="c.foto" :src="c.foto" alt="" class="portada" />
       <p class="meta">
-        {{ ICONO_CONTENIDO[c.tipo] }} {{ TIPOS_CONTENIDO[c.tipo] }} · {{ TEMAS[c.tema] ?? c.tema }}
+        <Icono :nombre="ICONO_CONTENIDO[c.tipo]" /> {{ TIPOS_CONTENIDO[c.tipo] }} · {{ TEMAS[c.tema] ?? c.tema }}
         <template v-if="c.especies.length"> · {{ c.especies.map((e) => ESPECIES[e] ?? e).join(', ') }}</template>
       </p>
       <h1>{{ c.titulo }}</h1>

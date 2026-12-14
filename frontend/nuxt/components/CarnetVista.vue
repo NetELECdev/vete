@@ -27,7 +27,7 @@ function quien(p: PreventivoCarnet) {
 
     <section class="identidad">
       <img v-if="m.foto" :src="m.foto" alt="" class="foto" />
-      <span v-else class="foto sin" aria-hidden="true">{{ ICONO_ESPECIE[m.especie] ?? '🐾' }}</span>
+      <span v-else class="foto sin" aria-hidden="true"><Icono :nombre="ICONO_ESPECIE[m.especie] ?? 'paw'" /></span>
       <div>
         <h2>{{ m.nombre }}</h2>
         <dl>

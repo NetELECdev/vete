@@ -221,7 +221,7 @@ onMounted(async () => {
           <MapaPerdidas elegir :punto="punto" alto="260px" @elegir="punto = $event" />
         </ClientOnly>
         <div class="botones">
-          <button class="boton secundario" type="button" :disabled="ubicando" @click="miUbicacion">{{ ubicando ? 'Ubicando…' : '📍 Usar mi ubicación' }}</button>
+          <button class="boton secundario" type="button" :disabled="ubicando" @click="miUbicacion"><Icono nombre="map-pin" /> {{ ubicando ? 'Ubicando…' : 'Usar mi ubicación' }}</button>
           <button v-if="punto" class="enlace" type="button" @click="punto = null">Quitar el punto</button>
         </div>
       </div>

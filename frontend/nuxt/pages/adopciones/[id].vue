@@ -64,7 +64,7 @@ onMounted(() => {
       </p>
       <div class="galeria">
         <img v-if="a.fotos.length" :src="a.fotos[fotoActual]" :alt="a.nombre" />
-        <span v-else class="sin-foto" aria-hidden="true">{{ ICONO_ESPECIE[a.especie] ?? '🐾' }}</span>
+        <span v-else class="sin-foto" aria-hidden="true"><Icono :nombre="ICONO_ESPECIE[a.especie] ?? 'paw'" /></span>
         <div v-if="a.fotos.length > 1" class="miniaturas">
           <button
             v-for="(src, i) in a.fotos"

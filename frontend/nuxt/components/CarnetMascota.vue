@@ -80,7 +80,7 @@ onMounted(cargar)
 
     <template v-if="carnet">
       <div class="botones">
-        <button class="boton" type="button" @click="imprimir">🖨️ Imprimir o guardar PDF</button>
+        <button class="boton" type="button" @click="imprimir"><Icono nombre="printer" /> Imprimir o guardar PDF</button>
       </div>
       <p class="mensaje nota">En la ventana de impresión elegí "Guardar como PDF" para tener el archivo.</p>
       <CarnetVista :carnet="carnet" />

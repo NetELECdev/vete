@@ -155,7 +155,7 @@ onBeforeUnmount(() => clearInterval(reloj))
 
       <p v-if="error" class="mensaje error">{{ error }}</p>
       <form v-if="chat.abierta" class="escribir" @submit.prevent="enviar()">
-        <button class="foto" type="button" :disabled="enviando" aria-label="Mandar foto" @click="entradaFoto?.click()">📷</button>
+        <button class="foto" type="button" :disabled="enviando" aria-label="Mandar foto" @click="entradaFoto?.click()"><Icono nombre="camera" tam="22" /></button>
         <input ref="entradaFoto" type="file" accept="image/jpeg,image/png,image/webp" hidden @change="elegirFoto" />
         <textarea v-model="texto" rows="1" maxlength="2000" placeholder="Escribí un mensaje" aria-label="Mensaje" @keydown="teclado" />
         <button class="boton" :disabled="enviando || !texto.trim()">Enviar</button>

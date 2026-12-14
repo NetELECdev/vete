@@ -218,7 +218,7 @@ onMounted(cargar)
       @click="editar(c)"
     >
       <span>
-        <strong>{{ ICONO_CONTENIDO[c.tipo] }} {{ c.titulo }}</strong>
+        <strong><Icono :nombre="ICONO_CONTENIDO[c.tipo]" /> {{ c.titulo }}</strong>
         <small>
           {{ TIPOS_CONTENIDO[c.tipo] }} · {{ TEMAS[c.tema] ?? c.tema }}
           <template v-if="c.tipo === 'programa'"> · {{ c.lecciones_total }} lecciones</template>

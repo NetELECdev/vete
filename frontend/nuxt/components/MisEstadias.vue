@@ -70,7 +70,7 @@ onMounted(cargar)
         </span>
       </header>
       <NuxtLink v-if="['pedida', 'confirmada', 'finalizada'].includes(e.estado)" class="chat" :to="`/chat/estadia/${e.id}`">
-        💬 Mensajes<template v-if="noLeidos[`estadia:${e.id}`]"> ({{ noLeidos[`estadia:${e.id}`] }} sin leer)</template>
+        <Icono nombre="message-circle" /> Mensajes<template v-if="noLeidos[`estadia:${e.id}`]"> ({{ noLeidos[`estadia:${e.id}`] }} sin leer)</template>
       </NuxtLink>
       <small v-if="e.respuesta" class="nota">Mensaje del lugar: "{{ e.respuesta }}"</small>
       <small v-if="e.estado === 'cancelada'" class="nota">Cancelada {{ e.cancelada_por === 'tutor' ? 'por vos' : 'por el lugar' }}.</small>

@@ -4,22 +4,22 @@ useHead({ title: 'Bienvenida · Vete' })
 
 const PASOS = [
   {
-    icono: '🐾',
+    icono: 'paw',
     titulo: 'Todo para tu mascota, en un solo lugar',
     texto: 'Veterinarias, paseadores, comercios y refugios cerca tuyo. Podés mirar todo sin crear una cuenta.',
   },
   {
-    icono: '🩺',
+    icono: 'stethoscope',
     titulo: 'Su salud, siempre a mano',
     texto: 'Pedí turnos online, guardá vacunas, pesos y recetas, y recibí recordatorios antes de cada dosis.',
   },
   {
-    icono: '🦮',
+    icono: 'dog',
     titulo: 'Cuidados del día a día',
     texto: 'Reservá paseos y guarderías, seguí el recorrido del paseo en el mapa y compartí la mascota con tu familia.',
   },
   {
-    icono: '🏡',
+    icono: 'home-heart',
     titulo: 'Una comunidad que ayuda',
     texto: 'Adoptá, sumate a campañas de refugios y aprendé con consejos y programas de adiestramiento.',
   },
@@ -61,7 +61,7 @@ onMounted(() => {
     </header>
 
     <section class="contenido" aria-live="polite">
-      <div class="ilustracion" aria-hidden="true">{{ PASOS[paso]!.icono }}</div>
+      <div class="ilustracion"><Icono :nombre="PASOS[paso]!.icono" tam="76" :grosor="1.5" /></div>
       <h1>{{ PASOS[paso]!.titulo }}</h1>
       <p>{{ PASOS[paso]!.texto }}</p>
     </section>
@@ -132,7 +132,7 @@ header {
   width: 160px;
   height: 160px;
   border-radius: 50%;
-  font-size: 5rem;
+  color: var(--tile-1-texto);
   background: var(--tile-1-bg);
   border: 4px solid var(--destacado);
   box-shadow: var(--sombra);

@@ -171,3 +171,13 @@
     display: none;
   }
 }
+
+/* Íconos (Tabler) dentro de círculos o recuadros: toman el color de la marca */
+.icono,
+.sin-foto,
+.foto.sin,
+.avatar,
+.grande,
+.vela {
+  color: var(--marca);
+}
