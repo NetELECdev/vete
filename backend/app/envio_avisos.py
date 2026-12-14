@@ -71,6 +71,9 @@ PIES = {
     "perdida_contacto": "Tu email no se le muestra a quien te escribió: respondele vos con los datos que dejó. Si ya apareció, marcá el aviso como resuelto desde Mi cuenta.",
     "perdida_reportada": "Podés ocultarlo o mantenerlo desde la página del aviso.",
     "placa_hallazgo": "Respondé cuanto antes. Si ya la tenés con vos, no hace falta que hagas nada más.",
+    "lugar_propuesto": "Aprobalo, rechazalo o corregí los datos desde Lugares pet friendly en el panel de administración.",
+    "lugar_aprobado": "Si ves que deja de aceptar mascotas, avisalo desde la ficha del lugar.",
+    "lugar_rechazado": "Podés proponer otros lugares cuando quieras.",
     "chat_mensaje": "Respondé desde Vete con el botón. Si llegan más mensajes seguidos, te avisamos una sola vez cada media hora.",
 }
 

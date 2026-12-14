@@ -46,3 +46,7 @@ El 20b_borrar también lo borra porque está marcado con es_prueba.
 ## Avisos de perdidas y encontradas de prueba (paso 33)
 
 `backend/sql/33b_perdidas_de_prueba.sql` crea dos avisos ficticios en General Alvear (un perro perdido, "Firulete (prueba)", y una gata encontrada), publicados por la cuenta admin, sin teléfono y marcados con `es_prueba`. Antes del lanzamiento, borralos con `33c_borrar_perdidas_de_prueba.sql`.
+
+## Lugares pet friendly de prueba (paso 35)
+
+`backend/sql/35b_lugares_de_prueba.sql` crea tres lugares ficticios en General Alvear (un café, una plaza y una hostería), ya publicados y marcados con `es_prueba`. Antes del lanzamiento, borralos con `35c_borrar_lugares_de_prueba.sql`.

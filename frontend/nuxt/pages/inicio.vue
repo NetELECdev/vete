@@ -50,6 +50,9 @@ const textoRol: Record<string, string> = {
       <h2 id="perdidas">Mis avisos de perdidas y encontradas</h2>
       <MisPerdidas />
 
+      <h2 id="lugares">Lugares pet friendly que sumé</h2>
+      <MisLugares />
+
       <h2 id="adopciones">Adopciones</h2>
       <MisAdopciones />
 
@@ -92,6 +95,7 @@ const textoRol: Record<string, string> = {
       </NuxtLink>
       <NuxtLink v-if="yo.usuario.rol === 'admin'" class="boton secundario" to="/admin/resenas">Revisar reseñas reportadas</NuxtLink>
       <NuxtLink v-if="yo.usuario.rol === 'admin'" class="boton secundario" to="/admin/contenidos">Contenidos de Aprender</NuxtLink>
+      <NuxtLink v-if="yo.usuario.rol === 'admin'" class="boton secundario" to="/admin/lugares">Lugares pet friendly</NuxtLink>
     </section>
     <p v-else class="mensaje">Cargando…</p>
   </main>

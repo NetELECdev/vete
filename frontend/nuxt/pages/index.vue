@@ -53,6 +53,7 @@ const GRUPOS: { titulo: string; accesos: Acceso[] }[] = [
   {
     titulo: 'Descubrí',
     accesos: [
+      { icono: '🌳', texto: 'Lugares pet friendly', a: '/lugares' },
       { icono: '💬', texto: 'Asistente', a: '/asistente' },
       { icono: '📚', texto: 'Consejos', a: '/aprender?tipo=consejo' },
       { icono: '🏅', texto: 'Programas', a: '/aprender?tipo=programa' },

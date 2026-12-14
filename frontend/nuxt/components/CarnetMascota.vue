@@ -111,7 +111,7 @@ onMounted(cargar)
         <input v-model="nuevo.incluir_contacto" type="checkbox" />
         Incluir el nombre y el teléfono del titular
       </label>
-      <button class="boton secundario" type="button" :disabled="creando" @click="crear">{{ creando ? 'Creando…' : 'Crear link' }}</button>
+      <button class="boton" type="button" :disabled="creando" @click="crear">{{ creando ? 'Creando…' : 'Crear link' }}</button>
 
       <div v-if="recien" class="tarjeta recien">
         <strong>Link listo</strong>
