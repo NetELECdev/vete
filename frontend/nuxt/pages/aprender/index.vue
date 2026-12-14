@@ -44,6 +44,9 @@ onMounted(() => {
     <NuxtLink to="/guias" class="tarjeta urgencia">
       🚑 <span><strong>Primeros auxilios</strong><small>Qué hacer ante una urgencia mientras llegás a la veterinaria.</small></span>
     </NuxtLink>
+    <NuxtLink to="/asistente" class="tarjeta urgencia asistente">
+      💬 <span><strong>Asistente de cuidados</strong><small>Preguntá sobre alimentación, paseos, comportamiento y cuidados del día a día.</small></span>
+    </NuxtLink>
 
     <div class="tarjeta fila filtros">
       <label class="campo">
@@ -101,6 +104,9 @@ onMounted(() => {
   color: inherit;
   text-decoration: none;
   border-left: 4px solid var(--peligro);
+}
+.asistente {
+  border-left-color: var(--acento);
 }
 .urgencia span {
   display: grid;

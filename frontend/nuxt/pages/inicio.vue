@@ -38,6 +38,7 @@ const textoRol: Record<string, string> = {
 
     <section v-if="yo" class="formulario">
       <h2>Mis mascotas</h2>
+      <NuxtLink to="/asistente" class="boton secundario">💬 Preguntale al asistente de cuidados</NuxtLink>
       <MisMascotas />
 
       <h2 id="pedidos">Mis pedidos</h2>

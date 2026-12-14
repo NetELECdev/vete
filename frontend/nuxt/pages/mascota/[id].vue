@@ -240,6 +240,7 @@ onMounted(cargar)
             f.mascota.fecha_nacimiento ? ` · ${edad(f.mascota.fecha_nacimiento)}` : ''
           }}{{ f.mascota.castrada ? ' · castrado/a' : '' }}{{ f.mascota.microchip ? ` · chip ${f.mascota.microchip}` : '' }}
         </p>
+        <NuxtLink class="boton secundario" :to="{ path: '/asistente', query: { mascota: id } }">💬 Preguntar al asistente</NuxtLink>
       </header>
 
       <section v-if="f.condiciones.length" class="alertas">

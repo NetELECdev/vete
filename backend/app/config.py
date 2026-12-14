@@ -29,6 +29,10 @@ class Configuracion(BaseSettings):
     avisos_redirigir_whatsapp: str = ""
     avisos_automaticos: bool = False
     tareas_token: str = ""
+    anthropic_api_key: str = ""
+    asistente_activo: bool = True
+    asistente_modelo: str = "claude-opus-5-5"
+    asistente_mensajes_dia: int = 20
 
     @property
     def whatsapp_activo(self) -> bool:
