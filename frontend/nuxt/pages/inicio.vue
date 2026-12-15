@@ -50,7 +50,7 @@ const visible = (clave: string) => conDatos.value[clave] || (clave === 'antecede
 watch(
   () => [route.hash, actual.value?.clave] as const,
   ([hash, clave]) => {
-    if (hash && hash !== '#apariencia' && clave && clave !== 'tutor') guardar('tutor')
+    if (hash && clave && clave !== 'tutor') guardar('tutor')
   },
   { immediate: true },
 )
@@ -114,9 +114,6 @@ const textoRol: Record<string, string> = {
       <template v-else-if="perfil === 'admin'">
         <NuxtLink class="boton" to="/admin"><Icono nombre="chart-bar" /> Ir al panel de administración</NuxtLink>
       </template>
-
-      <h2 id="apariencia">Apariencia</h2>
-      <div class="tarjeta"><SelectorTema /></div>
 
       <h2>Mis datos</h2>
       <MisDatos />

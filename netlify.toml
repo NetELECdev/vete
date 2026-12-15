@@ -7,11 +7,6 @@
   NODE_VERSION = "20"
 
 [[redirects]]
-  from = "/"
-  to = "/intro"
-  status = 302
-
-[[redirects]]
   from = "/*"
   to = "/200.html"
   status = 200

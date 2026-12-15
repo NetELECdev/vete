@@ -7,6 +7,15 @@ const datos = reactive({
   telefono: u.telefono ?? '',
   whatsapp_acepta: u.whatsapp_acepta ?? false,
 })
+// Lo último guardado: el botón aparece solo si cambió algo
+const original = ref({ ...datos })
+const cambio = computed(
+  () =>
+    datos.nombre.trim() !== original.value.nombre.trim() ||
+    datos.telefono.trim() !== original.value.telefono.trim() ||
+    datos.whatsapp_acepta !== original.value.whatsapp_acepta,
+)
+watch(cambio, (v) => v && (aviso.value = ''))
 const guardando = ref(false)
 const aviso = ref('')
 const error = ref('')
@@ -23,6 +32,7 @@ async function guardar() {
       whatsapp_acepta: datos.whatsapp_acepta,
     })
     datos.telefono = telefono ?? ''
+    original.value = { ...datos }
     aviso.value = 'Datos guardados'
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'No se pudieron guardar'
@@ -50,7 +60,7 @@ async function guardar() {
     <small class="nota">Los avisos también te llegan por email a {{ u.email }}.</small>
     <p v-if="error" class="mensaje error">{{ error }}</p>
     <p v-if="aviso" class="mensaje ok">{{ aviso }}</p>
-    <button class="boton" :disabled="guardando">{{ guardando ? 'Guardando…' : 'Guardar mis datos' }}</button>
+    <button v-if="cambio || guardando" class="boton" :disabled="guardando">{{ guardando ? 'Guardando…' : 'Guardar mis datos' }}</button>
   </form>
 </template>
 
