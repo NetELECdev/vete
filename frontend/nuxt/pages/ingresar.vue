@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const perfil = usePerfil()
 const route = useRoute()
 const sesion = useSesion()
 const api = useApi()
@@ -41,7 +42,7 @@ async function enviar() {
       sesion.guardar(r as Sesion)
     }
     await api.cargarYo()
-    await navigateTo(volver.value, { replace: true })
+    await navigateTo(destinoTrasIngresar(volver.value, perfil), { replace: true })
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'No se pudo completar'
   } finally {

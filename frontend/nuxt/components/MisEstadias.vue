@@ -15,6 +15,8 @@ interface Estadia {
 }
 const api = useApi()
 const lista = ref<Estadia[] | null>(null)
+const emit = defineEmits<{ vacio: [boolean] }>()
+watch(lista, (v) => v && emit('vacio', !v.length))
 const error = ref('')
 const cancelando = ref<string | null>(null)
 const hoy = fechaLocal(new Date())

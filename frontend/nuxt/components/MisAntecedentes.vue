@@ -8,6 +8,8 @@ interface Recibida {
 }
 const api = useApi()
 const datos = ref<{ resumen: Antecedentes; calificaciones: Recibida[] } | null>(null)
+const emit = defineEmits<{ vacio: [boolean] }>()
+watch(datos, (v) => v && emit('vacio', !v.calificaciones.length))
 const error = ref('')
 const verTodas = ref(false)
 

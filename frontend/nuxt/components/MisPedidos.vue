@@ -1,6 +1,8 @@
 <script setup lang="ts">
 const api = useApi()
 const lista = ref<Pedido[] | null>(null)
+const emit = defineEmits<{ vacio: [boolean] }>()
+watch(lista, (v) => v && emit('vacio', !v.length))
 const error = ref('')
 const cancelando = ref<string | null>(null)
 

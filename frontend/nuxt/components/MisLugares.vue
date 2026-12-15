@@ -16,6 +16,8 @@ const ESTADOS: Record<string, [string, string]> = {
 }
 const api = useApi()
 const lista = ref<MiLugar[] | null>(null)
+const emit = defineEmits<{ vacio: [boolean] }>()
+watch(lista, (v) => v && emit('vacio', !v.length))
 
 onMounted(async () => {
   lista.value = await api.get<MiLugar[]>('/mis-lugares').catch(() => [])

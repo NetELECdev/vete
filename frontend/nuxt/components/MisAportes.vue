@@ -4,6 +4,8 @@ interface MiAporte extends AporteCampana {
 }
 const api = useApi()
 const lista = ref<MiAporte[] | null>(null)
+const emit = defineEmits<{ vacio: [boolean] }>()
+watch(lista, (v) => v && emit('vacio', !v.length))
 
 onMounted(async () => {
   lista.value = await api.get<MiAporte[]>('/mis-aportes').catch(() => [])

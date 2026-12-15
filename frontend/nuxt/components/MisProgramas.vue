@@ -8,6 +8,8 @@ interface MiPrograma {
 }
 const api = useApi()
 const lista = ref<MiPrograma[] | null>(null)
+const emit = defineEmits<{ vacio: [boolean] }>()
+watch(lista, (v) => v && emit('vacio', !v.length))
 
 onMounted(async () => {
   lista.value = await api.get<MiPrograma[]>('/mis-programas').catch(() => [])

@@ -11,6 +11,8 @@ interface MiSolicitud {
 }
 const api = useApi()
 const lista = ref<MiSolicitud[] | null>(null)
+const emit = defineEmits<{ vacio: [boolean] }>()
+watch(lista, (v) => v && emit('vacio', !v.length))
 const error = ref('')
 const cancelando = ref<string | null>(null)
 

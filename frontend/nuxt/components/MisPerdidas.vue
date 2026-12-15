@@ -1,6 +1,8 @@
 <script setup lang="ts">
 const api = useApi()
 const lista = ref<MiAviso[] | null>(null)
+const emit = defineEmits<{ vacio: [boolean] }>()
+watch(lista, (v) => v && emit('vacio', !v.length))
 
 const ESTADOS: Record<string, [string, string]> = {
   activa: ['Activo', 'pendiente'],

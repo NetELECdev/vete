@@ -9,6 +9,8 @@ interface Saldo {
 }
 const api = useApi()
 const lista = ref<Saldo[] | null>(null)
+const emit = defineEmits<{ vacio: [boolean] }>()
+watch(lista, (v) => v && emit('vacio', !v.length))
 const abierto = ref<string | null>(null)
 
 onMounted(async () => {
