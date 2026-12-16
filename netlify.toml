@@ -5,6 +5,7 @@
 
 [build.environment]
   NODE_VERSION = "20"
+  NUXT_PUBLIC_API_BASE = "https://vete-api.onrender.com/api/v1"
 
 [[redirects]]
   from = "/*"
