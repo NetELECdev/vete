@@ -95,6 +95,9 @@ function conGoogle() {
           ¿Ya tenés cuenta? <button class="enlace" type="button" @click="modo = 'ingresar'">Ingresá</button>
         </template>
       </p>
+      <p class="mensaje legal-pie">
+        Al usar Vete aceptás nuestra <NuxtLink to="/privacidad">política de privacidad</NuxtLink>.
+      </p>
     </div>
   </main>
 </template>

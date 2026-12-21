@@ -159,10 +159,21 @@ onMounted(async () => {
         </NuxtLink>
       </div>
     </section>
+    <footer class="pie">
+      <NuxtLink to="/privacidad">Política de privacidad</NuxtLink>
+    </footer>
   </main>
 </template>
 
 <style scoped>
+.pie {
+  padding: 1rem 0 0.5rem;
+  text-align: center;
+  font-size: 0.85rem;
+}
+.pie a {
+  color: var(--texto-suave);
+}
 .inicio {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

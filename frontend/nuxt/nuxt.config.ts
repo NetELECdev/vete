@@ -10,12 +10,14 @@ export default defineNuxtConfig({
       apiBase: 'http://localhost:8000/api/v1',
       supabaseUrl: '',
       supabaseAnonKey: '',
+      privacidadResponsable: '',
+      privacidadEmail: '',
     },
   },
 
   nitro: {
     preset: 'static',
-    prerender: { crawlLinks: false, routes: ['/', '/intro', '/explorar', '/guias', '/alimentos', '/perdidas', '/adopciones', '/campanas', '/aprender', '/lugares', '/memorial', '/asistente', '/200.html'] },
+    prerender: { crawlLinks: false, routes: ['/', '/intro', '/explorar', '/guias', '/alimentos', '/perdidas', '/adopciones', '/campanas', '/aprender', '/lugares', '/memorial', '/asistente', '/privacidad', '/200.html'] },
   },
 
   app: {
