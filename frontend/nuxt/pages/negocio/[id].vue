@@ -48,8 +48,8 @@ const api = useApi()
 const negocio = ref<Negocio | null>(null)
 const servicios = ref<Servicio[]>([])
 const error = ref('')
-const pestania = ref<'agenda' | 'pacientes' | 'recetas' | 'servicios' | 'productos' | 'pedidos' | 'promos' | 'caja' | 'estadias' | 'adopciones' | 'campanas' | 'contenidos' | 'resenas' | 'equipo' | 'datos'>(
-  useRoute().query.ver === 'recetas' ? 'recetas' : useRoute().query.ver === 'pedidos' ? 'pedidos' : useRoute().query.ver === 'estadias' ? 'estadias' : useRoute().query.ver === 'adopciones' ? 'adopciones' : useRoute().query.ver === 'campanas' ? 'campanas' : 'agenda',
+const pestania = ref<'hoy' | 'agenda' | 'pacientes' | 'recetas' | 'servicios' | 'productos' | 'pedidos' | 'promos' | 'caja' | 'estadias' | 'adopciones' | 'campanas' | 'contenidos' | 'resenas' | 'equipo' | 'datos'>(
+  useRoute().query.ver === 'recetas' ? 'recetas' : useRoute().query.ver === 'pedidos' ? 'pedidos' : useRoute().query.ver === 'estadias' ? 'estadias' : useRoute().query.ver === 'adopciones' ? 'adopciones' : useRoute().query.ver === 'campanas' ? 'campanas' : 'hoy',
 )
 const pedidosPendientes = ref(0)
 const pedidosNuevos = ref(0)
@@ -65,6 +65,7 @@ function tiene(m: Modulo) {
 const usaEstadias = computed(() => tiene('estadias'))
 type Pestania = typeof pestania.value
 const MODULO_DE: Record<Pestania, Modulo> = {
+  hoy: 'datos',
   agenda: 'agenda',
   pacientes: 'pacientes',
   recetas: 'recetas',
@@ -81,7 +82,7 @@ const MODULO_DE: Record<Pestania, Modulo> = {
   equipo: 'equipo',
   datos: 'datos',
 }
-const ORDEN: Pestania[] = ['agenda', 'estadias', 'adopciones', 'productos', 'pedidos', 'pacientes', 'recetas', 'campanas', 'servicios', 'promos', 'caja', 'contenidos', 'resenas', 'equipo', 'datos']
+const ORDEN: Pestania[] = ['hoy', 'agenda', 'estadias', 'adopciones', 'productos', 'pedidos', 'pacientes', 'recetas', 'campanas', 'servicios', 'promos', 'caja', 'contenidos', 'resenas', 'equipo', 'datos']
 function visible(p: Pestania) {
   if (!tiene(MODULO_DE[p])) return false
   if (p === 'caja') return esTitular.value || negocio.value?.mi_rol === 'recepcion'
@@ -92,6 +93,9 @@ function elegirInicial() {
   const pedida = route.query.ver as Pestania | undefined
   if (pedida && pedida in MODULO_DE && visible(pedida)) pestania.value = pedida
   else if (!visible(pestania.value)) pestania.value = ORDEN.find(visible) ?? 'datos'
+}
+function irA(p: string) {
+  if (p in MODULO_DE && visible(p as Pestania)) pestania.value = p as Pestania
 }
 function modulosGuardados(n: unknown) {
   negocio.value = n as Negocio
@@ -258,6 +262,7 @@ onMounted(async () => {
       </div>
 
       <nav class="pestanias">
+        <button :class="{ activa: pestania === 'hoy' }" type="button" @click="pestania = 'hoy'">Hoy</button>
         <button v-if="visible('agenda')" :class="{ activa: pestania === 'agenda' }" type="button" @click="pestania = 'agenda'">Agenda</button>
         <button v-if="visible('pacientes')" :class="{ activa: pestania === 'pacientes' }" type="button" @click="pestania = 'pacientes'">Pacientes</button>
         <button v-if="visible('recetas')" :class="{ activa: pestania === 'recetas' }" type="button" @click="pestania = 'recetas'">
@@ -285,8 +290,9 @@ onMounted(async () => {
         <button :class="{ activa: pestania === 'datos' }" type="button" @click="pestania = 'datos'">Datos</button>
       </nav>
 
+      <NegocioHoy v-if="pestania === 'hoy'" :prestador-id="negocio.id" :nombre="negocio.nombre" @ir="irA" />
       <AgendaNegocio
-        v-if="pestania === 'agenda'"
+        v-else-if="pestania === 'agenda'"
         :prestador-id="negocio.id"
         :mascota-inicial="mascotaParaTurno"
         :con-mensajes="esCuidador"

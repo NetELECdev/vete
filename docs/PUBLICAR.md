@@ -74,3 +74,9 @@ Abrí `https://<tu-sitio>.netlify.app` en el celular. Para instalarla como app: 
 - **Avisos de Vete** (turnos, recordatorios, mensajes): Resend en modo prueba solo manda a tu propio email. Con `AVISOS_REDIRIGIR_EMAIL` todos te llegan a vos, aunque sean para otra cuenta. Sirve para probar, no para usuarios reales.
 - **Confirmación de cuenta y recuperar contraseña**: los manda Supabase con su servidor de prueba, que tiene un límite bajo por hora y solo envía a los emails del equipo del proyecto. Para probar, usá tus cuentas actuales o entrá con Google.
 - Cuando haya dominio: se verifica en Resend, se cambia el remitente, se vacía `AVISOS_REDIRIGIR_EMAIL` y se configura Resend como SMTP de Supabase (Authentication → Emails → SMTP Settings). Ver `docs/AVISOS.md`.
+
+## Después de cada cambio en el backend
+
+1. Hacé `git push`.
+2. Abrí `https://vete-api-s9fy.onrender.com/api/v1/salud` y fijate que `version` sea la nueva.
+3. Si sigue la versión anterior, en Render entrá al servicio y tocá **Manual Deploy → Deploy latest commit**. Para que no vuelva a pasar, revisá en **Settings → Build & Deploy** que **Auto-Deploy** esté en **On Commit**.
