@@ -25,6 +25,9 @@ interface Negocio extends DatosNegocio {
   tamanos_aceptados: string[]
   a_domicilio: boolean
   zona_km: number | null
+  modulos?: string[]
+  modulos_opcionales?: string[]
+  modulos_activos?: string[]
 }
 
 interface Servicio {
@@ -53,9 +56,47 @@ const pedidosNuevos = ref(0)
 const estadiasPedidas = ref(0)
 const solicitudesAdopcion = ref(0)
 const aportesPorConfirmar = ref(0)
-const daEnAdopcion = computed(() => ['refugio', 'veterinaria'].includes(negocio.value?.tipo ?? ''))
 const esCuidador = computed(() => ['paseador', 'guarderia'].includes(negocio.value?.tipo ?? ''))
-const usaEstadias = computed(() => esCuidador.value || servicios.value.some((s) => s.modalidad === 'estadia'))
+/** ¿El negocio tiene este módulo? (si el backend todavía no manda módulos, se muestra todo como antes) */
+function tiene(m: Modulo) {
+  const activos = negocio.value?.modulos_activos
+  return !activos || activos.includes(m)
+}
+const usaEstadias = computed(() => tiene('estadias'))
+type Pestania = typeof pestania.value
+const MODULO_DE: Record<Pestania, Modulo> = {
+  agenda: 'agenda',
+  pacientes: 'pacientes',
+  recetas: 'recetas',
+  servicios: 'servicios',
+  estadias: 'estadias',
+  adopciones: 'adopciones',
+  campanas: 'campanas',
+  productos: 'productos',
+  pedidos: 'productos',
+  promos: 'productos',
+  caja: 'caja',
+  contenidos: 'contenidos',
+  resenas: 'resenas',
+  equipo: 'equipo',
+  datos: 'datos',
+}
+const ORDEN: Pestania[] = ['agenda', 'estadias', 'adopciones', 'productos', 'pedidos', 'pacientes', 'recetas', 'campanas', 'servicios', 'promos', 'caja', 'contenidos', 'resenas', 'equipo', 'datos']
+function visible(p: Pestania) {
+  if (!tiene(MODULO_DE[p])) return false
+  if (p === 'caja') return esTitular.value || negocio.value?.mi_rol === 'recepcion'
+  return true
+}
+/** Pestaña inicial: la pedida en ?ver= si corresponde, si no la principal del tipo. */
+function elegirInicial() {
+  const pedida = route.query.ver as Pestania | undefined
+  if (pedida && pedida in MODULO_DE && visible(pedida)) pestania.value = pedida
+  else if (!visible(pestania.value)) pestania.value = ORDEN.find(visible) ?? 'datos'
+}
+function modulosGuardados(n: unknown) {
+  negocio.value = n as Negocio
+  if (!visible(pestania.value)) pestania.value = 'datos'
+}
 const mascotaParaTurno = ref<string | null>(null)
 
 function darTurno(mascotaId: string) {
@@ -90,9 +131,7 @@ async function cargar() {
     ])
     negocio.value = n
     servicios.value = s
-    if (n.tipo === 'petshop' && !route.query.ver) pestania.value = 'productos'
-    if (n.tipo === 'guarderia' && !route.query.ver) pestania.value = 'estadias'
-    if (n.tipo === 'refugio' && !route.query.ver) pestania.value = 'adopciones'
+    elegirInicial()
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'No se pudo cargar'
   }
@@ -185,10 +224,14 @@ async function borrarServicio() {
 
 async function contarPedidos() {
   if (!negocio.value) return
-  const lista = await api.get<unknown[]>(`/prestadores/${negocio.value.id}/reposiciones?estado=pendiente`).catch(() => [])
-  pedidosPendientes.value = lista.length
-  const pedidos = await api.get<Pedido[]>(`/prestadores/${negocio.value.id}/pedidos?vista=activos`).catch(() => [])
-  pedidosNuevos.value = pedidos.filter((p) => p.estado === 'nuevo').length
+  if (tiene('recetas')) {
+    const lista = await api.get<unknown[]>(`/prestadores/${negocio.value.id}/reposiciones?estado=pendiente`).catch(() => [])
+    pedidosPendientes.value = lista.length
+  }
+  if (tiene('productos')) {
+    const pedidos = await api.get<Pedido[]>(`/prestadores/${negocio.value.id}/pedidos?vista=activos`).catch(() => [])
+    pedidosNuevos.value = pedidos.filter((p) => p.estado === 'nuevo').length
+  }
   if (usaEstadias.value) {
     const est = await api.get<{ estado: string }[]>(`/prestadores/${negocio.value.id}/estadias?vista=activas`).catch(() => [])
     estadiasPedidas.value = est.filter((e) => e.estado === 'pedida').length
@@ -215,30 +258,30 @@ onMounted(async () => {
       </div>
 
       <nav class="pestanias">
-        <button :class="{ activa: pestania === 'agenda' }" type="button" @click="pestania = 'agenda'">Agenda</button>
-        <button :class="{ activa: pestania === 'pacientes' }" type="button" @click="pestania = 'pacientes'">Pacientes</button>
-        <button :class="{ activa: pestania === 'recetas' }" type="button" @click="pestania = 'recetas'">
+        <button v-if="visible('agenda')" :class="{ activa: pestania === 'agenda' }" type="button" @click="pestania = 'agenda'">Agenda</button>
+        <button v-if="visible('pacientes')" :class="{ activa: pestania === 'pacientes' }" type="button" @click="pestania = 'pacientes'">Pacientes</button>
+        <button v-if="visible('recetas')" :class="{ activa: pestania === 'recetas' }" type="button" @click="pestania = 'recetas'">
           Recetas<span v-if="pedidosPendientes" class="contador">{{ pedidosPendientes }}</span>
         </button>
-        <button :class="{ activa: pestania === 'servicios' }" type="button" @click="pestania = 'servicios'">Servicios</button>
-        <button v-if="usaEstadias" :class="{ activa: pestania === 'estadias' }" type="button" @click="pestania = 'estadias'">
+        <button v-if="visible('servicios')" :class="{ activa: pestania === 'servicios' }" type="button" @click="pestania = 'servicios'">Servicios</button>
+        <button v-if="visible('estadias')" :class="{ activa: pestania === 'estadias' }" type="button" @click="pestania = 'estadias'">
           Estadías<span v-if="estadiasPedidas" class="contador">{{ estadiasPedidas }}</span>
         </button>
-        <button v-if="daEnAdopcion" :class="{ activa: pestania === 'adopciones' }" type="button" @click="pestania = 'adopciones'">
+        <button v-if="visible('adopciones')" :class="{ activa: pestania === 'adopciones' }" type="button" @click="pestania = 'adopciones'">
           Adopciones<span v-if="solicitudesAdopcion" class="contador">{{ solicitudesAdopcion }}</span>
         </button>
-        <button v-if="daEnAdopcion" :class="{ activa: pestania === 'campanas' }" type="button" @click="pestania = 'campanas'">
+        <button v-if="visible('campanas')" :class="{ activa: pestania === 'campanas' }" type="button" @click="pestania = 'campanas'">
           Campañas<span v-if="aportesPorConfirmar" class="contador">{{ aportesPorConfirmar }}</span>
         </button>
-        <button :class="{ activa: pestania === 'productos' }" type="button" @click="pestania = 'productos'">Productos</button>
-        <button :class="{ activa: pestania === 'pedidos' }" type="button" @click="pestania = 'pedidos'">
+        <button v-if="visible('productos')" :class="{ activa: pestania === 'productos' }" type="button" @click="pestania = 'productos'">Productos</button>
+        <button v-if="visible('pedidos')" :class="{ activa: pestania === 'pedidos' }" type="button" @click="pestania = 'pedidos'">
           Pedidos<span v-if="pedidosNuevos" class="contador">{{ pedidosNuevos }}</span>
         </button>
-        <button :class="{ activa: pestania === 'promos' }" type="button" @click="pestania = 'promos'">Cupones y puntos</button>
-        <button v-if="esTitular || negocio.mi_rol === 'recepcion'" :class="{ activa: pestania === 'caja' }" type="button" @click="pestania = 'caja'">Caja</button>
-        <button :class="{ activa: pestania === 'contenidos' }" type="button" @click="pestania = 'contenidos'">Contenidos</button>
-        <button :class="{ activa: pestania === 'resenas' }" type="button" @click="pestania = 'resenas'">Reseñas</button>
-        <button :class="{ activa: pestania === 'equipo' }" type="button" @click="pestania = 'equipo'">Equipo</button>
+        <button v-if="visible('promos')" :class="{ activa: pestania === 'promos' }" type="button" @click="pestania = 'promos'">Cupones y puntos</button>
+        <button v-if="visible('caja')" :class="{ activa: pestania === 'caja' }" type="button" @click="pestania = 'caja'">Caja</button>
+        <button v-if="visible('contenidos')" :class="{ activa: pestania === 'contenidos' }" type="button" @click="pestania = 'contenidos'">Contenidos</button>
+        <button v-if="visible('resenas')" :class="{ activa: pestania === 'resenas' }" type="button" @click="pestania = 'resenas'">Reseñas</button>
+        <button v-if="visible('equipo')" :class="{ activa: pestania === 'equipo' }" type="button" @click="pestania = 'equipo'">Equipo</button>
         <button :class="{ activa: pestania === 'datos' }" type="button" @click="pestania = 'datos'">Datos</button>
       </nav>
 
@@ -367,11 +410,21 @@ onMounted(async () => {
           v-if="esTitular"
           :prestador-id="negocio.id"
           :inicial="negocio"
+          :con-turnos="tiene('agenda')"
           @guardado="(n) => (negocio = n)"
         />
         <template v-if="esTitular && (esCuidador || usaEstadias)">
           <h3 class="subtitulo">Perfil de cuidador</h3>
           <PerfilCuidador :prestador-id="negocio.id" :inicial="negocio" @guardado="(p) => negocio && Object.assign(negocio, p)" />
+        </template>
+        <template v-if="esTitular && negocio.modulos_opcionales?.length">
+          <h3 class="subtitulo">Módulos</h3>
+          <ModulosNegocio
+            :prestador-id="negocio.id"
+            :opcionales="negocio.modulos_opcionales"
+            :elegidos="negocio.modulos ?? []"
+            @guardado="modulosGuardados"
+          />
         </template>
         <h3 v-if="esTitular" class="subtitulo">Datos del negocio</h3>
         <FormNegocio

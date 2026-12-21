@@ -1,8 +1,9 @@
 <script setup lang="ts">
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   prestadorId: string
+  conTurnos?: boolean
   inicial: { horario?: Record<string, string[][]>; turnos_online?: boolean; anticipacion_horas?: number; dias_maximos?: number }
-}>()
+}>(), { conTurnos: true })
 const emit = defineEmits<{ guardado: [negocio: any] }>()
 const api = useApi()
 
@@ -64,7 +65,7 @@ async function guardar() {
 
 <template>
   <form class="tarjeta formulario" @submit.prevent="guardar">
-    <h3>Horario de atención y turnos online</h3>
+    <h3>{{ !conTurnos ? 'Horario de atención' : 'Horario de atención y turnos online' }}</h3>
     <div v-for="[k, nombre] in DIAS" :key="k" class="dia">
       <label class="nombre">
         <input v-model="dias[k].abierto" type="checkbox" />
@@ -85,11 +86,11 @@ async function guardar() {
     </div>
     <button class="enlace" type="button" @click="copiarLunes">Copiar el lunes a martes–viernes</button>
 
-    <label class="online">
+    <label v-if="conTurnos" class="online">
       <input v-model="online" type="checkbox" />
       Aceptar turnos online desde la ficha pública
     </label>
-    <div v-if="online" class="fila">
+    <div v-if="online && conTurnos" class="fila">
       <label class="campo">
         Anticipación mínima (horas)
         <input v-model.number="anticipacion" type="number" min="0" max="168" />

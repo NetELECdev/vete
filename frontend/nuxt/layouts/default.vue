@@ -114,6 +114,7 @@ watch(
     else if (ruta.startsWith('/admin') && perfiles.value.some((p) => p.tipo === 'admin')) guardar('admin')
     menuPerfil.value = false
   },
+  { immediate: true },
 )
 
 onMounted(() => {

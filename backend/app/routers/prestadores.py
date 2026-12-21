@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, EmailStr, Field
 
 from disponibilidad import validar_horario
+import modulos as mod
 from deps import Limitador, rol_en_prestador, solo_admin, usuario_actual
 from supabase_cliente import sb_servicio
 
@@ -40,10 +41,22 @@ def _fila(d: DatosPrestador) -> dict:
 
 
 def _uno(prestador_id: str) -> dict:
-    res = sb_servicio().table("prestadores_vista").select("*").eq("id", prestador_id).limit(1).execute()
+    sb = sb_servicio()
+    res = sb.table("prestadores_vista").select("*").eq("id", prestador_id).limit(1).execute()
     if not res.data:
         raise HTTPException(404, "No existe ese prestador")
-    return res.data[0]
+    fila = res.data[0]
+    try:
+        extra = sb.table("prestadores").select("modulos").eq("id", prestador_id).limit(1).execute().data
+    except Exception:  # todavía no se corrió el SQL 42
+        extra = []
+    elegidos = (extra[0].get("modulos") if extra else None) or []
+    return {
+        **fila,
+        "modulos": [m for m in elegidos if m in mod.opcionales(fila["tipo"])],
+        "modulos_opcionales": list(mod.opcionales(fila["tipo"])),
+        "modulos_activos": mod.activos(fila["tipo"], elegidos),
+    }
 
 
 @router.get("/prestadores/mios")
@@ -115,6 +128,25 @@ def editar_prestador(prestador_id: UUID, datos: DatosPrestador, usuario: dict = 
         raise HTTPException(403, "Solo el titular puede editar los datos")
     _uno(prestador_id)
     sb_servicio().table("prestadores").update(_fila(datos)).eq("id", prestador_id).execute()
+    return {**_uno(prestador_id), "mi_rol": rol_en_prestador(usuario["id"], prestador_id)}
+
+
+class ModulosNegocio(BaseModel):
+    modulos: list[str] = Field(default_factory=list, max_length=len(mod.MODULOS))
+
+
+@router.put("/prestadores/{prestador_id}/modulos")
+def elegir_modulos(prestador_id: UUID, datos: ModulosNegocio, usuario: dict = Depends(usuario_actual)):
+    prestador_id = str(prestador_id)
+    if rol_en_prestador(usuario["id"], prestador_id) != "titular" and usuario.get("rol") != "admin":
+        raise HTTPException(403, "Solo el titular puede elegir los módulos")
+    actual = _uno(prestador_id)
+    permitidos = set(mod.opcionales(actual["tipo"]))
+    invalidos = [m for m in datos.modulos if m not in permitidos]
+    if invalidos:
+        raise HTTPException(422, f"Estos módulos no se pueden activar para este tipo de negocio: {', '.join(invalidos)}")
+    elegidos = [m for m in mod.MODULOS if m in set(datos.modulos)]
+    sb_servicio().table("prestadores").update({"modulos": elegidos}).eq("id", prestador_id).execute()
     return {**_uno(prestador_id), "mi_rol": rol_en_prestador(usuario["id"], prestador_id)}
 
 

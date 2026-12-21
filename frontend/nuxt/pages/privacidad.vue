@@ -90,7 +90,7 @@ const ACTUALIZADA = '21 de diciembre de 2026'
     </p>
 
     <h2>Menores</h2>
-    <p>Para crear una cuenta tenés que ser mayor de 18 años.</p>
+    <p>Vete no pide una edad mínima para usarla. Si quien la usa es menor de edad, recomendamos que lo haga con el acompañamiento de una persona adulta responsable.</p>
 
     <h2>Cambios</h2>
     <p>Si cambiamos esta política, actualizamos la fecha de arriba y, si el cambio es importante, te avisamos por email.</p>
