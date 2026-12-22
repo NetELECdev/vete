@@ -12,6 +12,7 @@ interface Prestador {
   lat: number | null
   lng: number | null
   estado: string
+  es_prueba?: boolean
   creado_en: string
 }
 
@@ -43,13 +44,24 @@ async function cambiar(p: Prestador, accion: 'aprobar' | 'rechazar' | 'suspender
   }
 }
 
+async function marcarPrueba(p: Prestador) {
+  error.value = ''
+  try {
+    const r = await api.post<{ es_prueba: boolean }>(`/admin/prestadores/${p.id}/prueba`, { es_prueba: !p.es_prueba })
+    p.es_prueba = r.es_prueba
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : 'No se pudo cambiar'
+  }
+}
+
+useHead({ title: 'Negocios · Admin · Vete' })
 onMounted(cargar)
 watch(estado, cargar)
 </script>
 
 <template>
   <main class="pagina">
-    <h1>Altas de prestadores</h1>
+    <h1>Negocios</h1>
     <label class="campo">
       Ver
       <select v-model="estado">
@@ -63,7 +75,10 @@ watch(estado, cargar)
     <p v-if="cargando" class="mensaje">Cargando…</p>
     <p v-else-if="!lista.length" class="mensaje">No hay nada en esta lista.</p>
     <article v-for="p in lista" :key="p.id" class="tarjeta item">
-      <strong>{{ p.nombre }}</strong>
+      <div class="titulo">
+        <strong>{{ p.nombre }}</strong>
+        <span v-if="p.es_prueba" class="etiqueta" data-estado="pendiente">De prueba</span>
+      </div>
       <small>{{ p.tipo }} · {{ [p.direccion, p.localidad].filter(Boolean).join(', ') || 'Sin dirección' }}</small>
       <small>{{ [p.telefono, p.email].filter(Boolean).join(' · ') || 'Sin contacto' }}</small>
       <a
@@ -73,9 +88,11 @@ watch(estado, cargar)
         rel="noopener"
       >Ver en el mapa</a>
       <div class="acciones">
-        <button v-if="p.estado !== 'aprobado'" class="boton" @click="cambiar(p, 'aprobar')">Aprobar</button>
+        <button v-if="p.estado !== 'aprobado'" class="boton" @click="cambiar(p, 'aprobar')">{{ p.estado === 'suspendido' ? 'Reactivar' : 'Aprobar' }}</button>
         <button v-if="p.estado === 'pendiente'" class="boton secundario" @click="cambiar(p, 'rechazar')">Rechazar</button>
         <button v-if="p.estado === 'aprobado'" class="boton secundario" @click="cambiar(p, 'suspender')">Suspender</button>
+        <button class="boton secundario" @click="marcarPrueba(p)">{{ p.es_prueba ? 'Quitar marca de prueba' : 'Marcar de prueba' }}</button>
+        <NuxtLink class="boton secundario" :to="`/negocio/${p.id}`">Ver panel</NuxtLink>
       </div>
     </article>
   </main>
@@ -90,8 +107,15 @@ watch(estado, cargar)
 .item small {
   color: var(--texto-suave);
 }
+.titulo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
 .acciones {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   margin-top: 0.5rem;
 }

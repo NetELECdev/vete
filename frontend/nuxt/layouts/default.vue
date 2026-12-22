@@ -50,7 +50,7 @@ const enlacesArriba = computed<Enlace[]>(() => {
     return [
       { a: '/admin', texto: 'Panel', icono: 'chart-bar', exacto: true },
       { a: '/admin/prestadores', texto: 'Negocios', icono: 'building-store' },
-      { a: '/admin/resenas', texto: 'Moderación', icono: 'flag' },
+      { a: '/admin/moderacion', texto: 'Moderación', icono: 'flag' },
       { a: '/admin/contenidos', texto: 'Contenidos', icono: 'book' },
       { a: '/admin/lugares', texto: 'Lugares', icono: 'trees' },
       { a: '/inicio', texto: 'Mi cuenta', icono: 'user' },
@@ -74,7 +74,7 @@ const enlacesAbajo = computed<Enlace[]>(() => {
     return [
       { a: '/admin', texto: 'Panel', icono: 'chart-bar', exacto: true },
       { a: '/admin/prestadores', texto: 'Negocios', icono: 'building-store' },
-      { a: '/admin/resenas', texto: 'Moderación', icono: 'flag' },
+      { a: '/admin/moderacion', texto: 'Moderación', icono: 'flag' },
       { a: '/admin/contenidos', texto: 'Contenidos', icono: 'book' },
       { a: '/admin/lugares', texto: 'Lugares', icono: 'trees' },
     ]
