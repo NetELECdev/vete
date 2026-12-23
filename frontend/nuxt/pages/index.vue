@@ -101,6 +101,9 @@ onMounted(async () => {
 
 <template>
   <main class="pagina inicio">
+    <ClientOnly>
+      <p v-if="$route.query.cuenta === 'borrada'" class="mensaje ok">Borramos tu cuenta. Gracias por haber usado Vete.</p>
+    </ClientOnly>
     <section class="hero">
       <p v-if="sesion.yo.value?.usuario.nombre" class="saludo">Hola, {{ sesion.yo.value.usuario.nombre }}</p>
       <h1>¿Qué necesita hoy tu mascota?</h1>

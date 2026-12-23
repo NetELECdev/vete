@@ -26,6 +26,7 @@ async function guardar(datos: DatosNegocio) {
 <template>
   <main class="pagina">
     <h1>Sumá tu negocio a Vete</h1>
+    <p v-if="$route.query.primera === '1'" class="mensaje ok">Listo, ya guardamos a tu mascota. Ahora completá los datos de tu negocio o servicio.</p>
     <p class="mensaje bajada">
       Veterinarias, laboratorios, pet shops, paseadores y todo lo que sea para mascotas. Revisamos cada alta antes de publicarla.
     </p>

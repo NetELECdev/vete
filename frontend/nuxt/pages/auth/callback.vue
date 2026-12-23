@@ -25,7 +25,7 @@ onMounted(async () => {
     await api.cargarYo()
     const volver = localStorage.getItem('vete_volver') || '/'
     localStorage.removeItem('vete_volver')
-    await navigateTo(destinoTrasIngresar(/^\/(?!\/)/.test(volver) ? volver : '/', perfil), { replace: true })
+    await navigateTo(destinoTrasIngresar(/^\/(?!\/)/.test(volver) ? volver : '/', perfil, sesion.yo.value), { replace: true })
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'No se pudo completar el ingreso'
   }

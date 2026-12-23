@@ -1,3 +1,5 @@
+import type { Yo } from './useSesion'
+
 export interface Perfil {
   clave: string
   tipo: 'tutor' | 'negocio' | 'admin'
@@ -92,8 +94,35 @@ export function usePerfil() {
   return { perfiles, actual, cambiar, guardar }
 }
 
-/** Después de ingresar: si no pidió volver a una página puntual, va al inicio del último perfil usado. */
-export function destinoTrasIngresar(volver: string, perfil: ReturnType<typeof usePerfil>) {
+const CLAVE_BIENVENIDA = 'vete_bienvenida_cuenta'
+
+/** ¿Esta cuenta ya respondió (o salteó) la pregunta del primer ingreso en este navegador? */
+export function bienvenidaHecha(usuarioId: string | undefined) {
+  if (!import.meta.client || !usuarioId) return true
+  try {
+    return (JSON.parse(localStorage.getItem(CLAVE_BIENVENIDA) ?? '[]') as string[]).includes(usuarioId)
+  } catch {
+    return true
+  }
+}
+
+export function marcarBienvenida(usuarioId: string | undefined) {
+  if (!import.meta.client || !usuarioId) return
+  try {
+    const lista = JSON.parse(localStorage.getItem(CLAVE_BIENVENIDA) ?? '[]') as string[]
+    if (!lista.includes(usuarioId)) localStorage.setItem(CLAVE_BIENVENIDA, JSON.stringify([...lista, usuarioId].slice(-20)))
+  } catch {
+    /* sin almacenamiento */
+  }
+}
+
+/**
+ * Después de ingresar: si pidió volver a una página puntual (por ejemplo una invitación), va ahí.
+ * Si es una cuenta sin negocios ni admin que todavía no pasó por el primer ingreso, va a /bienvenida
+ * (esa página se saltea sola si ya tiene mascotas). Si no, al inicio del último perfil usado.
+ */
+export function destinoTrasIngresar(volver: string, perfil: ReturnType<typeof usePerfil>, yo: Yo | null) {
   if (volver !== '/') return volver
+  if (yo && !yo.prestadores.length && yo.usuario.rol !== 'admin' && !bienvenidaHecha(yo.usuario.id)) return '/bienvenida'
   return perfil.actual.value?.inicio ?? '/'
 }

@@ -1,13 +1,13 @@
 <script setup lang="ts">
 useHead({
   title: 'Política de privacidad · Vete',
-  meta: [{ name: 'description', content: 'Qué datos guarda Vete, para qué los usa, con quién los comparte y cómo pedir que los borremos.' }],
+  meta: [{ name: 'description', content: 'Qué datos guarda Vete, para qué los usa, con quién los comparte y cómo borrarlos.' }],
 })
 
 const conf = useRuntimeConfig().public
 const responsable = conf.privacidadResponsable || 'el equipo de Vete'
 const email = conf.privacidadEmail
-const ACTUALIZADA = '21 de diciembre de 2026'
+const ACTUALIZADA = '22 de diciembre de 2026'
 </script>
 
 <template>
@@ -76,12 +76,13 @@ const ACTUALIZADA = '21 de diciembre de 2026'
     <h2>Cuánto tiempo los guardamos</h2>
     <p>
       Mientras tengas tu cuenta. Los avisos de perdidas dejan de mostrarse a los 120 días y los links del carnet vencen en el plazo que elegiste.
-      Si borrás tu cuenta, borramos tus datos, salvo lo que la ley obligue a conservar.
+      Si borrás tu cuenta, borramos tus datos, salvo lo que la ley obligue a conservar. La historia clínica que cargó una veterinaria es un registro de ese profesional y queda en su sistema; lo que cargó tu familia (cuidados, gastos, chapita, carnets compartidos y fotos) se borra. Si la mascota tiene otros tutores en Vete, queda con ellos.
     </p>
 
     <h2>Tus derechos</h2>
     <p>
-      Podés pedir ver, corregir o borrar tus datos, o borrar tu cuenta<template v-if="email">, escribiendo a <a :href="`mailto:${email}`">{{ email }}</a></template>.
+      Podés ver y corregir tus datos en Mi cuenta, y borrar tu cuenta vos mismo desde Mi cuenta → Borrar mi cuenta.
+      También podés pedirnos ver, corregir o borrar tus datos<template v-if="email"> escribiendo a <a :href="`mailto:${email}`">{{ email }}</a></template>.
       Tus datos de cuenta los podés corregir vos mismo en Mi cuenta.
     </p>
     <p>

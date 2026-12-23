@@ -27,7 +27,9 @@ async function cargarTomas() {
   tomas.value = await api.get<Toma[]>('/mis-cuidados/hoy').catch(() => [])
 }
 const error = ref('')
-const agregando = ref(false)
+const ruta = useRoute()
+/** Desde el primer ingreso llega con ?nueva=1 (y ?luego=negocio si también tiene un negocio). */
+const agregando = ref(ruta.query.nueva === '1')
 const guardando = ref(false)
 const errorForm = ref('')
 
@@ -51,7 +53,7 @@ async function guardar(cuerpo: Record<string, unknown>) {
   errorForm.value = ''
   try {
     const nueva = await api.post<{ id: string }>('/mis-mascotas', cuerpo)
-    await navigateTo(`/mascota/${nueva.id}`)
+    await navigateTo(ruta.query.luego === 'negocio' ? '/negocio/nuevo?primera=1' : `/mascota/${nueva.id}`)
   } catch (e) {
     errorForm.value = e instanceof Error ? e.message : 'No se pudo guardar'
   } finally {

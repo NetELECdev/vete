@@ -42,7 +42,7 @@ async function enviar() {
       sesion.guardar(r as Sesion)
     }
     await api.cargarYo()
-    await navigateTo(destinoTrasIngresar(volver.value, perfil), { replace: true })
+    await navigateTo(destinoTrasIngresar(volver.value, perfil, sesion.yo.value), { replace: true })
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'No se pudo completar'
   } finally {

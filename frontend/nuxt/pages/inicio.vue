@@ -125,6 +125,8 @@ const textoRol: Record<string, string> = {
       <p v-else-if="perfil === 'tutor'" class="mensaje sumar">
         Para manejar tus negocios, cambiá de perfil con el botón de arriba.
       </p>
+
+      <BorrarCuenta />
     </section>
     <p v-else class="mensaje">Cargando…</p>
   </main>
